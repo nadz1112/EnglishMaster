@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make Test</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link  rel="stylesheet" th:href="@{/css/MainUiCss/ViewTest.css}">
+
+</head>
+<body>
+<header class="header">
+    <button class="back-btn" onclick="window.location.href='/MainUI'">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back To MainUI</span>
+    </button>
+    <h1>English Vocabulary Test</h1>
+    <button class="logout-btn" onclick="logout()">
+        <span class="logout-text">Logout</span>
+        <i class="fas fa-sign-out-alt logout-icon"></i>
+    </button>
+</header>
+
+<main class="main-content">
+    <aside class="sidebar">
+        <div class="test-info">
+            <h3>Test Info</h3>
+            <p>Test your knowledge!</p>
+        </div>
+        <div class="timer">
+            <h3>Time Left</h3>
+            <p id="timer">00 : 15 : 30</p>
+        </div>
+        <div class="question-list">
+            <h3>Questions</h3>
+            <div id="questionButtons">
+                <!-- Buttons dynamically generated -->
+            </div>
+        </div>
+    </aside>
+    <section class="question-section">
+        <div class="question-header">
+            <button class="nav-btn previous-btn" id="prevQuestionBtn">
+                <i class="fas fa-arrow-left"></i>
+                <span>Previous</span>
+            </button>
+            <h3 id="currentQuestionTitle">Question</h3>
+            <button class="nav-btn next-btn" id="nextQuestionBtn">
+                <span>Next</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        <div class="question-body" id="questionBody">
+            <!-- Questions dynamically generated -->
+        </div>
+        <button class="submit-btn" id="submitTest">Submit Test</button>
+    </section>
+</main>
+<script th:src="@{/JS/ViewTest.js}">
+</script>
+
+</body>
+</html>

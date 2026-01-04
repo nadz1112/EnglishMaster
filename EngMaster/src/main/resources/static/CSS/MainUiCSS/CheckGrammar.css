@@ -1,0 +1,241 @@
+ /* --- 1. BIẾN MÀU SẮC & CẤU HÌNH --- */
+        :root {
+            --bg-color: #F3F4F6;       /* Nền tổng thể xám xanh nhạt */
+            --sidebar-bg: #FFFFFF;     /* Sidebar trắng */
+            --card-bg: #FFFFFF;        /* Nền thẻ trắng */
+            --text-primary: #1F2937;   /* Chữ đen xám đậm */
+            --text-secondary: #6B7280; /* Chữ xám nhạt */
+            --accent-color: #3B82F6;   /* Màu xanh chủ đạo */
+            --accent-hover: #2563EB;   /* Màu xanh khi hover */
+            --border-color: #E5E7EB;   /* Viền nhạt */
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius-xl: 20px;         /* Bo góc lớn */
+            --radius-md: 12px;         /* Bo góc vừa */
+        }
+
+        /* --- 2. GLOBAL RESET --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif; /* Font chữ hiện đại */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- 3. SIDEBAR --- */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+            flex-shrink: 0;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.02);
+            z-index: 10;
+        }
+
+        .sidebar h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 40px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        /* Button trong Sidebar giống Menu Item */
+        .sidebar button {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: none;
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            text-align: left;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar button:hover {
+            background-color: #EFF6FF; /* Xanh siêu nhạt */
+            color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        /* --- 4. MAIN CONTENT --- */
+        .main {
+            flex: 1;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .main h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--text-primary);
+        }
+
+        .form-container {
+            display: flex;
+            gap: 30px;
+            flex: 1; /* Chiếm hết chiều cao còn lại */
+            min-height: 0; /* Quan trọng cho Flexbox scroll */
+        }
+
+        /* --- 5. CARDS (INPUT & RESULT) --- */
+        .input-container, .result-container {
+            flex: 1;
+            background-color: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .input-container:hover, .result-container:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .input-container h2, .result-container h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Icon trang trí cho tiêu đề */
+        .input-container h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+        }
+        .result-container h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #10B981; /* Màu xanh lá cho kết quả */
+            border-radius: 50%;
+        }
+
+        /* Styling cho vùng nhập liệu và kết quả */
+        .input-container textarea, 
+        .result-output {
+            width: 100%;
+            flex: 1; /* Tự động giãn full chiều cao thẻ */
+            padding: 20px;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            line-height: 1.6;
+            border: 1px solid var(--border-color);
+            background-color: #F9FAFB; /* Nền bên trong hơi tối hơn thẻ */
+            color: var(--text-primary);
+            resize: none; /* Không cho kéo giãn thủ công */
+            outline: none;
+            transition: border 0.3s ease;
+        }
+
+        .input-container textarea:focus {
+            border-color: var(--accent-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .result-output {
+            overflow-y: auto;
+            background-color: #F0FDF4; /* Xanh lá siêu nhạt cho kết quả */
+            border-color: #BBF7D0;
+        }
+
+        /* --- 6. BUTTON CHECK --- */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .check-btn {
+            background: linear-gradient(135deg, var(--accent-color), #2563EB);
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 50px; /* Hình viên thuốc */
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .check-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .check-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* --- 7. SCROLLBAR CUSTOM --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1D5DB;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9CA3AF;
+        }
+
+        /* --- 8. RESPONSIVE --- */
+        @media (max-width: 1023px) {
+            .form-container {
+                flex-direction: column;
+                height: auto; /* Để nội dung tự đẩy chiều cao */
+            }
+            .sidebar {
+                display: none; /* Tạm ẩn sidebar trên tablet/mobile */
+            }
+            .main {
+                padding: 20px;
+            }
+            .input-container, .result-container {
+                min-height: 300px;
+            }
+        }

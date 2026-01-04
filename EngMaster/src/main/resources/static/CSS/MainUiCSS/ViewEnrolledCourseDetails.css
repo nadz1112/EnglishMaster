@@ -1,0 +1,248 @@
+:root{
+    --color-default:#004f83;
+    --color-second:#0067ac;
+    --color-white:#fff;
+    --color-body:#e4e9f7;
+    --color-light:#e0e0e0;
+    --color-form: #fff;
+    --color-hover: #398CBF;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    /* padding: 20px; */
+    background-color: var(--color-body);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background-color: var(--color-body);
+    /* padding: 20px; */
+    border-radius: 8px;
+
+}
+
+/* .course-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #eee;
+    color: #000;
+} */
+
+.course-title {
+    font-size: 2em;
+    color: #333;
+    text-align: center;
+}
+
+.course-status {
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+.status-active {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.info-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.progress-section {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+
+
+.progress-bar {
+    width: 100%;
+    height: 20px;
+    background-color: #e9ecef;
+    border-radius: 10px;
+    margin: 10px 0;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: #007bff;
+    transition: width 0.3s ease;
+}
+
+.session-list, .test-list {
+    list-style: none;
+    padding: 0;
+}
+
+.session-item, .test-item {
+    padding: 10px;
+    margin: 5px 0;
+    background-color: white;
+    border-radius: 4px;
+    border-left: 4px solid #007bff;
+}
+
+.completed {
+    border-left-color: #28a745;
+}
+
+.date-info {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.notes-section {
+    margin-top: 20px;
+    background-color: var(--color-white);
+    padding: 10px; /* Thêm padding nếu cần */
+    box-sizing: border-box; /* Đảm bảo chiều rộng không bị tràn */
+}
+
+.notes-section textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical; /* Cho phép thay đổi kích thước theo chiều dọc */
+    box-sizing: border-box; /* Đảm bảo padding và border không làm textarea bị tràn */
+}
+
+
+
+/* ... existing styles ... */
+
+.session-item, .test-item {
+    padding: 10px;
+    margin: 5px 0;
+    background-color: white;
+    border-radius: 4px;
+    border-left: 4px solid var(--color-default);
+    transition: background-color 0.3s ease, transform 0.2s ease; /* Added transition for smooth effect */
+}
+
+.session-item:hover, .test-item:hover {
+    background-color: #f0f8ff; /* Light blue background on hover */
+    transform: scale(1.02); /* Slightly scale up the item */
+    cursor: pointer; /* Change cursor to pointer */
+}
+
+.completed {
+    border-left-color: #28a745; /* Green color for completed items */
+}
+
+/* ... existing styles ... */
+
+
+.action-buttons {
+    display: flex;
+    justify-content: space-between;  /* Align buttons to the left and right */
+    align-items: center;  /* Vertically align the content */
+    margin-top: 20px;
+}
+
+.action-buttons button {
+    background-color: var(--color-default);
+    color: var(--color-white);
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    font-size: 15px;
+    font-weight: 400 ;
+}
+
+.action-buttons button:hover {
+    background-color: var(--color-hover);
+}
+
+.course-title {
+    flex-grow: 1;  /* This will push the logout button to the right */
+    text-align: center;
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .course-title {
+        font-size: 1.2em;  /* Reduce font size of title */
+        text-align: center;
+    }
+
+    /* Hide text buttons and show icons */
+    .action-buttons .btn-text {
+        display: none;
+    }
+
+    /* .back-btn, .logout-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+    }
+
+    .back-btn i, .logout-btn i {
+      font-size: 35px;
+        
+      } */
+
+    .action-buttons button {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 20px 20px;
+    }
+
+    .action-buttons button i {
+        font-size: 1.5rem;  /* Increase icon size */
+    }
+
+    /* Sử dụng layout grid cho các phần tử chính */
+    .grid-container {
+        display: block; /* Đổi sang block để các phần tử hiển thị theo cột */
+    }
+
+    /* Điều chỉnh lại các phần tử trong grid-container */
+    .main-content {
+        display: block; /* Các phần tử trong main-content sẽ xếp chồng lên nhau */
+    }
+}
+
+/* For extra small screens */
+@media (max-width: 450px) {
+    .action-buttons {
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .back-btn {
+        background-color: transparent;
+        border: none;
+        padding: 10px;
+    }
+
+    .logout-btn {
+        background-color: transparent;
+        border: none;
+        padding: 10px;
+    }
+}

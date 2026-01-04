@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Check</title>
+    <link  rel="stylesheet" th:href="@{/css/MainUiCss/CheckGrammar.css}">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+
+</head>
+<body>
+<div class="container" style="display: flex; width: 100%;">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2><i class="ri-book-open-fill" style="vertical-align: middle; margin-right: 5px;"></i> MasterEnglish</h2>
+        <button onclick="window.location.href='/MainUI'">
+            <i class="ri-arrow-left-circle-line"></i> Back to Home
+        </button>
+
+        <div style="margin-top: auto;">
+            <button onclick="logout()" style="color: #EF4444;">
+                <i class="ri-logout-box-line"></i> Logout
+            </button>
+        </div>
+
+    </div>
+
+
+    <!-- Main content -->
+    <div class="main">
+        <h1>Grammar Check <span style="font-size: 16px; font-weight: 400; color: #6B7280; margin-left: 10px;">Improve your writing instantly</span></h1>
+
+        <div class="form-container">
+            <!-- Left side: Input -->
+            <div class="input-container">
+                <h2>Input Text</h2>
+                <textarea id="inputText" placeholder="Type or paste your English text here to check grammar..."></textarea>
+
+            </div>
+            <div class="result-container">
+                <h2>Analysis Result</h2>
+                <div id="result-output" class="result-output">
+                    <!-- Placeholder content cho đẹp khi chưa có kết quả -->
+                    <div style="color: #9CA3AF; text-align: center; margin-top: 40px;">
+                        <i class="ri-magic-line" style="font-size: 32px; display: block; margin-bottom: 10px;"></i>
+                        Results will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="button-container">
+            <button id="check-btn" class="check-btn">
+                <i class="ri-sparkling-fill"></i> Check Grammar
+            </button>
+        </div>
+    </div>
+
+</div>
+<script th:src="@{/JS/CheckGrammar.js}">
+</script>
+<script>
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            fetch("/MainUI/Logout", {
+                method: "GET"
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.href = "/HomePage"; // fallback
+                }
+            })
+            .catch(() => alert("Logout failed!"));
+        }
+    }
+</script>
+</body>
+</html>

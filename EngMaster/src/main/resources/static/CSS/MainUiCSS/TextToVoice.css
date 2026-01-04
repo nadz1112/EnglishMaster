@@ -1,0 +1,217 @@
+:root{
+    --color-default:#004f83;
+    --color-second:#0067ac;
+    --color-white:#fff;
+    --color-body:#e4e9f7;
+    --color-light:#e0e0e0;
+    --color-form: #fff;
+    --color-hover: #398CBF;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing: border-box;
+    font-family:'Times New Roman', Times, serif;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.hero{
+    color:aliceblue;
+    width:100%;
+    min-height:100vh;
+    background-color: var(--color-body);
+    display:flex;
+    align-items: center;
+    /* justify-content: center; */
+    flex-direction: column;
+}
+
+.course-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 600px; /* Đặt chiều rộng bằng với textarea */
+    padding: 10px;
+    background-color: var(--color-body);
+    margin-bottom: 50px;
+    margin-top: 50px;
+}
+
+.back-btn,
+.logout-btn {
+    background-color: var(--color-default);
+    color: var(--color-white);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+}
+
+h1 {
+    margin: 0;
+    font-size: 40px;
+    color: #333;
+    text-align: center;
+    flex: 1; /* Đẩy nút Back và Logout sang hai bên */
+}
+
+
+
+textarea{
+    width: 600px;
+    height: 250px;
+    background :var(--color-form);
+    font-size: 15px;
+    border: 0;
+    outline: 0;
+    padding: 20px;
+    border-radius: 10px;
+    resize: none;
+    margin-bottom: 30px;
+}
+textarea::placeholder{
+    font-size: 19px;
+}
+.row{
+    display: flex;
+    justify-content: center;
+    width: 600px;
+    align-content: center;
+    gap: 50px;
+}
+
+.hero select {
+    width: 100%;
+    height: auto;
+    background-color: var(--color-form);
+
+}
+button{
+    background: var(--color-default);
+    color: #fff;
+    font-size: 16px;
+    padding: 10px 30px;
+    border-radius: 10px;
+    border: 0;
+    outline: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button i {
+    margin-right: 8px; /* Tăng khoảng cách giữa icon và text */
+}
+button a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: white;
+}
+
+select {
+    width: 100%;
+    height: auto;
+    background-color: var(--color-form);
+    border-radius: 10px;
+    outline: none;
+    color: #000;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .btn-text {
+        display: none; /* Ẩn văn bản */
+    }
+
+    .back-btn,
+    .logout-btn,
+    .listen-btn,
+    .speak-btn {
+        padding: 10px;
+        font-size: 20px;
+    }
+
+    .back-btn i,
+    .logout-btn i,
+    .listen-btn i,
+    .speak-btn i {
+        font-size: 24px;
+    }
+
+    .course-header, .row {
+        gap: 20px;
+        width: 80%;
+        margin: 0 auto; /* Căn giữa các phần tử */
+    }
+
+    h1 {
+        font-size: 20px;
+    }
+
+    /* Cập nhật textarea */
+    textarea {
+        width: 80%; /* Chiếm 80% chiều rộng */
+        margin: 0 auto; /* Căn giữa */
+        display: block; /* Đảm bảo textarea là block-level element */
+        margin-bottom: 20px; /* Thêm khoảng cách dưới textarea */
+    }
+}
+
+@media (max-width: 380px) {
+    .course-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        gap: 10px;
+    }
+
+    .back-btn,
+    .logout-btn {
+        width: 50%;
+        padding: 10px 20px;
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .back-btn i,
+    .logout-btn i,
+    .listen-btn i,
+    .speak-btn i {
+        margin-right: 0;
+        margin-bottom: 5px;
+    }
+
+    select {
+        width: 100%;
+        padding: 10px;
+    }
+
+    button {
+        width: 50%;
+    }
+
+    textarea {
+        width: 100%; /* Chiếm toàn bộ chiều rộng */
+        margin: 0 auto; /* Căn giữa */
+        display: block; /* Đảm bảo textarea là block-level element */
+        margin-bottom: 20px; /* Thêm khoảng cách dưới textarea */
+    }
+}

@@ -1,0 +1,377 @@
+/* styles.css */
+/* Đảm bảo phần body và container luôn chiếm đủ chiều cao */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    width: 100%;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+}
+
+.container {
+    display: flex;
+    width: 100%;
+    height: 95%;
+}
+
+.sidebar {
+    width: 250px;
+    background-color: #2C3E50;
+    color: #fff;
+    padding: 20px;
+    position: relative;
+    transition: width 0.3s;
+    height: 100%;
+}
+
+.sidebar.collapsed {
+    width: 50px; /* Chiều rộng thu gọn */
+}
+
+.toggle-btn i {
+    font-size: 24px; /* Kích thước của biểu tượng */
+    color: #fff; /* Màu biểu tượng */
+}
+
+.active {
+    color: #458cad;
+}
+
+.sidebar .toggle-btn {
+    background-color: #34495E;
+    color: #fff;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.menu {
+    list-style: none;
+    padding: 0;
+    line-height: 30px;
+}
+
+.menu li {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* Khoảng cách giữa icon và text */
+    margin: 20px 0;
+    overflow: hidden; /* Ẩn phần text khi sidebar thu gọn */
+}
+
+.menu li .menu-text {
+    white-space: nowrap; /* Giữ văn bản trên một dòng */
+    transition: opacity 0.3s ease;
+    font-size: 20px;
+}
+
+.menu-text:hover {
+    color: #458cad;
+}
+
+.sidebar.collapsed .menu-text {
+    opacity: 0; /* Ẩn text */
+    width: 0; /* Không chiếm không gian */
+}
+
+.sidebar .menu i {
+    font-size: 25px;
+}
+
+.main-content {
+    flex: 1;
+    padding: 20px;
+    background-color: #ECF0F1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Căn giữa theo chiều ngang */
+    justify-content: space-between; /* Tạo khoảng cách giữa bảng và nút Block */
+}
+
+header {
+    display: flex;
+    justify-content: center; /* Căn giữa theo chiều ngang */
+    align-items: center; /* Căn giữa theo chiều dọc */
+    margin-bottom: 20px; /* Khoảng cách bên dưới header */
+}
+
+header h1 {
+    text-align: center; /* Căn giữa tiêu đề */
+    font-size: 25px; /* Kích thước chữ */
+    font-weight: bold; /* Đậm chữ */
+    margin: 10px 0; /* Khoảng cách trên và dưới */
+}
+
+header .user-info {
+    display: flex;
+    align-items: center;
+}
+
+header .user-info .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-left: 10px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height: 80%;
+    overflow-y: auto; /* Thêm scroll nếu nội dung vượt quá chiều cao màn hình */
+    width: 90%;
+    max-width: 90%; /* Không cho phép bảng vượt quá chiều rộng */
+    margin-bottom: 30px;
+}
+
+table {
+    width: 100%; /* Đảm bảo bảng chiếm toàn bộ chiều rộng của phần chứa */
+    table-layout: fixed; /* Cố định chiều rộng cột, tránh bị kéo dài */
+    border-collapse: collapse;
+}
+
+thead {
+    background-color: #34495E;
+    color: #fff;
+}
+
+thead th {
+    padding: 10px;
+    text-align: left;
+    word-wrap: break-word; /* Tự động xuống dòng nếu nội dung quá dài */
+}
+
+tbody td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    word-wrap: break-word; /* Tự động xuống dòng nếu nội dung quá dài */
+}
+
+.block-btn {
+    margin-top: 20px;
+    background-color: #E74C3C;
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.block-btn:hover {
+    background-color: #C0392B;
+}
+
+.menu li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.menu li i {
+    font-size: 18px;
+}
+
+td i {
+    margin-left: 10px;
+    color: #34495E;
+    cursor: pointer;
+}
+
+td i:hover {
+    color: #E74C3C;
+}
+
+.block-btn i {
+    margin-right: 10px;
+}
+
+
+/* Khi màn hình có kích thước nhỏ hơn 768px */
+@media (max-width: 768px) {
+    /* Sidebar */
+    .sidebar {
+        width: 40px; /* Giảm chiều rộng khi thu gọn */
+    }
+
+    /* Thu gọn văn bản trong sidebar */
+    .sidebar .menu-text {
+        display: none; /* Ẩn văn bản khi thu gọn */
+    }
+
+    .sidebar .menu i {
+        font-size: 20px; /* Tăng kích thước icon */
+    }
+
+    .main-content {
+        width: calc(100% - 80px); /* Đảm bảo phần nội dung vừa với màn hình */
+        padding: 10px; /* Điều chỉnh padding */
+    }
+
+    .table-wrapper {
+        width: 100%;
+        padding: 10px; /* Điều chỉnh padding */
+    }
+
+    table {
+        width: 100%; /* Đảm bảo bảng chiếm toàn bộ chiều rộng của phần chứa */
+    }
+
+    thead th {
+        font-size: 10px;
+    }
+
+    tbody td {
+        font-size: 15px;
+    }
+
+    header h1{
+        font-size: 20px;
+    }
+}
+
+/* Khi màn hình nhỏ hơn 480px (mobile) */
+@media (max-width: 480px) {
+    /* Sidebar */
+    .sidebar {
+        width: 40px; /* Thu gọn thanh sidebar */
+    }
+
+    .sidebar .menu i {
+        font-size: 15px; /* Giảm kích thước icon */
+    }
+
+    .main-content {
+        padding: 5px; /* Điều chỉnh padding */
+        width: calc(100% - 80px); /* Đảm bảo phần nội dung vừa với màn hình */
+    }
+
+    .table-wrapper {
+        padding: 5px;
+    }
+
+    thead th {
+        font-size: 5px;
+    }
+    tbody td {
+        font-size: 10px;
+    }
+
+    header h1{
+        font-size: 15px;
+    }
+}
+/* Styles for action buttons */
+/* Enhanced Styles for Action Buttons */
+.action-buttons {
+    display: flex;
+    justify-content: flex-end; /* Aligns buttons to the same side */
+    gap: 15px; /* Increased spacing between buttons for a more balanced layout */
+    margin-top: 20px; /* Top margin for better spacing */
+}
+
+.action-btn {
+    border: none;
+    padding: 12px 16px; /* Increased padding for larger buttons */
+    font-size: 16px;
+    border-radius: 8px; /* Rounded corners for a modern look */
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease; /* Smooth transition on hover */
+    width: 45px; /* Consistent button width */
+    height: 45px; /* Consistent button height */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Soft shadow for a floating effect */
+}
+
+/* Accept Button */
+.accept-btn {
+    background-color: #28a745; /* Green */
+    color: white;
+}
+
+.accept-btn:hover {
+    background-color: #218838; /* Darker green on hover */
+    transform: translateY(-2px); /* Slightly lift the button */
+}
+
+.accept-btn i {
+    font-size: 20px; /* Larger icon */
+}
+
+/* Deny Button */
+.deny-btn {
+    background-color: #dc3545; /* Red */
+    color: white;
+}
+
+.deny-btn:hover {
+    background-color: #c82333; /* Darker red on hover */
+    transform: translateY(-2px); /* Slightly lift the button */
+}
+
+.deny-btn i {
+    font-size: 20px; /* Larger icon */
+}
+
+/* Responsive for smaller screens */
+@media (max-width: 768px) {
+    .action-buttons {
+        gap: 10px; /* Reduced gap between buttons */
+    }
+
+    .action-btn {
+        padding: 10px 14px; /* Adjust padding for smaller screens */
+        width: 40px;
+        height: 40px;
+    }
+
+    .accept-btn i, .deny-btn i {
+        font-size: 18px; /* Slightly smaller icons for mobile */
+    }
+}
+
+@media (max-width: 480px) {
+    .action-buttons {
+        gap: 8px; /* Tighten the gap for very small screens */
+    }
+
+    .action-btn {
+        padding: 8px 12px; /* Further reduce padding for very small screens */
+        width: 35px;
+        height: 35px;
+    }
+
+    .accept-btn i, .deny-btn i {
+        font-size: 16px; /* Smaller icons for mobile */
+    }
+}
+
+
+/* Table adjustments for better layout */
+table th, table td {
+    text-align: left;
+    vertical-align: middle;
+}
+#optionsMenu {
+    position: absolute;
+    background: white;
+    border: 1px solid #ccc;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    z-index: 1000; /* Ensure it is above other elements */
+    display: none; /* Start hidden */
+}
+

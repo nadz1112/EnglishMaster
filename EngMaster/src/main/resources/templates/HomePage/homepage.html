@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master English</title>
+    <!-- Google Web Fonts (font chữ) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500&family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Favicon (icon)-->
+    <link th:href="@{/HomePage/img/favicon.ico}" rel="icon">
+
+
+    <!-- Icon Font Stylesheet -->
+   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+   <!-- Libraries Stylesheet -->
+    <link th:href="@{/HomePage/lib/animate/animate.min.css}" rel="stylesheet">
+    <link th:href="@{/HomePage/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+    <link th:href="@{/HomePage/lib/lightbox/css/lightbox.min.css}" rel="stylesheet">
+
+   <!-- Customized Bootstrap Stylesheet -->
+   <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous"> -->
+    <link  rel="stylesheet" th:href="@{/HomePage/css/bootstrap.min.css}">
+    <link  rel="stylesheet" th:href="@{/HomePage/css/style.css}">
+
+
+
+</head>
+<body>
+
+    <!-- Topbar Start -->
+    <div class="container-fluid bg-light-new p-0">
+        <div class="row gx-0 d-none d-lg-flex">
+            <div class="col-lg-7 px-5 text-start">
+                <div class="h-100 d-inline-flex align-items-center py-3 me-4">
+                    <small class="fa fa-map-marker-alt text-color-new me-2"></small>
+                    <small>VKU, Da Nang, Viet Nam</small>
+                </div>
+                <div class="h-100 d-inline-flex align-items-center py-3">
+                    <small class="fa fa-envelope text-color-new me-2"></small>
+                    <small>hueltn@vku.udn.vn</small>
+                </div>
+            </div>
+            <div class="col-lg-5 px-5 text-end">
+                <div class="h-100 d-inline-flex align-items-center py-3 me-4">
+                    <small class="fa fa-phone-alt text-color-new me-2"></small>
+                    <small>+012 345 6789</small>
+                </div>
+                <div class="h-100 d-inline-flex align-items-center">
+                    <a class="btn btn-sm-square bg-white text-color-new me-1" href=""><i class="fab fa-facebook-f"></i></a>
+                    <a class="btn btn-sm-square bg-white text-color-new me-1" href=""><i class="fab fa-twitter"></i></a>
+                    <a class="btn btn-sm-square bg-white text-color-new me-1" href=""><i class="fab fa-linkedin-in"></i></a>
+                    <a class="btn btn-sm-square bg-white text-color-new me-0" href=""><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Topbar End -->
+
+<!-- Navbar Start -->
+    <nav class="navbar navbar-expand-lg bg-white navbar-light sticky-top p-0">
+        <a href="index.html" class="navbar-brand d-flex align-items-center px-4 px-lg-5">
+            <h2 class="m-0 text-color-new" style="font-size: 1.8rem;">
+            <span style="font-weight: bold;">Master</span><span style="font-weight: normal;">English</span></h2>
+        </a>
+        <div class="d-flex align-items-center">
+            <a class="btn-small-bg d-lg-none me-2 fa fa-user ms-2" id="loginbtn"></a>
+            
+            <button type="button" class="navbar-toggler-new me-4 d-lg-none" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+        </div>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav ms-auto p-4 p-lg-0">
+                <a href="homepage.html" class="nav-item nav-link active">Home</a>
+                <a href="about.html" class="nav-item nav-link">About</a>
+                <a href="method.html" class="nav-item nav-link">Method</a>
+                <a href="feature.html" class="nav-item nav-link">Feature</a>
+                <a href="testimonial.html" class="nav-item nav-link">Testimonial</a>
+                <a href="contact.html" class="nav-item nav-link">Contact</a>
+            </div>
+            <a href="" class="btn-primary-new py-2 px-lg-2 d-none d-lg-block ms-5 me-4" id="login-btn"><strong>Login</strong></a>
+        </div>
+    </nav>
+    <!-- Navbar End -->
+
+<!-- Login and Register -->
+
+<!-- Login and Register -->
+
+
+ <!-- Carousel Start -->
+ <div class="container-fluid p-0 pb-5">
+    <div class="owl-carousel header-carousel position-relative">
+        <div class="owl-carousel-item position-relative">
+            <img class="img-fluid" th:src="@{/HomePage/img/pic1.jpg}"  alt="">
+            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(53, 53, 53, .7);">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-lg-8 text-center">
+                            <h5 class="text-white text-uppercase mb-3 animated slideInDown experience-text">Experience it now</h5>
+                            <h1 class="display-3 text-white animated slideInDown mb-5"><strong style="color: #398CBF;">MasterEnglish</strong> Learning Website</h1>
+                            <p class="fs-5 fw-medium text-white mb-2 pb-2">A website for beginners and current English learners, designed to support effective learning, boost vocabulary retention and offer structured courses taught by reputable, high-quality instructors.</p>
+                            <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Read More</a>
+                            <a href="" class="btn btn-light py-md-3 px-md-5 ms-3 animated slideInRight">Get Started</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="owl-carousel-item position-relative">
+            <img class="img-fluid" th:src="@{/HomePage/img/pic2.jpg}" alt="">
+            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(53, 53, 53, .7);">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-lg-8 text-center">
+                            <h5 class="text-white text-uppercase mb-3 animated slideInDown experience-text">Never Give Up</h5>
+                            <h1 class="display-3 text-white animated slideInDown mb-4"> <strong style="color: #398CBF;">Learning English</strong></h1>
+                            <p class="fs-5 fw-medium text-white  mt-5 pb-2">Memorize 1,000 words in one month! Learn at the optimal time, helping you study less but easily remember thousands of words.</p>
+                            <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 mt-4 animated slideInLeft">Read More</a>
+                            <a href="" class="btn btn-light py-md-3 px-md-5 ms-3 mt-4 animated slideInRight">Feedback</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="owl-carousel-item position-relative">
+            <img class="img-fluid" th:src="@{/HomePage/img/pic3.jpg}" alt="">
+            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(53, 53, 53, .7);">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-lg-8 text-center">
+                            <h5 class="text-white text-uppercase mb-3 animated slideInDown experience-text">Learn English Anytime, Anywhere</h5>
+                            <h1 class="display-3 text-white animated slideInDown mb-5"><strong style="color: #398CBF;">MasterEnglish</strong> Learning Website</h1>
+                            <p class="fs-5 fw-medium text-white mb-2 pb-2">A website that helps you learn English effectively through flashcards, providing a source of English vocabulary.</p>
+                            <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Read More</a>
+                            <a href="" class="btn btn-light py-md-3 px-md-5 ms-3 animated slideInRight">Feedback</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Carousel End -->
+
+<!-- Feature Start -->
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-md-6 col-lg-3 wow fadeIn" data-wow-delay="0.1s">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center justify-content-center bg-light" style="width: 60px; height: 60px;">
+                        <i class="fa fa-graduation-cap fa-2x " style="color: #1e75af  "></i>
+                    </div>
+                    <h1 class="display-1 text-light mb-0">01</h1>
+                </div>
+                <h5>Detailed Courses</h5>
+            </div>
+            <div class="col-md-6 col-lg-3 wow fadeIn" data-wow-delay="0.3s">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center justify-content-center bg-light" style="width: 60px; height: 60px;">
+                        <i class="fa fa-book fa-2x " style="color: #1e75af  "></i>
+                    </div>
+                    <h1 class="display-1 text-light mb-0">02</h1>
+                </div>
+                <h5>Flashcards</h5>
+            </div>
+            <div class="col-md-6 col-lg-3 wow fadeIn" data-wow-delay="0.5s">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center justify-content-center bg-light" style="width: 60px; height: 60px;">
+                <i class="fa fa-comment fa-2x " style="color: #1e75af  "></i>
+            </div>
+            <h1 class="display-1 text-light mb-0">03</h1>
+        </div>
+        <h5>Chat with AI</h5>
+            </div>
+            <div class="col-md-6 col-lg-3 wow fadeIn" data-wow-delay="0.7s">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center justify-content-center bg-light" style="width: 60px; height: 60px;">
+                <i class="fa fa-gamepad fa-2x " style="color: #1e75af  "></i>
+                    </div>
+                    <h1 class="display-1 text-light mb-0">04</h1>
+                </div>
+                <h5>MiniGame</h5>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Feature Start -->
+
+<!-- Feature Start -->
+<div class="container-fluid bg-light overflow-hidden my-5 px-lg-0">
+    <div class="container feature px-lg-0">
+        <div class="row g-0 mx-lg-0">
+            <div class="col-lg-6 feature-text py-5 wow fadeIn" data-wow-delay="0.5s">
+                <div class="p-lg-5 ps-lg-0">
+                    <div class="section-title text-start">
+                        <h1 class="display-5 mb-4" style="color: #398CBF;">Why Choose Us</h1>
+                    </div>
+                    <p class="mb-4 pb-2" style="color: #353535;">English is one of the most widely used languages in the world and plays a particularly important role in modern society. Let's explore the wonderful advantages of this online English learning website together.</p>
+                    <div class="row g-4">
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white" style="width: 60px; height: 60px;">
+                                    <i class="fa fa-user-check fa-2x "></i>
+                                </div>
+                                <div class="ms-4">
+                                    <p class="mb-2">Quality</p>
+                                    <h5 class="mb-0">Instructors</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white" style="width: 60px; height: 60px;">
+                                    <i class="fa fa-book-open fa-2x "></i>
+                                </div>
+                                <div class="ms-4">
+                                    <p class="mb-2">Quick</p>
+                                    <h5 class="mb-0">Memorization</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white" style="width: 60px; height: 60px;">
+                                    <i class="fa fa-swatchbook fa-2x"></i>
+                                </div>
+                                <div class="ms-4">
+                                    <p class="mb-2">Practical</p>
+                                    <h5 class="mb-0">Knowledge</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white" style="width: 60px; height: 60px;">
+                                    <i class="fa fa-phone-volume fa-2x "></i>
+                                </div>
+                                <div class="ms-4">
+                                    <p class="mb-2">Quick</p>
+                                    <h5 class="mb-0">Support Advice</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 pe-lg-0" style="min-height: 400px;">
+                <div class="position-relative h-100">
+                    <img class="position-absolute img-fluid w-100 h-100" th:src="@{/HomePage/img/online.png}" style="object-fit: cover;" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Feature End -->
+
+<!-- Team Start -->
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="section-title text-center">
+            <h1 class="display-5 mb-5">Team Members</h1>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+                <div class="team-item">
+                    <div class="overflow-hidden position-relative">
+                        <img class="img-fluid" th:src="@{/HomePage/img/pic4.webp}" alt="">
+                        <div class="team-social">
+                            <a class="btn btn-square" href=""><i class="fab fa-facebook-f"></i></a>
+                            <a class="btn btn-square" href=""><i class="fab fa-twitter"></i></a>
+                            <a class="btn btn-square" href=""><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                    <div class="text-center border border-5 border-light border-top-0 p-4">
+                        <h5 class="mb-0">Liesel Retief</h5>
+                        <small>South Africa</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.3s">
+                <div class="team-item">
+                    <div class="overflow-hidden position-relative">
+                        <img class="img-fluid" th:src="@{/HomePage/img/pic5.webp}" alt="">
+                        <div class="team-social">
+                            <a class="btn btn-square" href=""><i class="fab fa-facebook-f"></i></a>
+                            <a class="btn btn-square" href=""><i class="fab fa-twitter"></i></a>
+                            <a class="btn btn-square" href=""><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                    <div class="text-center border border-5 border-light border-top-0 p-4">
+                        <h5 class="mb-0">Mai Phuong</h5>
+                        <small>Viet Nam</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.5s">
+                <div class="team-item">
+                    <div class="overflow-hidden position-relative">
+                        <img class="img-fluid" th:src="@{/HomePage/img/pic6.webp}" alt="">
+                        <div class="team-social">
+                            <a class="btn btn-square" href=""><i class="fab fa-facebook-f"></i></a>
+                            <a class="btn btn-square" href=""><i class="fab fa-twitter"></i></a>
+                            <a class="btn btn-square" href=""><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                    <div class="text-center border border-5 border-light border-top-0 p-4">
+                        <h5 class="mb-0">Trang Anh</h5>
+                        <small>Viet Nam</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.7s">
+                <div class="team-item">
+                    <div class="overflow-hidden position-relative">
+                        <img class="img-fluid" th:src="@{/HomePage/img/pic7.jpg}" alt="">
+                        <div class="team-social">
+                            <a class="btn btn-square" href=""><i class="fab fa-facebook-f"></i></a>
+                            <a class="btn btn-square" href=""><i class="fab fa-twitter"></i></a>
+                            <a class="btn btn-square" href=""><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                    <div class="text-center border border-5 border-light border-top-0 p-4">
+                        <h5 class="mb-0">Ms. Pham Lieu</h5>
+                        <small>Viet Nam</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Team End -->
+
+<!-- Testimonial Start -->
+<div class="container-xxl py-5 wow fadeInUp" data-wow-delay="0.1s">
+    <div class="container">
+        <div class="section-title text-center">
+            <h1 class="display-5 mb-5">Testimonial</h1>
+        </div>
+        <div class="owl-carousel testimonial-carousel">
+            <div class="testimonial-item text-center">
+                <img class="img-fluid bg-light p-2 mx-auto mb-3" th:src="@{/HomePage/img/pic10.jpg}" style="width: 90px; height: 90px;">
+                <div class="testimonial-text text-center p-4">
+                    <p>MasterEnglish is really a great app. My speaking skills have improved every day through practicing with MasterEnglish</p>
+                    <h5 class="mb-1">MAI NGUYEN</h5>
+                    <span class="fst-italic">Brand Manager, P&G</span>
+                </div>
+            </div>
+            <div class="testimonial-item text-center">
+                <img class="img-fluid bg-light p-2 mx-auto mb-3" th:src="@{/HomePage/img/pic9.jpg}" style="width: 90px; height: 90px;">
+                <div class="testimonial-text text-center p-4">
+                    <p>I always thought my English was okay, but when I studied with ELSA, I realized how bad my English was. MasterEnglish helps me improve my skills quickly and in a fun way.</p>
+                    <h5 class="mb-1">MR. TRAN</h5>
+                    <span class="fst-italic">Founder DigiSuccess</span>
+                </div>
+            </div>
+            <div class="testimonial-item text-center">
+                <img class="img-fluid bg-light p-2 mx-auto mb-3" th:src="@{/HomePage/img/pic8.jpg}" style="width: 90px; height: 90px;">
+                <div class="testimonial-text text-center p-4">
+                    <p>This is the first time I have used a phone application that can help me practice and improve my English quickly and easily. Thank you MasterEnglish!</p>
+                    <h5 class="mb-1">BAO THINH</h5>
+                    <span class="fst-italic">Digital Marketing Expert</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Testimonial End -->
+
+<!-- Footer Start -->
+<div class="container-fluid bg-dark text-light footer mt-5 pt-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container py-5">
+        <div class="row g-5">
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">MasterEnglish</h4>
+               <p>MasterEnglish helps users improve their self-study ability, learning flashcards, courses and rich vocabulary system.</p>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Address</h4>
+                <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>VKU, Da Nang, Viet Nam</p>
+                <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+012 345 6789</p>
+                <p class="mb-2"><i class="fa fa-envelope me-3"></i>hueltn@vku.udn.vn</p>
+                <div class="d-flex pt-2">
+                    <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-twitter"></i></a>
+                    <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-facebook-f"></i></a>
+                    <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-youtube"></i></a>
+                    <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Quick Links</h4>
+                <a class="btn btn-link" href="">About Us</a>
+                <a class="btn btn-link" href="">Contact Us</a>
+                <a class="btn btn-link" href="">Our Features</a>
+                <a class="btn btn-link" href="">Courses</a>
+                <a class="btn btn-link" href="">Testimonial</a>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Subcribe Email</h4>
+                <p>Please enter your Email to receive the latest notifications from us!</p>
+                <div class="position-relative mx-auto" style="max-width: 400px;">
+                    <input class="form-control border-0 w-100 py-3 ps-4 pe-5" type="text" placeholder="Your email">
+                    <button type="button" class="btn btn-primary py-2 position-absolute top-0 end-0 mt-2 me-2">Submit</button>
+                </div>
+            </div>
+           
+            
+        </div>
+    </div>
+    <div class="container">
+        <div class="copyright">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    &copy; <a class="border-bottom" href="#">MasterEnglish</a>, All Right Reserved.
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                  
+                    Designed By <a class="border-bottom" href="https://htmlcodex.com">DACS2</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Footer End -->
+
+      <!-- JavaScript Libraries -->
+      <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/HomePage/lib/wow/wow.min.js}"></script>
+    <script th:src="@{/HomePage/lib/easing/easing.min.js}"></script>
+    <script th:src="@{/HomePage/lib/waypoints/waypoints.min.js}"></script>
+    <script th:src="@{/HomePage/lib/counterup/counterup.min.js}"></script>
+    <script th:src="@{/HomePage/lib/owlcarousel/owl.carousel.min.js}"></script>
+    <script th:src="@{/HomePage/lib/isotope/isotope.pkgd.min.js}"></script>
+    <script th:src="@{/HomePage/lib/lightbox/js/lightbox.min.js}"></script>
+
+  
+      <!-- Template Javascript -->
+    <script th:src="@{/HomePage/js/main.js}"></script>
+</body>
+</html>

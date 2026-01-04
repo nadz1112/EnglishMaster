@@ -1,0 +1,156 @@
+:root{
+    --color-default:#004f83;
+    --color-second:#0067ac;
+    --color-white:#fff;
+    --color-body:#e4e9f7;
+    --color-light:#e0e0e0;
+    --color-form: #fff;
+    --color-hover: #398CBF;
+}
+
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    /* align-items: center; */
+    height: 100vh;
+    background-color: var(--color-body);
+}
+
+.score-card {
+    background-color: var(--color-white);
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    padding: 30px 50px;
+    width: 600px;
+
+    margin: auto 0;
+}
+
+.score-card .trophy {
+    font-size: 100px;
+    color: gold;
+    margin-bottom: 15px;
+}
+
+.score-card h1 {
+    font-size: 24px;
+    color: #333;
+    margin: 20px 0;
+}
+
+.score-card .points {
+    font-size: 18px;
+    color: var(--color-default);
+    margin-bottom: 20px;
+}
+
+.score-details {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+
+    gap: 10px; /* Added gap to control spacing */
+
+}
+
+.score-details div {
+    text-align: center;
+    flex: 1; /* Ensures equal spacing */
+}
+
+.score-details div span {
+    display: block;
+    font-size: 18px;
+}
+
+.score-details .correct span {
+    color: #4CAF50;
+}
+
+.score-details .wrong span {
+    color: #F44336;
+}
+
+.btn {
+    margin-top: 50px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.retry-button, .back-button {
+    flex: 1;
+    padding: 10px 20px;
+    background-color: var(--color-default);
+    color: var(--color-white);
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+}
+
+.retry-button:hover, .back-button:hover  {
+    background-color: var(--color-hover);
+}
+
+@media (max-width: 600px) {
+    .retry-button, .back-button {
+        flex: none;
+        width: 40%;
+
+    }
+    .retry-button {
+        justify-content: center;
+    }
+
+    .retry-button i {
+        margin-right: 0;
+    }
+
+    .retry-button span {
+        display: none;
+    }
+
+    .back-button {
+        justify-content: center;
+    }
+
+    .back-button i {
+        margin-right: 0;
+    }
+
+    .back-button span {
+        display: none;
+    }
+}
+@media (max-width: 450px) {
+    .points {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .score-details {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .btn {
+        flex-direction: column;
+        gap: 15px;
+        align-items: center; /* Center align the buttons */
+    }
+
+    .retry-button, .back-button {
+        width: 50%; /* Adjust button width */
+    }
+}

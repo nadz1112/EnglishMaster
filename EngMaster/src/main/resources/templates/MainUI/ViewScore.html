@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Score</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
+    <link  rel="stylesheet" th:href="@{/css/MainUiCss/ViewScore.css}">
+</head>
+<body>
+<div class="score-card">
+    <div class="trophy">
+        <i class="ri-trophy-fill"></i>
+    </div>
+    <h1>Congratulations!</h1>
+    <div class="points">You've scored <strong>+80 points</strong></div>
+    <div class="score-details">
+        <div class="total">
+            <span>10</span>
+            Total Questions
+        </div>
+        <div class="correct">
+            <span>08</span>
+            Correct
+        </div>
+        <div class="wrong">
+            <span>02</span>
+            Wrong
+        </div>
+    </div>
+    <div class="btn">
+        <button class="retry-button">
+            <i class="ri-restart-line"></i>
+            <span>Retry</span>
+        </button>
+        <button class="back-button" onclick="window.location.href='/MainUI'">
+            <i class="ri-arrow-go-back-line"></i>
+            <span>Back To MainUI</span>
+        </button>
+    </div>
+
+    <script th:src="@{/JS/ViewScore.js}">
+    </script>
+</div>
+</body>
+</html>

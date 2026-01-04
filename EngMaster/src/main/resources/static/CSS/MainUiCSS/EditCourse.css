@@ -1,0 +1,642 @@
+:root {
+    --color-default:#004f83;
+    --color-second:#0067ac;
+    --color-white:#fff;
+    --color-body:#e4e9f7;
+    --color-light:#e0e0e0;
+    --color-form: #fff;
+    --color-hover: #398CBF;
+}
+
+/* Custom styles to complement Bootstrap */
+body {
+    background-color: var(--color-body);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+
+.sidebar {
+
+    background-color: var(--color-body);
+    border-left: 1px solid #dee2e6;
+    height: 100vh;  /* Sử dụng chiều cao của viewport */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;  /* Căn giữa theo chiều dọc */
+    /* position: fixed; */
+    right: 0;
+    overflow-y: auto;
+    padding-bottom: 10px;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+/* .main-content {
+    margin-right: 33.333%;
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+} */
+
+.session-item, .test-item {
+    transition: all 0.3s ease;
+    margin-bottom: 15px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: var(--color-white);
+    padding: 15px;
+}
+
+.session-item:hover, .test-item:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
+}
+
+#courseNameHeader h2 {
+    text-align: center;
+}
+
+.overview-card {
+    height: calc(50vh - 40px);
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.overview-card .card-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.list-group {
+    border-radius: 0;
+}
+
+.list-group-item {
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 4px solid transparent;
+    padding: 15px 20px;
+    border-radius: 4px;
+}
+
+.list-group-item:hover {
+    background-color: #e9ecef;
+    border-left-color: var(--color-default);
+}
+
+.list-group-item.active {
+    background-color: #e9ecef;
+    border-left-color: var(--color-default);
+    color: #000;
+    border-top: 1px solid #dee2e6;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.list-group-item i {
+    margin-right: 10px;
+    color: #6c757d;
+}
+
+.list-group-item:hover i {
+    color: #333;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    border-radius: 8px;
+    background-color: var(--color-form);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    padding: 15px 20px;
+    border-radius: 8px 8px 0 0;
+}
+
+.card-header h4 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.overview-count {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-left: 10px;
+}
+
+.session-meta, .test-meta {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 5px;
+}
+
+/* Custom scrollbar for sidebar lists */
+.overview-card .card-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.overview-card .card-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.overview-card .card-body::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.overview-card .card-body::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Empty state styling */
+.empty-state {
+    text-align: center;
+    padding: 20px;
+    color: #6c757d;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.empty-state i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+/* Animation for new items */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.list-group-item {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Add button styling */
+.add-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    background-color: var(--color-default);
+    color: white;
+}
+
+.add-btn i {
+    font-size: 14px;
+}
+
+.add-btn:hover {
+    background-color: var(--color-hover);
+    color: var(--color-white);
+}
+
+/* Adjust header spacing */
+.overview-card .card-header {
+    padding: 15px 20px;
+}
+
+.overview-card .card-header h4 {
+    margin-bottom: 4px;
+}
+
+/* Animation for button hover */
+.add-btn:hover i {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
+}
+
+/* Add more spacing between form elements */
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--color-text);
+}
+
+.mb-3 {
+    margin-bottom: 1.5rem !important; /* Increase default spacing */
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #dee2e6;  /* Darker line color */
+}
+
+.card {
+    margin-bottom: 2rem;
+    border: 1px solid #dee2e6;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    padding: 1rem 1.5rem;
+    border-bottom: 2px solid #dee2e6;  /* Darker header border */
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Add separation between inputs */
+.form-control, .form-select {
+    padding: 0.75rem;
+    border: 1px solid #dee2e6;
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+    transition: border-color 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--color-default);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* Add separation between sessions and tests */
+.session-item, .test-item {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    position: relative;  /* For the before pseudo-element */
+}
+
+.session-item:not(:last-child), .test-item:not(:last-child) {
+    border-bottom: 2px solid #dee2e6;  /* Stronger bottom border */
+    padding-bottom: 2rem;
+}
+
+/* Add separation in the sidebar */
+.list-group-item {
+    padding: 1rem 1.25rem;
+    border-left: 4px solid transparent;
+    margin-bottom: 0.5rem;
+    background-color: #fff;
+    border-radius: 4px !important;
+    border-bottom: 1px solid #dee2e6;  /* Add bottom border */
+}
+
+/* Add more space in overview cards */
+.overview-card {
+    margin-bottom: 2rem;
+}
+
+.overview-card .card-header {
+    padding: 1.25rem;
+}
+
+/* Improve form section spacing */
+#editCourseForm {
+    max-width: 100%;
+    padding: 1rem;
+}
+
+/* Add dividers between sections */
+.card:not(:last-child) {
+    border-bottom: 2px solid #dee2e6;
+    margin-bottom: 3rem;  /* Increase margin */
+    padding-bottom: 1rem;
+}
+
+/* Improve button spacing */
+.btn {
+    padding: 0.75rem 1.5rem;
+    margin-right: 1rem;
+
+    background-color: var(--color-default);
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+}
+
+/* Add spacing for delete buttons */
+.btn-danger {
+    margin-top: 1rem;
+}
+
+/* Improve row spacing in test form */
+.row {
+    margin-bottom: 1rem;
+}
+
+/* Add spacing between sidebar items */
+.sidebar .overview-card:not(:last-child) {
+    margin-bottom: 2rem;
+}
+
+/* Empty state improvements */
+.empty-state {
+    padding: 2rem;
+    margin: 1rem 0;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.empty-state i {
+    font-size: 2rem;
+    color: #6c757d;
+    margin-bottom: 1rem;
+}
+
+
+
+/* Add hover effects for better interaction */
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    border-color: #86b7fe;
+}
+
+.session-item:hover, .test-item:hover {
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: box-shadow 0.3s ease;
+}
+
+/* Add visible separator lines */
+.mb-3 {
+    margin-bottom: 1.5rem !important;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #dee2e6;  /* Darker line color */
+}
+
+.card {
+    margin-bottom: 2rem;
+    border: 1px solid #dee2e6;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    padding: 1rem 1.5rem;
+    border-bottom: 2px solid #dee2e6;  /* Darker header border */
+}
+
+/* Add stronger separation between sessions and tests */
+.session-item, .test-item {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    position: relative;  /* For the before pseudo-element */
+}
+
+.session-item:not(:last-child), .test-item:not(:last-child) {
+    border-bottom: 2px solid #dee2e6;  /* Stronger bottom border */
+    padding-bottom: 2rem;
+}
+
+/* Add separator line in sidebar */
+.list-group-item {
+    padding: 1rem 1.25rem;
+    border-left: 4px solid transparent;
+    margin-bottom: 0.5rem;
+    background-color: #fff;
+    border-radius: 4px !important;
+    border-bottom: 1px solid #dee2e6;  /* Add bottom border */
+}
+
+/* Add stronger separation between main sections */
+.card:not(:last-child) {
+    border-bottom: 2px solid #dee2e6;
+    margin-bottom: 3rem;  /* Increase margin */
+    padding-bottom: 1rem;
+}
+
+/* Add separator between form rows */
+.row:not(:last-child) {
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Add separator in overview cards */
+.overview-card .list-group-item:not(:last-child) {
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Add separator between form sections */
+.form-section {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Add visual separator for the sidebar */
+.sidebar {
+    border-left: 1px solid #dee2e6;
+
+    background-color: var(--color-body);
+}
+
+/* Add separator between card sections */
+.card-body > div:not(:last-child) {
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Make form controls more distinct */
+.form-control, .form-select {
+    border: 1px solid #dee2e6;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background-color: #fff;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.075);
+}
+
+/* Add separator between button groups */
+.btn-group:not(:last-child) {
+    border-right: 1px solid #dee2e6;
+    padding-right: 1rem;
+    margin-right: 1rem;
+}
+
+/* ... existing styles ... */
+
+/* Update separator line colors */
+.mb-3 {
+    margin-bottom: 1.5rem !important;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #dee2e6;  /* Darker line color */
+}
+
+.card {
+    margin-bottom: 2rem;
+    border: 1px solid #dee2e6;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    padding: 1rem 1.5rem;
+    border-bottom: 2px solid #dee2e6;  /* Darker header border */
+}
+
+/* Session and test items */
+.session-item, .test-item {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+
+}
+
+.session-item:not(:last-child), .test-item:not(:last-child) {
+    border-bottom: 2px solid #dee2e6;
+    padding-bottom: 2rem;
+}
+
+/* Sidebar items */
+.list-group-item {
+    padding: 1rem 1.25rem;
+    border-left: 4px solid transparent;
+    margin-bottom: 0.5rem;
+    background-color: #fff;
+    border-radius: 4px !important;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Main sections */
+.card:not(:last-child) {
+    border-bottom: 2px solid #dee2e6;
+    margin-bottom: 3rem;
+    padding-bottom: 1rem;
+}
+
+/* Form rows */
+.row:not(:last-child) {
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Overview cards */
+.overview-card .list-group-item:not(:last-child) {
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Form sections */
+.form-section {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Sidebar separator */
+.sidebar {
+    border-left: 1px solid #dee2e6;
+
+}
+
+/* Card section separators */
+.card-body > div:not(:last-child) {
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Form controls */
+.form-control, .form-select {
+    border: 1px solid #dee2e6;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background-color: #fff;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.075);
+}
+
+/* Button group separators */
+.btn-group:not(:last-child) {
+    border-right: 1px solid #dee2e6;
+    padding-right: 1rem;
+    margin-right: 1rem;
+}
+
+.btn-outline-secondary, .btn-outline-danger {
+    color: var(--color-white);
+}
+
+
+/* Khi màn hình có chiều rộng nhỏ hơn 768px */
+@media (max-width: 768px) {
+    /* Đặt sidebar dưới form */
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        /* Thêm khoảng cách phía trên */
+
+    }
+
+    /* Đặt form chiếm toàn bộ chiều rộng */
+    .overview-card, .card {
+        width: 100%;
+    }
+
+    /* Xếp form và các phần tử trong form theo cột */
+    .form-section {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .row {
+        width: 100%;
+    }
+
+    /* Cải thiện khoảng cách cho các button */
+    .btn {
+        /* width: 100%; */
+        margin-top: 10px;
+    }
+
+    /* Thay đổi kích thước các form-control */
+    .form-control, .form-select {
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+
+
+}
+
+
+/* Đảm bảo phần tử trong card-body có thể xuống dòng nếu không đủ không gian */
+.card-body .d-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap; /* Cho phép các nút xuống dòng nếu không đủ không gian */
+}
+
+.card-body .btn {
+    white-space: nowrap; /* Ngăn văn bản trong nút xuống dòng */
+    margin-bottom: 10px; /* Khoảng cách giữa các nút khi chúng xuống dòng */
+}
+
+.card-body .add-btn {
+    flex-shrink: 0; /* Ngăn nút thu nhỏ quá mức */
+}
+
+

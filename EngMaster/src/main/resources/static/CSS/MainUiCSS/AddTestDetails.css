@@ -1,0 +1,655 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+
+:root{
+    /* Màu nền chính (Xanh nhạt) */
+    --bg-body: #e3f2fd;
+
+    /* Sidebar (Trắng) */
+    --sidebar-bg: #ffffff;
+    --sidebar-width-open: 260px;
+    --sidebar-width-close: 78px;
+
+    /* Màu chữ */
+    --text-main: #333;
+    --text-light: #666;
+
+    /* Màu nút & Gradient (Xanh dương) */
+    --primary-gradient: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+    --primary-color: #007bff;
+    --input-bg: #f0f8ff; /* Nền input xanh rất nhạt */
+
+    /* Màu Card (Trắng) */
+    --card-bg: #ffffff;
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.05);
+
+    /* Màu nút Logout */
+    --danger-bg: #ffebee;
+    --danger-text: #d32f2f;
+}
+
+
+*{
+    padding: 0%;
+    margin: 0%;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body{
+  background: var(--bg-body);
+    min-height: 100vh;
+    color: var(--text-main);
+    overflow-x: hidden;
+
+}
+.sidebar {
+    position: fixed; top: 0; left: 0; height: 100%;
+    width: var(--sidebar-width-close);
+    background: var(--sidebar-bg);
+    padding: 10px 14px; z-index: 100;
+    transition: all 0.5s ease;
+    display: flex; flex-direction: column;
+    border-right: 1px solid rgba(0,0,0,0.05);
+}
+.sidebar.open {
+    width: var(--sidebar-width-open);
+}
+
+/* Logo */
+.sidebar .logo_details {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.sidebar .logo_details .icon {
+    opacity: 0;
+    transition: all 0.5s ease;
+    color: #333;
+}
+
+.sidebar.open .logo_details .icon {
+    opacity: 1;
+    font-size: 28px;
+    margin-right: 10px;
+}
+
+.sidebar .logo_details .logo_name {
+    color: #333;
+    font-size: 20px;
+    font-weight: 700;
+    opacity: 0;
+    transition: all 0.5s ease;
+    white-space: nowrap;
+}
+
+.sidebar.open .logo_details .logo_name {
+    opacity: 1;
+}
+
+.sidebar .logo_details #btn {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    font-size: 22px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.5s ease;
+    color: #333;
+}
+
+.sidebar.open .logo_details #btn {
+    text-align: right;
+}
+
+.sidebar:not(.open) .logo_details #btn {
+    right: 50%;
+    transform: translate(50%, -50%);
+}
+
+/* Navigation List */
+.sidebar .nav-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 5px;
+}
+
+.sidebar li {
+    position: relative;
+    list-style: none;
+    margin: 5px 0;
+    height: 50px;
+}
+
+/* Tooltip */
+.sidebar li .tooltip {
+    position: absolute;
+    top: -20px;
+    left: calc(100% + 15px);
+    z-index: 3;
+    background: #fff;
+    color: #333;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    opacity: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: 0s;
+}
+
+.sidebar:not(.open) li:hover .tooltip {
+    opacity: 1;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.sidebar.open li .tooltip {
+    display: none;
+}
+
+
+
+
+/* 1. Style cho thẻ li chứa search để làm mốc toạ độ */
+.sidebar li {
+    position: relative;
+    list-style: none;
+    margin: 5px 0;
+    height: 50px; /* Đặt chiều cao cố định cho dòng này */
+}
+
+/* 2. Style Icon Search */
+.sidebar li .bx-search {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    /* QUAN TRỌNG: Set cao 100% để bằng ô input, rồi dùng flex căn giữa */
+    height: 100%;
+    width: 50px; /* Độ rộng vùng chứa icon */
+
+    display: flex;
+    align-items: center;    /* Căn giữa dọc */
+    justify-content: center; /* Căn giữa ngang */
+
+    font-size: 22px;
+    color: #555;
+    transition: all 0.5s ease;
+    z-index: 99;
+    cursor: pointer;
+    background: transparent;
+}
+
+/* Khi sidebar ĐÓNG: Icon nằm giữa dòng */
+.sidebar:not(.open) .bx-search {
+    left: 50%;
+    transform: translateX(-50%); /* Chỉ cần dịch chuyển ngang */
+    width: 50px;
+}
+/* Khi hover vào icon lúc đóng */
+.sidebar:not(.open) .bx-search:hover {
+    background: #f0f0f0;
+    border-radius: 12px;
+}
+
+/* Khi sidebar MỞ: Icon nằm gọn bên trái */
+.sidebar.open .bx-search {
+    left: 0;
+    transform: none;
+}
+
+/* 3. Style Ô Input */
+.sidebar input {
+    height: 100%; /* Cao bằng thẻ li (50px) */
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: #f5f6fa;
+    font-size: 14px;
+    outline: none;
+    color: #333;
+    transition: all 0.5s ease;
+    opacity: 0; /* Ẩn khi đóng */
+}
+
+/* Khi mở thì hiện input và đẩy chữ sang phải để không đè lên icon */
+.sidebar.open input {
+    padding: 0 10px 0 50px; /* Left 50px để chừa chỗ cho icon */
+    opacity: 1;
+}
+
+/* Link trong sidebar */
+.sidebar li a {
+    display: flex;
+    height: 50px;
+    width: 100%;
+    border-radius: 12px;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.4s ease;
+    color: #555;
+}
+
+.sidebar li a:hover {
+    background: #f5f6fa;
+    color: #007bff;
+}
+
+.sidebar li a i {
+    min-width: 50px;
+    text-align: center;
+    font-size: 20px;
+    height: 50px;
+    line-height: 50px;
+}
+
+.sidebar li a .link_name {
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transition: 0.4s;
+}
+
+.sidebar.open li a .link_name {
+    opacity: 1;
+}
+
+/* Item cuối (logout hoặc delete) */
+.sidebar li:last-child {
+    margin-top: auto;
+    background: var(--danger-bg);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    height: 50px;
+    cursor: pointer;
+    color: var(--danger-text);
+    transition: 0.3s;
+}
+
+.sidebar li:last-child i {
+    min-width: 50px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.sidebar li:last-child .link_name {
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.sidebar.open li:last-child .link_name {
+    opacity: 1;
+}
+
+.sidebar li:last-child:hover {
+    background: #ffcdd2;
+}
+
+
+.home-section {
+    position: relative;
+    left: var(--sidebar-width-close);
+    width: calc(100% - var(--sidebar-width-close));
+    min-height: 100vh;
+    transition: all 0.5s ease;
+    padding: 30px;
+}
+
+
+.sidebar.open ~ .home-section {
+    left: var(--sidebar-width-open);
+    width: calc(100% - var(--sidebar-width-open));
+}
+
+
+.home-section .text{
+    display: inline-block;
+    color:var(--color-default);
+    font-size: 25px;
+    font-weight: 500;
+    margin: 18px;
+}
+
+
+
+
+
+/* Container Styles */
+.container-fluid {
+    padding: 20px;
+}
+
+/* Header Styles */
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+/* Nút */
+/* new course button */
+/* Nút "Create New Course" căn phải trong layout */
+/* Container chứa nút và h1 */
+.header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    padding: 20px;
+    width: 100%;
+}
+
+/* H1 chính giữa */
+.header-container h1 {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: 24px;
+}
+
+/* Nút Create New Course */
+.create-course-btn,
+.add-test-btn {
+    background: #fff; padding: 10px 20px; border-radius: 12px;
+    border: none; color: var(--primary-color); font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; transition: 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05); font-size: 14px;
+}
+
+.add-test-btn:hover, .create-course-btn:hover {
+    transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.create-course-btn .btn-text {
+    display: inline-block;
+    margin-right: 8px; /* Khoảng cách giữa văn bản và mũi tên */
+}
+
+.create-course-btn .btn-arrow {
+    display: none; /* Ẩn mũi tên mặc định */
+    font-size: 20px;
+}
+
+
+
+
+/* Hiển thị mũi tên khi màn hình nhỏ hơn 768px */
+@media (max-width: 768px) {
+    /* Ẩn chữ và hiện icon cho nút "Create New Course" */
+    .create-course-btn .btn-text {
+        display: none;
+    }
+    .create-course-btn .btn-icon {
+        display: inline; /* Hiện icon dấu cộng */
+    }
+
+    /* Ẩn chữ và hiện icon cho nút "Add Test" */
+    .add-test-btn .btn-text {
+        display: none;
+    }
+    .add-test-btn .btn-icon {
+        display: inline; /* Hiện icon mũi tên */
+    }
+}
+
+/* .create-course-btn:hover {
+    background-color: var(--color-hover);
+    transform: translateY(-2px);
+}
+
+.create-course-btn:active {
+    transform: translateY(0);
+}
+
+.add-test-btn:hover {
+    background-color: var(--color-hover);
+    transform: translateY(-2px);
+}
+
+.add-test-btn:active {
+    transform: translateY(0);
+} */
+
+
+
+
+/* Form Container Styles */
+.container-fluid {
+    display: flex; flex-direction: column; gap: 40px; /* Khoảng cách giữa hàng Vocab và Grammar */
+width: 100%;           /* Chiếm tối đa không gian cho phép */
+    max-width: 1100px;     /* Giới hạn chiều rộng chỉ 1100px thôi (không cho to hơn) */
+    margin: 0 auto;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap; /* Cho phép các phần tử xuống dòng nếu không đủ chỗ */
+    justify-content: space-between;
+    align-items: flex-start; /* Căn chỉnh đầu hàng */
+    gap: 20px; /* Khoảng cách giữa các phần tử */
+    margin: 10px 50px;
+
+}
+
+@media (max-width: 925px) {
+    .row {
+        margin: 0;
+    }
+}
+
+
+.Add-quizz-form,
+.QuizzContainer {
+    flex: 1; /* Chia đều không gian giữa form và bảng */
+    max-width: 48%; /* Đảm bảo mỗi phần tử chiếm không quá 48% chiều rộng */
+    box-sizing: border-box; /* Bao gồm cả padding và border */
+
+}
+
+
+.Add-quizz-form {
+    background-color: #ffff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    width: 250px;
+}
+
+.Add-quizz-form h3 {
+    color: var(--items-text-form-color);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+}
+
+/* Form Input Styles */
+.Add-quizz-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+label {
+    font-weight: 500;
+    color: var(--items-text-form-color);
+    margin-bottom: 5px;
+}
+
+input[type="text"] , input[type="number"]{
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+    height: 35px;
+    background-color: var(--bg-body);
+}
+
+input[type="text"]:focus {
+    border-color: #4CAF50;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+}
+
+/* Button Styles */
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    margin-top: 15px;
+}
+
+#AddQuizzBtt {
+    background: var(--primary-gradient) ;
+    color: white;
+}
+
+#AddQuizzBtt:hover {
+
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+#EditQuizzBtt {
+    background-color: #ffc107;
+    color: #000;
+}
+
+#EditQuizzBtt:hover {
+    background-color: #e0a800;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Quiz Container Styles */
+.QuizzContainer {
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    height: 500px;
+    width: 250px;
+    overflow-y: auto; /* Enables scrolling within the container */
+}
+
+.QuizzContainer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+}
+
+.QuizzContainer-header h3 {
+    color: #2c3e50;
+    margin: 0;
+}
+
+#QuizzContainer {
+    height: 390px;
+    padding: 15px;
+    background-color: #fafafa;
+    border-radius: 5px;
+
+}
+
+/* Options Menu Styles */
+#optionsMenu {
+    background-color: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border-radius: 4px;
+    z-index: 1000;
+}
+
+#optionsMenu button {
+    display: block;
+    width: 100%;
+    padding: 8px 16px;
+    margin: 4px 0;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: 4px;
+}
+
+#editBtn {
+    color: #2196F3;
+}
+
+#editBtn:hover {
+    background-color: #e3f2fd;
+}
+
+#deleteBtn {
+    color: #f44336;
+}
+
+#deleteBtn:hover {
+    background-color: #ffebee;
+}
+
+
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .col-md-6 {
+        margin-bottom: 20px;
+    }
+}
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    /* Mobile: Xếp chồng tất cả */
+    .sidebar.open ~ .home-section {
+        left: var(--sidebar-width-close); width: calc(100% - var(--sidebar-width-close));
+        filter: blur(5px); pointer-events: none;
+    }
+    .row { flex-direction: column; }
+
+
+    /* Form mỗi dòng một cột */
+    .row {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .Add-quizz-form, .QuizzContainer {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    /* Giảm kích thước chữ */
+    label {
+        font-size: 14px;
+    }
+
+    h3 {
+        font-size: 18px;
+    }
+
+
+
+    .btn-success {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+}
+

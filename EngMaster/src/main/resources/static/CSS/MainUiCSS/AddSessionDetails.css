@@ -1,0 +1,606 @@
+/* =========================================
+   1. GLOBAL & VARIABLES (LIGHT MODE)
+   ========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Màu nền chính (Xanh nhạt) */
+    --bg-body: #e3f2fd;
+
+    /* Sidebar (Trắng) */
+    --sidebar-bg: #ffffff;
+    --sidebar-width-open: 260px;
+    --sidebar-width-close: 78px;
+
+    /* Màu chữ */
+    --text-main: #333;
+    --text-light: #666;
+
+    /* Màu nút & Gradient (Xanh dương) */
+    --primary-gradient: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+    --primary-color: #007bff;
+    --input-bg: #f0f8ff; /* Nền input xanh rất nhạt */
+
+    /* Màu Card (Trắng) */
+    --card-bg: #ffffff;
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.05);
+
+    /* Màu nút Logout */
+    --danger-bg: #ffebee;
+    --danger-text: #d32f2f;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body {
+    background: var(--bg-body);
+    min-height: 100vh;
+    color: var(--text-main);
+    overflow-x: hidden;
+}
+
+.sidebar {
+    position: fixed; top: 0; left: 0; height: 100%;
+    width: var(--sidebar-width-close);
+    background: var(--sidebar-bg);
+    padding: 10px 14px; z-index: 100;
+    transition: all 0.5s ease;
+    display: flex; flex-direction: column;
+    border-right: 1px solid rgba(0,0,0,0.05);
+}
+.sidebar.open {
+    width: var(--sidebar-width-open);
+}
+
+/* Logo */
+.sidebar .logo_details {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.sidebar .logo_details .icon {
+    opacity: 0;
+    transition: all 0.5s ease;
+    color: #333;
+}
+
+.sidebar.open .logo_details .icon {
+    opacity: 1;
+    font-size: 28px;
+    margin-right: 10px;
+}
+
+.sidebar .logo_details .logo_name {
+    color: #333;
+    font-size: 20px;
+    font-weight: 700;
+    opacity: 0;
+    transition: all 0.5s ease;
+    white-space: nowrap;
+}
+
+.sidebar.open .logo_details .logo_name {
+    opacity: 1;
+}
+
+.sidebar .logo_details #btn {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    font-size: 22px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.5s ease;
+    color: #333;
+}
+
+.sidebar.open .logo_details #btn {
+    text-align: right;
+}
+
+.sidebar:not(.open) .logo_details #btn {
+    right: 50%;
+    transform: translate(50%, -50%);
+}
+
+/* Navigation List */
+.sidebar .nav-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 5px;
+}
+
+.sidebar li {
+    position: relative;
+    list-style: none;
+    margin: 5px 0;
+    height: 50px;
+}
+
+/* Tooltip */
+.sidebar li .tooltip {
+    position: absolute;
+    top: -20px;
+    left: calc(100% + 15px);
+    z-index: 3;
+    background: #fff;
+    color: #333;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    opacity: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: 0s;
+}
+
+.sidebar:not(.open) li:hover .tooltip {
+    opacity: 1;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.sidebar.open li .tooltip {
+    display: none;
+}
+
+
+
+
+/* 1. Style cho thẻ li chứa search để làm mốc toạ độ */
+.sidebar li {
+    position: relative;
+    list-style: none;
+    margin: 5px 0;
+    height: 50px; /* Đặt chiều cao cố định cho dòng này */
+}
+
+/* 2. Style Icon Search */
+.sidebar li .bx-search {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    /* QUAN TRỌNG: Set cao 100% để bằng ô input, rồi dùng flex căn giữa */
+    height: 100%;
+    width: 50px; /* Độ rộng vùng chứa icon */
+
+    display: flex;
+    align-items: center;    /* Căn giữa dọc */
+    justify-content: center; /* Căn giữa ngang */
+
+    font-size: 22px;
+    color: #555;
+    transition: all 0.5s ease;
+    z-index: 99;
+    cursor: pointer;
+    background: transparent;
+}
+
+/* Khi sidebar ĐÓNG: Icon nằm giữa dòng */
+.sidebar:not(.open) .bx-search {
+    left: 50%;
+    transform: translateX(-50%); /* Chỉ cần dịch chuyển ngang */
+    width: 50px;
+}
+/* Khi hover vào icon lúc đóng */
+.sidebar:not(.open) .bx-search:hover {
+    background: #f0f0f0;
+    border-radius: 12px;
+}
+
+/* Khi sidebar MỞ: Icon nằm gọn bên trái */
+.sidebar.open .bx-search {
+    left: 0;
+    transform: none;
+}
+
+/* 3. Style Ô Input */
+.sidebar input {
+    height: 100%; /* Cao bằng thẻ li (50px) */
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: #f5f6fa;
+    font-size: 14px;
+    outline: none;
+    color: #333;
+    transition: all 0.5s ease;
+    opacity: 0; /* Ẩn khi đóng */
+}
+
+/* Khi mở thì hiện input và đẩy chữ sang phải để không đè lên icon */
+.sidebar.open input {
+    padding: 0 10px 0 50px; /* Left 50px để chừa chỗ cho icon */
+    opacity: 1;
+}
+
+/* Link trong sidebar */
+.sidebar li a {
+    display: flex;
+    height: 50px;
+    width: 100%;
+    border-radius: 12px;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.4s ease;
+    color: #555;
+}
+
+.sidebar li a:hover {
+    background: #f5f6fa;
+    color: #007bff;
+}
+
+.sidebar li a i {
+    min-width: 50px;
+    text-align: center;
+    font-size: 20px;
+    height: 50px;
+    line-height: 50px;
+}
+
+.sidebar li a .link_name {
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transition: 0.4s;
+}
+
+.sidebar.open li a .link_name {
+    opacity: 1;
+}
+
+/* Item cuối (logout hoặc delete) */
+.sidebar li:last-child {
+    margin-top: auto;
+    background: var(--danger-bg);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    height: 50px;
+    cursor: pointer;
+    color: var(--danger-text);
+    transition: 0.3s;
+}
+
+.sidebar li:last-child i {
+    min-width: 50px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.sidebar li:last-child .link_name {
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.sidebar.open li:last-child .link_name {
+    opacity: 1;
+}
+
+.sidebar li:last-child:hover {
+    background: #ffcdd2;
+}
+
+
+.home-section {
+    position: relative;
+    left: var(--sidebar-width-close);
+    width: calc(100% - var(--sidebar-width-close));
+    min-height: 100vh;
+    transition: all 0.5s ease;
+    padding: 30px;
+}
+.sidebar.open ~ .home-section {
+    left: var(--sidebar-width-open);
+    width: calc(100% - var(--sidebar-width-open));
+}
+
+
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.header-container h1 {
+    font-size: 24px; font-weight: 700; color: #111; text-align: center; flex-grow: 1;
+}
+
+/* Style chung cho nút trên header */
+.add-test-btn, .create-course-btn {
+    background: #fff; padding: 10px 20px; border-radius: 12px;
+    border: none; color: var(--primary-color); font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; transition: 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05); font-size: 14px;
+}
+.add-test-btn:hover, .create-course-btn:hover {
+    transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+
+/* =========================================
+   4. FORM & LIST LAYOUT (BỐ CỤC HÀNG & CỘT)
+   ========================================= */
+.container-fluid {
+    display: flex; flex-direction: column; gap: 40px; /* Khoảng cách giữa hàng Vocab và Grammar */
+width: 100%;           /* Chiếm tối đa không gian cho phép */
+    max-width: 1100px;     /* Giới hạn chiều rộng chỉ 1100px thôi (không cho to hơn) */
+    margin: 0 auto;
+}
+
+/* Dòng chứa (Row) */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    width: 100%;
+    align-items: stretch; /* Cao bằng nhau */
+    margin: 0;
+}
+
+/* CỘT FORM NHẬP LIỆU (Bên trái) */
+.Add-vocab-form,
+.Add-grammar-form {
+    flex: 1; /* Sửa thành 1 để chia đều */
+    min-width: 350px;
+    display: flex; flex-direction: column;
+}
+
+/* CỘT DANH SÁCH (Bên phải) */
+.VocabContainer,
+.GrammarContainer {
+    flex: 1; /* Sửa thành 1 để bằng cột bên trái */
+    min-width: 350px;
+    display: flex; flex-direction: column;
+}
+
+
+/* =========================================
+   5. CARD STYLING (THẺ TRẮNG BO TRÒN)
+   ========================================= */
+/* Style chung cho các thẻ Card (Form & List Container) */
+.Add-vocab-form, .Add-grammar-form,
+.VocabContainer, .GrammarContainer {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: var(--card-shadow);
+}
+
+/* Tiêu đề H3 trong Card */
+h3 {
+    color: #111; font-weight: 700; font-size: 20px;
+    margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee;
+}
+
+/* FORM INPUTS & TEXTAREAS */
+label { font-size: 14px; color: #444; font-weight: 600; margin-bottom: 8px; display: block; }
+
+input[type="text"], textarea {
+    width: 100%; padding: 14px 20px; background: var(--input-bg);
+    border: none; border-radius: 12px; font-size: 14px; color: #333;
+    outline: none; margin-bottom: 15px; transition: 0.3s; display: block;
+}
+input:focus, textarea:focus { background: #fff; box-shadow: 0 0 0 2px #cceeff; }
+textarea { height: 100px; resize: vertical; } /* Cho phép kéo giãn chiều cao textarea */
+
+/* NÚT ADD/EDIT (GRADIENT XANH) */
+.btn-success {
+    width: 100%; padding: 15px; margin-top: 15px;
+    background: var(--primary-gradient);
+    color: white; border: none; border-radius: 50px; font-weight: 600;
+    cursor: pointer; transition: 0.3s;
+    box-shadow: 0 5px 20px rgba(0, 198, 255, 0.3); font-size: 16px;
+}
+.btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 198, 255, 0.5); }
+
+/* KHUNG DANH SÁCH (LIST CONTAINER - CÓ SCROLL) */
+#VocabContainer,
+#GrammarContainer {
+    flex-grow: 1;
+    background: #f8fbff; /* Nền trong khung danh sách hơi khác tí */
+    border: 2px dashed #dceeff; /* Viền nét đứt */
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 350px; /* Chiều cao tối thiểu */
+    max-height: 500px; /* Chiều cao tối đa */
+    overflow-y: auto; /* Thanh cuộn dọc */
+}
+
+/* =========================================
+   6. CONTEXT MENU (MENU CHUỘT PHẢI - NẾU DÙNG)
+   ========================================= */
+#optionsMenu {
+    background: #fff;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border-radius: 8px; border: none; padding: 5px 0; z-index: 1000;
+}
+#optionsMenu button {
+    display: block; width: 100%; text-align: left;
+    padding: 10px 20px; border: none; background: transparent;
+    cursor: pointer; font-size: 14px; color: #333; transition: 0.2s;
+}
+#optionsMenu button:hover { background: #f0f8ff; color: var(--primary-color); }
+
+/* =========================================
+   7. RESPONSIVE
+   ========================================= */
+@media (max-width: 1024px) {
+    /* Tablet: Xếp chồng cột Form và List */
+    .Add-vocab-form, .VocabContainer,
+    .Add-grammar-form, .GrammarContainer { flex: 1; }
+}
+
+@media (max-width: 768px) {
+    /* Mobile: Xếp chồng tất cả */
+    .sidebar.open ~ .home-section {
+        left: var(--sidebar-width-close); width: calc(100% - var(--sidebar-width-close));
+        filter: blur(5px); pointer-events: none;
+    }
+    .row { flex-direction: column; }
+    .header-container { flex-direction: column; gap: 15px; }
+    .header-container h1 { order: -1; } /* Đưa tiêu đề lên đầu */
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .col-md-6 {
+        margin-bottom: 20px;
+    }
+}
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    /* Sidebar chỉ hiển thị icon */
+    .sidebar {
+        width: 78px; /* Kích thước cố định chỉ hiển thị icon */
+    }
+
+    .sidebar.open {
+        width: 78px; /* Vô hiệu hóa hành vi mở rộng */
+    }
+
+    .sidebar .logo_details .icon,
+    .sidebar i {
+        font-size: 18px;
+    }
+
+    .sidebar .logo_details .logo_name,
+    .sidebar li a .link_name,
+    .sidebar li .tooltip {
+        display: none;
+    }
+
+    .sidebar .profile .profile_details {
+        display: none;
+
+    }
+
+
+
+    .sidebar .profile #log_out {
+        width: 50px;
+        position: absolute;
+        top: 50%; /* Căn giữa theo chiều dọc */
+        left: 50%; /* Căn giữa theo chiều ngang */
+        transform: translate(-50%, -50%); /* Dịch chuyển để căn giữa chính xác */
+
+
+
+    }
+
+    /* Form mỗi dòng một cột */
+    .vocab, .grammar {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .Add-vocab-form, .Add-grammar-form,
+    .VocabContainer, .GrammarContainer {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    /* Giảm kích thước chữ */
+    label {
+        font-size: 14px;
+    }
+
+    h3 {
+        font-size: 18px;
+    }
+
+    /* Điều chỉnh khoảng cách */
+    .Add-vocab-section, .Add-grammar-section {
+        gap: 8px;
+    }
+
+    .btn-success {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+}
+
+/* Kích thước lớn hơn 768px, thu nhỏ các bảng trong hàng ngang */
+@media (min-width: 768px) and (max-width: 1200px) {
+
+    /* Các form và container sẽ thu nhỏ lại khi kích thước lớn hơn 768px */
+    .Add-vocab-form,
+    .Add-grammar-form,
+    .VocabContainer,
+    .GrammarContainer {
+        width: calc(50% - 30px); /* Mỗi bảng chiếm 50% chiều rộng và có khoảng cách giữa các cột */
+        margin: 10px; /* Khoảng cách giữa các bảng */
+    }
+
+    /* Đảm bảo các form và bảng thu nhỏ theo đúng tỉ lệ */
+    .vocab, .grammar {
+        flex-wrap: wrap; /* Cho phép các phần tử con có thể wrap xuống dòng khi cần thiết */
+        gap: 20px; /* Khoảng cách giữa các form và container */
+        justify-content: space-between; /* Căn đều các bảng theo chiều ngang */
+    }
+
+    /* Bảng không bị thu nhỏ quá mức */
+    .Add-vocab-form, .Add-grammar-form,
+    .VocabContainer, .GrammarContainer {
+        max-width: 100%;
+        box-sizing: border-box; /* Đảm bảo padding và margin không làm thay đổi kích thước */
+    }
+
+    /* Giảm kích thước chữ và khoảng cách cho các phần tử bên trong form */
+    label {
+        font-size: 14px;
+    }
+
+    h3 {
+        font-size: 18px;
+    }
+
+    /* Chỉnh sửa nút success */
+    .btn-success {
+        font-size: 14px;
+        padding: 8px 16px;
+    }
+
+    /* Chỉnh sửa khoảng cách giữa các input trong form */
+    .Add-vocab-section,
+    .Add-grammar-section {
+        gap: 10px; /* Khoảng cách giữa các input */
+    }
+}
+
+
+
+/* Hiển thị mũi tên khi màn hình nhỏ hơn 768px */
+@media (max-width: 768px) {
+    /* Ẩn chữ và hiện icon cho nút "Create New Course" */
+    .create-course-btn .btn-text {
+        display: none;
+    }
+    .create-course-btn .btn-icon {
+        display: inline; /* Hiện icon dấu cộng */
+    }
+
+    /* Ẩn chữ và hiện icon cho nút "Add Test" */
+    .add-test-btn .btn-text {
+        display: none;
+    }
+    .add-test-btn .btn-icon {
+        display: inline; /* Hiện icon mũi tên */
+    }
+}
+
+
+
+

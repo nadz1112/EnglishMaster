@@ -1,0 +1,486 @@
+/* =========================================
+   1. GLOBAL & VARIABLES (LIGHT THEME)
+   ========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Màu nền chung */
+    --bg-body: #e3f2fd;
+
+    /* Sidebar */
+    --sidebar-bg: #ffffff;
+    --sidebar-width-open: 260px;
+    --sidebar-width-close: 78px;
+
+    /* Màu chữ & Icon */
+    --text-main: #333;
+    --text-light: #666;
+
+    /* Màu điểm nhấn (Xanh dương) */
+    --primary-color: #007bff;
+    --hover-bg: #f5f6fa; /* Màu nền khi di chuột vào menu */
+
+    /* Màu nút Logout */
+    --danger-bg: #ffebee;
+    --danger-text: #d32f2f;
+
+    /* Màu Card Manage Course */
+    --card-bg: #ffffff;
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body {
+    background: var(--bg-body);
+    min-height: 100vh;
+    color: var(--text-main);
+    overflow-x: hidden;
+}
+
+.sidebar {
+    position: fixed; top: 0; left: 0; height: 100%;
+    width: var(--sidebar-width-close);
+    background: var(--sidebar-bg);
+    padding: 10px 14px; z-index: 100;
+    transition: all 0.5s ease;
+    display: flex; flex-direction: column;
+    border-right: 1px solid rgba(0,0,0,0.05);
+}
+.sidebar.open {
+    width: var(--sidebar-width-open);
+}
+
+.sidebar .logo_details {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.sidebar .logo_details .icon {
+    opacity: 0;
+    transition: all 0.5s ease;
+    color: #333;
+}
+
+.sidebar.open .logo_details .icon {
+    opacity: 1;
+    font-size: 28px;
+    margin-right: 10px;
+}
+
+.sidebar .logo_details .logo_name {
+    color: #333;
+    font-size: 20px;
+    font-weight: 700;
+    opacity: 0;
+    transition: all 0.5s ease;
+    white-space: nowrap;
+}
+
+.sidebar.open .logo_details .logo_name {
+    opacity: 1;
+}
+
+.sidebar .logo_details #btn {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    font-size: 22px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.5s ease;
+    color: #333;
+}
+
+.sidebar.open .logo_details #btn {
+    text-align: right;
+}
+
+.sidebar:not(.open) .logo_details #btn {
+    right: 50%;
+    transform: translate(50%, -50%);
+}
+
+.sidebar .nav-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 5px;
+}
+
+.sidebar li {
+    position: relative;
+    list-style: none;
+    margin: 5px 0;
+    height: 50px;
+}
+
+.sidebar li .tooltip {
+    position: absolute;
+    top: -20px;
+    left: calc(100% + 15px);
+    z-index: 3;
+    background: #fff;
+    color: #333;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    opacity: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: 0s;
+}
+
+.sidebar:not(.open) li:hover .tooltip {
+    opacity: 1;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.sidebar.open li .tooltip {
+    display: none;
+}
+
+
+/* ===========================
+   FIX LỖI ICON SEARCH BỊ LỆCH
+   =========================== */
+
+/* 1. Style cho thẻ li chứa search để làm mốc toạ độ */
+.sidebar li {
+    position: relative;
+    list-style: none;
+    margin: 5px 0;
+    height: 50px; /* Đặt chiều cao cố định cho dòng này */
+}
+
+/* 2. Style Icon Search */
+.sidebar li .bx-search {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    /* QUAN TRỌNG: Set cao 100% để bằng ô input, rồi dùng flex căn giữa */
+    height: 100%;
+    width: 50px; /* Độ rộng vùng chứa icon */
+
+    display: flex;
+    align-items: center;    /* Căn giữa dọc */
+    justify-content: center; /* Căn giữa ngang */
+
+    font-size: 22px;
+    color: #555;
+    transition: all 0.5s ease;
+    z-index: 99;
+    cursor: pointer;
+    background: transparent;
+}
+
+/* Khi sidebar ĐÓNG: Icon nằm giữa dòng */
+.sidebar:not(.open) .bx-search {
+    left: 50%;
+    transform: translateX(-50%); /* Chỉ cần dịch chuyển ngang */
+    width: 50px;
+}
+/* Khi hover vào icon lúc đóng */
+.sidebar:not(.open) .bx-search:hover {
+    background: #f0f0f0;
+    border-radius: 12px;
+}
+
+/* Khi sidebar MỞ: Icon nằm gọn bên trái */
+.sidebar.open .bx-search {
+    left: 0;
+    transform: none;
+}
+
+/* 3. Style Ô Input */
+.sidebar input {
+    height: 100%; /* Cao bằng thẻ li (50px) */
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: #f5f6fa;
+    font-size: 14px;
+    outline: none;
+    color: #333;
+    transition: all 0.5s ease;
+    opacity: 0; /* Ẩn khi đóng */
+}
+
+/* Khi mở thì hiện input và đẩy chữ sang phải để không đè lên icon */
+.sidebar.open input {
+    padding: 0 10px 0 50px; /* Left 50px để chừa chỗ cho icon */
+    opacity: 1;
+}
+
+.sidebar li a {
+    display: flex;
+    height: 50px;
+    width: 100%;
+    border-radius: 12px;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.4s ease;
+    color: #555;
+}
+
+.sidebar li a:hover {
+    background: #f5f6fa;
+    color: #007bff;
+}
+
+.sidebar li a i {
+    min-width: 50px;
+    text-align: center;
+    font-size: 20px;
+    height: 50px;
+    line-height: 50px;
+}
+
+.sidebar li a .link_name {
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transition: 0.4s;
+}
+
+.sidebar.open li a .link_name {
+    opacity: 1;
+}
+
+/* Nút cuối danh sách */
+.sidebar li:last-child {
+    margin-top: auto;
+    background: var(--danger-bg);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    height: 50px;
+    cursor: pointer;
+    color: var(--danger-text);
+    transition: 0.3s;
+}
+
+.sidebar li:last-child i {
+    min-width: 50px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.sidebar li:last-child .link_name {
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.sidebar.open li:last-child .link_name {
+    opacity: 1;
+}
+
+.sidebar li:last-child:hover {
+    background: #ffcdd2;
+}
+
+
+
+
+/* =========================================
+   3. MAIN CONTENT (MANAGE COURSE GRID)
+   ========================================= */
+.home-section {
+    position: relative;
+    left: var(--sidebar-width-close);
+    width: calc(100% - var(--sidebar-width-close));
+    min-height: 100vh;
+    transition: all 0.5s ease;
+    padding: 30px;
+}
+.sidebar.open ~ .home-section {
+    left: var(--sidebar-width-open);
+    width: calc(100% - var(--sidebar-width-open));
+}
+
+.manage-course-container h2 {
+    font-size: 28px; font-weight: 700; color: #111;
+    margin-bottom: 30px; text-align: left;
+}
+
+/* Lưới khóa học */
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+    padding-bottom: 50px;
+    background: transparent; /* Bỏ nền cũ */
+}
+
+/* Thẻ Card */
+.course-card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    transition: 0.3s;
+    display: flex; flex-direction: column;
+    min-height: auto; /* Reset chiều cao cũ */
+    height: auto;
+}
+.course-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+}
+
+/* Hình khóa học */
+.course-image {
+    height: 180px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.course-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Thông tin khóa học */
+.course-details {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.course-details h3 {
+    font-size: 18px;
+    margin: 0;
+    color: #333;
+}
+
+.course-description {
+    font-size: 13px;
+    color: #666;
+    margin: 0;
+}
+
+/* Meta */
+.course-meta {
+    font-size: 12px;
+    color: #888;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Nút hành động */
+.course-actions {
+    padding: 0 20px 20px 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.course-actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 50px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.edit-btn {
+    background: #f0f8ff;
+    color: var(--primary-color);
+}
+
+.edit-btn:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.delete-btn {
+    background: #fff0f0;
+    color: var(--danger-text);
+}
+
+.delete-btn:hover {
+    background: var(--danger-text);
+    color: #fff;
+}
+
+
+/* Responsive Mobile */
+@media (max-width: 768px) {
+    .sidebar.open ~ .home-section {
+        left: var(--sidebar-width-close); width: calc(100% - var(--sidebar-width-close));
+        filter: blur(5px); pointer-events: none;
+    }
+}
+
+/* =========================================
+   PAGINATION STYLING (PHÂN TRANG)
+   ========================================= */
+
+#paginationControls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px; /* Khoảng cách giữa các nút */
+    margin-top: 40px;
+    margin-bottom: 20px;
+}
+
+/* Style cho nút Previous/Next */
+.btn-pagination {
+    background: #fff;
+    color: var(--primary-color); /* Màu xanh chủ đạo */
+    border: 1px solid var(--primary-color);
+    padding: 10px 24px;
+    border-radius: 50px; /* Bo tròn viên thuốc */
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Khoảng cách giữa chữ và icon */
+    font-family: 'Poppins', sans-serif;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+/* Hiệu ứng khi di chuột vào */
+.btn-pagination:hover {
+    background: var(--primary-color);
+    color: #fff;
+    transform: translateY(-3px); /* Nổi lên nhẹ */
+    box-shadow: 0 8px 15px rgba(0, 123, 255, 0.2);
+}
+
+/* Style cho dòng chữ "Page 1 of 5" ở giữa */
+.page-info {
+    font-size: 14px;
+    color: #666;
+    font-weight: 500;
+}
+
+/* Responsive trên mobile */
+@media (max-width: 480px) {
+    #paginationControls {
+        gap: 10px;
+    }
+    .btn-pagination {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+    .page-info {
+        font-size: 12px;
+    }
+}

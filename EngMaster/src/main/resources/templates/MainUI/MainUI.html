@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Learning Dashboard</title>
+    <link th:href="@{/css/MainUiCss/MainUi.css}" rel="stylesheet">
+
+
+</head>
+<body>
+<header>
+    <div class="logo">
+        <img src="img/favicon.png" alt="Logo">
+        <span class="logo-text">MasterEnglish</span>
+    </div>
+    <div class="search-bar">
+        <input type="search" placeholder="Nhập từ khóa...">
+    </div>
+    <div class="user-profile" onclick="toggleMenu()">
+        <img src="img/avt.png" >
+        <span th:text="${user.getUserName()}"> user </span>
+        <div id="profile-menu" class="profile-menu">
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<main class="dashboard">
+
+    <div class="card">
+        <img src="img/vocab-icon.jpg" alt="Look Up Vocab">
+        <div class="card-content" onclick="openVocabModal()">
+            <h3>Look Up Vocab</h3>
+            <p>Quickly find the meaning and usage of any word.</p>
+        </div>
+    </div>
+
+
+
+
+
+    <div class="card">
+        <img src="img/phonetic-icon.jpg" alt="Check Phonetic" >
+        <div class="card-content" onclick="OpenVoiceToText()">
+            <h3>Voice To Text</h3>
+            <p>Voice to text or text to voice.</p>
+        </div>
+    </div>
+    <script th:inline="javascript">
+        function OpenVoiceToText()
+        {
+            window.location.href = "/MainUI/VoiceToText";
+        }
+    </script>
+
+    <div class="card">
+        <img src="img/grammar-icon.jpg" alt="Check Grammar" >
+        <div class="card-content" onclick="OpenGrammar()">
+            <h3>Check Grammar</h3>
+            <p>Get instant feedback on your writing and grammar.</p>
+        </div>
+    </div>
+    <script th:inline="javascript">
+        function OpenGrammar()
+        {
+
+            window.location.href = "/MainUI/CheckGrammar";
+        }
+    </script>
+
+
+    <div th:if="${user.role == 'learner'}">
+        <div class="card" th:id = "OpenForm" onclick="OpenLecForm()">
+            <img src="img/become-lecturer.jpg" alt="Become a lecturer">
+            <div class="card-content">
+                <h3>Become a Lecturer</h3>
+                <p>Provide your license and become a lecturer.</p>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            function OpenLecForm()
+            {
+                window.location.href = "/MainUI/FormLec";
+            }
+        </script>
+    </div>
+
+    <div th:if="${user.role == 'learner'}">
+        <div class="card" th:id = "OpenJoinCourse" onclick="OpenViewCourse()">
+            <img src="img/course-icon.jpg" alt="Join a Course">
+            <div class="card-content">
+                <h3>Join a Course</h3>
+                <p>Enroll in structured courses to enhance your skills.</p>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            function OpenViewCourse()
+            {
+                window.location.href = "/MainUI/ViewCourse";
+            }
+        </script>
+    </div>
+
+
+    <div th:if="${user.role == 'learner'}">
+        <div class="card" th:id = "OpenEnrolledCourse" onclick="OpenEnrolledCourse()">
+            <img src="img/enrolled-course.jpg" alt="Join a Course">
+            <div class="card-content">
+                <h3>View your enrolled Course</h3>
+                <p>Continue your learning journey and progress.</p>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function OpenEnrolledCourse()
+        {
+            window.location.href = "/MainUI/ViewEnrolledCourse";
+        }
+    </script>
+
+
+
+
+    <div th:if="${user.role == 'lecturer'}">
+        <div class="card" th:id = "OpenMakeCourse" onclick="OpenMakeCourse()">
+            <img src="img/course-icon.jpg" alt="Make a Course">
+            <div class="card-content">
+                <h3>Make a Course</h3>
+                <p>Make your course.</p>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            function OpenMakeCourse()
+            {
+                window.location.href = "/MainUI/MakeCourse";
+            }
+        </script>
+    </div>
+
+
+    <div th:if="${user.role == 'lecturer'}">
+        <div class="card" th:id = "OpenManageCourse" onclick="OpenManageCourse()">
+            <img src="img/viewcourrse-icon.jpg" alt="Make a Course">
+            <div class="card-content">
+                <h3>View your Course</h3>
+                <p>View your created course.</p>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            function OpenManageCourse()
+            {
+                window.location.href = "/MainUI/ManageCourse";
+            }
+        </script>
+    </div>
+
+
+
+    <div th:if="${user.role == 'admin'}">
+
+        <script th:inline="javascript">
+            window.location.href = "/MainUI/AdminPage";
+        </script>
+    </div>
+
+
+    <div class="card">
+        <img src="img/chat-icon.jpg" alt="Chat with AI" >
+        <div class="card-content" onclick="OpenChatAI()">
+            <h3>Chat With AI</h3>
+            <p>Chat to help you answer your questions..</p>
+        </div>
+    </div>
+    <script th:inline="javascript">
+        function OpenChatAI()
+        {
+
+            window.location.href = "/MainUI/ChatAI";
+        }
+    </script>
+
+</main>
+
+<!-- Nút Logout -->
+<!-- <button class="logout-button" onclick="logout()">Logout</button> -->
+<script>
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            fetch("/MainUI/Logout", {
+                method: "GET"
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.href = "/HomePage"; // fallback
+                }
+            })
+            .catch(() => alert("Logout failed!"));
+        }
+    }
+</script>
+
+<script>
+    function toggleMenu() {
+        const menu = document.getElementById("profile-menu");
+        menu.style.display = menu.style.display === "block" ? "none" : "block";
+    }
+
+    // Ẩn menu nếu click ra ngoài
+    document.addEventListener("click", function(event) {
+        const profile = document.querySelector(".user-profile");
+        const menu = document.getElementById("profile-menu");
+
+        if (!profile.contains(event.target)) {
+            menu.style.display = "none";
+        }
+    });
+</script>
+
+<!-- lookupVocab -->
+<!-- Modal tra từ -->
+<div id="vocabModal" class="modal-overlay">
+    <div class="container">
+        <h1><i class="fas fa-book-open icon"></i> Vocabulary Checker</h1>
+
+        <input type="text" id="wordInput" placeholder="Enter a vocabulary word">
+        <button onclick="checkWord()">
+            <i class="fas fa-check-circle icon"></i> Check Word
+        </button>
+
+        <div id="result" class="result" style="display: none;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Word</th>
+                    <th>Meaning</th>
+                    <th>Phonetic</th>
+                    <th>Usage</th>
+                </tr>
+                </thead>
+                <tbody id="resultTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/JS/CheckVocab.js}">
+</script>
+
+<script>
+    // Hàm mở modal khi bấm Lookup Vocab
+    function openVocabModal() {
+        document.getElementById("vocabModal").style.display = "flex";
+    }
+
+    const vocabModal = document.getElementById("vocabModal");
+
+    // Click ra ngoài container => đóng modal
+    vocabModal.addEventListener("click", function(event) {
+        if (event.target === vocabModal) {
+            vocabModal.style.display = "none";
+        }
+    });
+
+    // Nhấn ESC => đóng modal
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            vocabModal.style.display = "none";
+        }
+    });
+</script>
+
+
+</body>
+
+</html>

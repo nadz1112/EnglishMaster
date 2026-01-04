@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enrolled Course Details</title>
+
+  <link  rel="stylesheet" th:href="@{/css/MainUiCss/ViewEnrolledCourseDetails.css}">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
+</head>
+<body>
+<div class="container">
+  <!-- Course Header -->
+
+  <div class="course-header">
+
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button id="backToMainUI" class="back-btn" onclick="window.location.href='/MainUI'">
+        <i class="ri-arrow-left-line" aria-hidden="true"></i>
+        <span class="btn-text">Back to MainUI</span>
+      </button>
+      <h1 class="course-title" id="courseName"></h1>
+      <button id="logout" class="logout-btn" onclick="logout()">
+        <span class="btn-text">Logout</span>
+        <i class="ri-logout-box-line" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+
+  <div class="grid-container">
+    <!-- Course Details Section -->
+    <div class="main-content">
+      <div class="info-card">
+        <h2>Course Information</h2>
+        <p><strong>Author:</strong> <span id="author"></span></p>
+        <p><strong>Difficulty:</strong> <span id="difficulty"></span></p>
+        <p><strong>Level:</strong> <span id="level"></span></p>
+        <p><strong>Description:</strong> <span id="description"></span></p>
+      </div>
+
+      <!-- Sessions Section -->
+      <div class="info-card">
+        <h2>Sessions</h2>
+        <ul class="session-list" id="sessionList"></ul>
+      </div>
+
+      <!-- Tests Section -->
+      <div class="info-card">
+        <h2>Tests</h2>
+        <ul class="test-list" id="testList"></ul>
+      </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="progress-section">
+      <h2>Your Progress</h2>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+
+      <div class="date-info">
+        <p><strong>Started:</strong> <span id="dateStarted"></span></p>
+        <p><strong>Last Accessed:</strong> <span id="lastAccessed"></span></p>
+        <p><strong>Completed:</strong> <span id="dateCompleted"></span></p>
+      </div>
+
+      <div class="current-activity">
+        <h3>Current Activity</h3>
+        <p><strong>Current Session:</strong> <span id="currentSession"></span></p>
+        <p><strong>Current Test:</strong> <span id="currentTest"></span></p>
+      </div>
+
+      <div class="completion-stats">
+        <h3>Completion Status</h3>
+        <p><strong>Sessions Completed:</strong> <span id="sessionsCompleted"></span></p>
+        <p><strong>Tests Completed:</strong> <span id="testsCompleted"></span></p>
+      </div>
+
+      <div class="notes-section">
+        <h3>Your Notes</h3>
+        <textarea id="userNotes" rows="4"  placeholder="Add your notes here..."></textarea>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script th:src="@{/JS/ViewEnrolledCourseDetails.js}">
+</script>
+<script>
+  function logout() {
+      if (confirm("Are you sure you want to logout?")) {
+          fetch("/MainUI/Logout", {
+              method: "GET"
+          })
+          .then(response => {
+              if (response.redirected) {
+                  window.location.href = response.url;
+              } else {
+                  window.location.href = "/HomePage"; // fallback
+              }
+          })
+          .catch(() => alert("Logout failed!"));
+      }
+  }
+</script>
+</body>
+</html>

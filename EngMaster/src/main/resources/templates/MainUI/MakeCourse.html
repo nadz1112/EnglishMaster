@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en"xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Course</title>
+    <link  rel="stylesheet" th:href="@{/css/MainUiCss/MakeCourse.css}">
+
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
+    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script> -->
+</head>
+<body>
+
+
+<!-- navbar -->
+<div class="sidebar open">
+    <div class="logo_details">
+        <i class="bx bxl-audible icon"></i>
+        <div class="logo_name">MasterEnglish</div>
+        <i class="bx bx-menu" id="btn"></i>
+    </div>
+    <ul class="nav-list">
+        <li>
+            <i class="bx bx-search"></i>
+            <input type="text" placeholder="Search...">
+            <span class="tooltip">Search</span>
+        </li>
+        <li>
+            <a th:href="@{/MainUI/MakeCourse}">
+                <i class="bx bx-grid-alt"></i>
+                <span class="link_name">Create Course</span>
+            </a>
+            <span class="tooltip">Create Course</span>
+        </li>
+
+        <li>
+            <a th:href="@{/MainUI/ManageCourse}">
+                <i class="bx bx-cog"></i>
+                <span class="link_name">Manage Course</span>
+            </a>
+            <span class="tooltip">Manage Course</span>
+        </li>
+        <li onclick="logout()">
+            <i class="bx bx-log-out" id="log_out"></i>
+            <span class="link_name">Logout</span>
+        </li>
+    </ul>
+</div>
+
+<section class="home-section">
+    <!-- ... existing cards ... -->
+
+    <!-- Toolbar for Back to MainUI and Add Session -->
+    <div class="section-toolbar">
+        <button class="btn-back" onclick="window.location.href='/MainUI'">
+            <i class="ri-add-line btn-icon" aria-hidden="true"></i>
+            <span>Back to MainUI</span>
+        </button>
+    </div>
+
+
+
+    <div class="course-form" id="course-form">
+        <h2>Create a Course</h2>
+
+        <form id="courseForm" class="courseForm">
+            <label for="courseName">Course Name:</label>
+            <input type="text" id="courseName" name="courseName"  required>
+
+            <label for="difficulty">Difficulty:</label>
+            <select id="difficulty" name="difficulty"  required>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+
+            <label for="level">Level:</label>
+            <select id="level" name="level"  required>
+                <option value="A1">A1</option>
+                <option value="A2">A2</option>
+                <option value="B1">B1</option>
+                <option value="B2">B2</option>
+                <option value="C1">C1</option>
+                <option value="C2">C2</option>
+            </select>
+            <label for="courseDes" class="form-label">Course description</label>
+            <textarea type="text" class="form-control" id="courseDes" name="courseDes" required></textarea>
+            <label for="courseImage" class="form-label">Course Image:</label>
+            <input type="file" id="courseImage" name="courseImage" accept="image/*">
+
+
+            <button class="add-button" id="SavedCourse" type="button">Create course</button>
+        </form>
+
+        <script th:src="@{/JS/AddCourse.js}">
+        </script>
+
+    </div>
+
+
+    <!-- session form -->
+
+    <!-- Vocabulary and Whiteboard Container -->
+    <div class="container-fluid" id = "container-fluid" style="display: none">
+        <div class="row session">
+            <!-- Vocabulary Form Column -->
+
+            <div class="Add-session-form">
+                <h3 id="CourseNameH3">Create Session: </h3>
+                <div class="Add-session-section">
+
+                    <label for="SessionName">Session name:</label>
+                    <input type="text" id="SessionName" required>
+
+                    <label for="OrdinalNumbers">Number:</label>
+                    <input type="number" id="OrdinalNumbers"  required>
+
+                    <label for="sessionDes" class="form-label">Session description</label>
+                    <textarea type="text" class="form-control" id="sessionDes" name="sessionDes" required></textarea>
+
+                    <button type="submit" class="btn btn-success " id ="EditSessionBtt" style="display: none;">Edit Session</button>
+
+                    <button type="submit" class="btn btn-success " id ="AddSessionBtt">Add Session</button>
+                </div>
+
+
+
+            </div>
+
+
+
+            <!-- Session Column -->
+
+            <div class="sessionContainer">
+                <div class="sessionContainer-header">
+                    <h3>Session list</h3>
+                    <div class="toolbar">
+                    </div>
+                </div>
+                <div id="sessionContainer" style=" overflow-y: auto; border: 1px solid #ccc;">
+                    <!-- Session items will be added here -->
+                </div>
+
+            </div>
+        </div>
+
+        <!-- test -->
+        <div class="row testform">
+            <!-- Vocabulary Form Column -->
+
+            <div class="Add-test-form">
+                <h3>Create Test</h3>
+                <div class="Add-test-section">
+
+                    <label for="TestName">Test name:</label>
+                    <input type="text" id="TestName" required>
+
+                    <label for="TestNumber">Number:</label>
+                    <input type="number" id="TestNumber"  required>
+                    <button type="submit" class="btn btn-success" id ="EditTestBtt" style="display: none;">Edit Test</button>
+
+                    <button type="submit" class="btn btn-success" id ="AddTestBtt">Add Test</button>
+                </div>
+
+
+            </div>
+
+
+
+            <!-- Whiteboard Column -->
+
+            <div class="testContainertb">
+                <div class="testContainer-header">
+                    <h3>Test list</h3>
+                </div>
+
+                <div id="TestContainer" style=" overflow-y: auto; border: 1px solid #ccc;">
+                    <!-- Session items will be added here -->
+                </div>
+
+            </div>
+
+
+            <div id="SessionoptionsMenu" style="display: none; position: absolute; background-color: white; border: 1px solid #ccc; padding: 10px; border-radius: 4px;">
+                <button id="SessionEditDetailsBtn">Edit session's details</button>
+                <button id="SessionDeleteBtn">Delete session</button>
+                <button id="SessionEditBtn">Edit session </button>
+            </div>
+
+            <div id="TestoptionsMenu" style="display: none; position: absolute; background-color: white; border: 1px solid #ccc; padding: 10px; border-radius: 4px;">
+                <button id="TestEditDetailsBtn">Edit test's details</button>
+                <button id="TestDeleteBtn">Delete test </button>
+                <button id="TestEditBtn">Edit test</button>
+            </div>
+
+
+        </div>
+
+
+        <script th:src="@{/JS/AddSession.js}">
+        </script>
+
+        <script th:src="@{/JS/AddTest.js}">
+        </script>
+    </div>
+
+
+</section>
+<script>
+    const sidebar = document.querySelector(".sidebar");
+    const toggleBtn = document.querySelector("#btn");
+
+    toggleBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+</script>
+
+<script>
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            fetch("/MainUI/Logout", {
+                method: "GET"
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.href = "/HomePage"; // fallback
+                }
+            })
+            .catch(() => alert("Logout failed!"));
+        }
+    }
+</script>
+
+<script>
+    // Lấy thẻ input file
+    const fileInput = document.getElementById('courseImage');
+
+    // Lắng nghe sự kiện khi người dùng chọn file
+    fileInput.addEventListener('change', function(e) {
+
+        // Kiểm tra xem có file nào được chọn không
+        if (this.files && this.files.length > 0) {
+            // Lấy tên file đầu tiên
+            const fileName = this.files[0].name;
+
+            // Gán tên file vào thuộc tính 'data-text' để CSS đọc được
+            this.setAttribute('data-text', fileName);
+
+            // Thêm class 'has-file' để kích hoạt CSS ở Bước 1
+            this.classList.add('has-file');
+        } else {
+            // Nếu người dùng hủy chọn (Cancel), quay về trạng thái cũ
+            this.removeAttribute('data-text');
+            this.classList.remove('has-file');
+        }
+    });
+</script>
+
+</body>
+</html>

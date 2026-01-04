@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice to Text</title>
+
+    <link  rel="stylesheet" th:href="@{/css/MainUiCss/VoiceToText.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
+</head>
+<body>
+<div class="hero">
+    <div class="course-header">
+        <button id="backToMainUI" class="back-btn" onclick="window.location.href='/MainUI'">
+            <i class="ri-arrow-left-line" aria-hidden="true"></i>
+            <span class="btn-text">Back to MainUI</span>
+        </button>
+        <h1>Voice to Text</h1>
+        <button id="logout" class="logout-btn" onclick="logout()">
+            <i class="ri-logout-box-line" aria-hidden="true"></i>
+            <span class="btn-text">Logout</span>
+
+        </button>
+    </div>
+
+    <form id="voiceToTextForm">
+        <textarea id="inputText" placeholder="Say something....."></textarea>
+        <div class="row">
+            <button type="button" id="listenButton">
+                <i class="ri-mic-line"></i>
+                <span class="btn-text">Listen</span>
+            </button>
+            <select id="language">
+                <option value="">Choose Language</option>
+                <option value="en">English</option>
+                <option value="vi">Vietnamese</option>
+            </select>
+            <button type="button" id="speakButton">
+                <a style="text-decoration:none;color:white;" href="/MainUI/TextToVoice">
+                    <i class="ri-headphone-line"></i>
+                    <span class="btn-text">Speak</span>
+                </a>
+            </button>
+        </div>
+    </form>
+
+</div>
+
+<script th:src="@{/JS/VoiceToText.js}">
+</script>
+
+<script>
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            fetch("/MainUI/Logout", {
+                method: "GET"
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.href = "/HomePage"; // fallback
+                }
+            })
+            .catch(() => alert("Logout failed!"));
+        }
+    }
+</script>
+</body>
+</html>

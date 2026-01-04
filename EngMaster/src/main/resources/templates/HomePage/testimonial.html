@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master English</title>
+    <!-- Google Web Fonts (font chữ) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500&family=Roboto:wght@500;700;900&display=swap" rel="stylesheet"> 
+
+    <!-- Favicon (icon)-->
+
+
+   <!-- Icon Font Stylesheet -->
+   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+   <!-- Libraries Stylesheet -->
+    <link th:href="@{/HomePage/lib/animate/animate.min.css}" rel="stylesheet">
+    <link th:href="@{/HomePage/lib/owlcarousel/assets/owl.carousel.min.css}" rel="stylesheet">
+    <link th:href="@{/HomePage/lib/lightbox/css/lightbox.min.css}" rel="stylesheet">
+    <link th:href="@{/HomePage/img/favicon.ico}" rel="icon">
+   <!-- Customized Bootstrap Stylesheet -->
+   <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous"> -->
+    <link  rel="stylesheet" th:href="@{/HomePage/css/bootstrap.min.css}">
+    <link  rel="stylesheet" th:href="@{/HomePage/css/style.css}">
+</head>
+<body>
+     <!-- Topbar Start -->
+     <div class="container-fluid bg-light-new p-0">
+        <div class="row gx-0 d-none d-lg-flex">
+            <div class="col-lg-7 px-5 text-start">
+                <div class="h-100 d-inline-flex align-items-center py-3 me-4">
+                    <small class="fa fa-map-marker-alt text-color-new me-2"></small>
+                    <small>VKU, Da Nang, Viet Nam</small>
+                </div>
+                <div class="h-100 d-inline-flex align-items-center py-3">
+                    <small class="fa fa-envelope text-color-new me-2"></small>
+                    <small>hueltn@vku.udn.vn</small>
+                </div>
+            </div>
+            <div class="col-lg-5 px-5 text-end">
+                <div class="h-100 d-inline-flex align-items-center py-3 me-4">
+                    <small class="fa fa-phone-alt text-color-new me-2"></small>
+                    <small>+012 345 6789</small>
+                </div>
+                <div class="h-100 d-inline-flex align-items-center">
+                    <a class="btn btn-sm-square bg-white text-color-new me-1" href=""><i class="fab fa-facebook-f"></i></a>
+                    <a class="btn btn-sm-square bg-white text-color-new me-1" href=""><i class="fab fa-twitter"></i></a>
+                    <a class="btn btn-sm-square bg-white text-color-new me-1" href=""><i class="fab fa-linkedin-in"></i></a>
+                    <a class="btn btn-sm-square bg-white text-color-new me-0" href=""><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Topbar End -->
+     <!-- Navbar Start -->
+    <nav class="navbar navbar-expand-lg bg-white navbar-light sticky-top p-0">
+        <a href="index.html" class="navbar-brand d-flex align-items-center px-4 px-lg-5">
+            <h2 class="m-0 text-color-new" style="font-size: 1.8rem;">
+            <span style="font-weight: bold;">Master</span><span style="font-weight: normal;">English</span></h2>
+        </a>
+        <div class="d-flex align-items-center">
+            <a href="#" class="btn-small-bg d-lg-none me-2 fa fa-user ms-2" id="loginbtn"></a>
+            
+            <button type="button" class="navbar-toggler-new me-4 d-lg-none" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+        </div>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav ms-auto p-4 p-lg-0">
+                <a href="homepage.html" class="nav-item nav-link">Home</a>
+                <a href="about.html" class="nav-item nav-link ">About</a>
+                <a href="method.html" class="nav-item nav-link ">Method</a>
+                <a href="feature.html" class="nav-item nav-link">Feature</a>
+                <a href="testimonial.html" class="nav-item nav-link active">Testimonial</a>
+                <a href="contact.html" class="nav-item nav-link">Contact</a>
+            </div>
+            <a href="" class="btn-primary-new py-2 px-lg-2 d-none d-lg-block ms-5 me-4" id="login-btn"><strong>Login</strong></a>
+        </div>
+    </nav>
+    <!-- Navbar End -->
+
+    <!-- Testimonial Start -->
+<div class="container-xxl py-5 wow fadeInUp" data-wow-delay="0.1s">
+    <div class="container">
+        <div class="section-title text-center">
+            <h1 class="display-5 mb-5">Testimonial</h1>
+        </div>
+        <div class="owl-carousel testimonial-carousel">
+            <div class="testimonial-item text-center">
+                <img class="img-fluid bg-light p-2 mx-auto mb-3" th:src="@{/HomePage/img/pic10.jpg}" style="width: 90px; height: 90px;">
+                <div class="testimonial-text text-center p-4">
+                    <p>MasterEnglish is really a great app. My speaking skills have improved every day through practicing with MasterEnglish</p>
+                    <h5 class="mb-1">MAI NGUYEN</h5>
+                    <span class="fst-italic">Brand Manager, P&G</span>
+                </div>
+            </div>
+            <div class="testimonial-item text-center">
+                <img class="img-fluid bg-light p-2 mx-auto mb-3" th:src="@{/HomePage/img/pic9.jpg}" style="width: 90px; height: 90px;">
+                <div class="testimonial-text text-center p-4">
+                    <p>I always thought my English was okay, but when I studied with ELSA, I realized how bad my English was. MasterEnglish helps me improve my skills quickly and in a fun way.</p>
+                    <h5 class="mb-1">MR. TRAN</h5>
+                    <span class="fst-italic">Founder DigiSuccess</span>
+                </div>
+            </div>
+            <div class="testimonial-item text-center">
+                <img class="img-fluid bg-light p-2 mx-auto mb-3" th:src="@{/HomePage/img/pic8.jpg}" style="width: 90px; height: 90px;">
+                <div class="testimonial-text text-center p-4">
+                    <p>This is the first time I have used a phone application that can help me practice and improve my English quickly and easily. Thank you MasterEnglish!</p>
+                    <h5 class="mb-1">BAO THINH</h5>
+                    <span class="fst-italic">Digital Marketing Expert</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Testimonial End -->
+
+<!-- Quote Start -->
+<div class="container-fluid bg-light overflow-hidden my-5 px-lg-0">
+    <div class="container quote px-lg-0">
+        <div class="row g-0 mx-lg-0">
+            <div class="col-lg-6 ps-lg-0" style="min-height: 400px;">
+                <div class="position-relative h-100">
+                    <img class="position-absolute img-fluid w-100 h-100" th:src="@{/HomePage/img/feedback.jpg}" style="object-fit: cover;" alt="">
+                </div>
+            </div>
+            <div class="col-lg-6 quote-text py-5 wow fadeIn" data-wow-delay="0.5s">
+                <div class="p-lg-5 pe-lg-0">
+                    <div class="section-title text-start">
+                        <h3 class="display-5 mb-4">Sign up for consultation</h3>
+                    </div> 
+                    <form class="form-consultation">
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <input type="text" class="form-control border-0" placeholder="Full Name" style="height: 40px;">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <input type="email" class="form-control border-0" placeholder="Your Email" style="height: 40px;">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <input type="text" class="form-control border-0" placeholder="Your Mobile" style="height: 40px;">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <input type="text" class="form-control border-0" placeholder="Your Address" style="height: 40px;">
+                            </div>
+                            <div class="col-12">
+                                <textarea class="form-control border-0" placeholder="Time available for consultation"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-primary py-3" type="submit">Sign Up Now</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Quote End -->
+
+
+<!-- Footer Start -->
+<div class="container-fluid bg-dark text-light footer mt-5 pt-5 wow fadeIn" data-wow-delay="0.1s">
+    <div class="container py-5">
+        <div class="row g-5">
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">MasterEnglish</h4>
+               <p>MasterEnglish helps users improve their self-study ability, learning flashcards, courses and rich vocabulary system.</p>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Address</h4>
+                <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>VKU, Da Nang, Viet Nam</p>
+                <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+012 345 6789</p>
+                <p class="mb-2"><i class="fa fa-envelope me-3"></i>hueltn@vku.udn.vn</p>
+                <div class="d-flex pt-2">
+                    <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-twitter"></i></a>
+                    <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-facebook-f"></i></a>
+                    <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-youtube"></i></a>
+                    <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Quick Links</h4>
+                <a class="btn btn-link" href="">About Us</a>
+                <a class="btn btn-link" href="">Contact Us</a>
+                <a class="btn btn-link" href="">Our Features</a>
+                <a class="btn btn-link" href="">Courses</a>
+                <a class="btn btn-link" href="">Testimonial</a>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Subcribe Email</h4>
+                <p>Please enter your Email to receive the latest notifications from us!</p>
+                <div class="position-relative mx-auto" style="max-width: 400px;">
+                    <input class="form-control border-0 w-100 py-3 ps-4 pe-5" type="text" placeholder="Your email">
+                    <button type="button" class="btn btn-primary py-2 position-absolute top-0 end-0 mt-2 me-2">Submit</button>
+                </div>
+            </div>
+           
+            
+        </div>
+    </div>
+    <div class="container">
+        <div class="copyright">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    &copy; <a class="border-bottom" href="#">MasterEnglish</a>, All Right Reserved.
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                  
+                    Designed By <a class="border-bottom" href="https://htmlcodex.com">DACS2</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Footer End -->
+
+      <!-- JavaScript Libraries -->
+      <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+     <script th:src="@{/HomePage/lib/wow/wow.min.js}"></script>
+     <script th:src="@{/HomePage/lib/easing/easing.min.js}"></script>
+     <script th:src="@{/HomePage/lib/waypoints/waypoints.min.js}"></script>
+     <script th:src="@{/HomePage/lib/counterup/counterup.min.js}"></script>
+     <script th:src="@{/HomePage/lib/owlcarousel/owl.carousel.min.js}"></script>
+     <script th:src="@{/HomePage/lib/isotope/isotope.pkgd.min.js}"></script>
+     <script th:src="@{/HomePage/lib/lightbox/js/lightbox.min.js}"></script>
+
+
+     <!-- Template Javascript -->
+      <script src="../../static/HomePage/js/main.js"></script>
+</body>
+</html>

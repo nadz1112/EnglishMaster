@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrolled Course</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
+
+    <link  rel="stylesheet" th:href="@{/css/MainUiCss/ViewEnrolledCourse.css}">
+
+</head>
+<body>
+<div class="view-courses-container" >
+    <div class="top-buttons">
+        <button class="btn-back" onclick="window.location.href='/MainUI'">
+            <i class="ri-arrow-left-line" aria-hidden="true"></i>
+            <span class="btn-text">Back to MainUI</span>
+        </button>
+        <h2>Enrolled Courses</h2>
+        <button class="btn-logout" onclick="logout()">
+            <span class="btn-text">Logout</span>
+            <i class="ri-logout-box-line" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <!-- Search and Filter Section (Optional) -->
+    <div class="course-filters">
+        <input type="text" id="searchCourse" placeholder="Search courses...">
+        <select id="levelFilter">
+            <option value="">All level</option>
+            <option value="A1">A1</option>
+            <option value="A2">A2</option>
+            <option value="B1">B1</option>
+            <option value="B2">B2</option>
+            <option value="C1">C1</option>
+            <option value="C2">C2</option>
+        </select>
+    </div>
+
+    <!-- Course Grid -->
+    <div class="course-grid" id="courseGrid">
+        <!-- Example Course Card (will be dynamically generated) -->
+        <div class="course-card">
+            <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=500" alt="Course Image">
+            <div class="course-content">
+                <h3>Course Title</h3>
+                <p>Brief description of the course goes here...</p>
+                <div class="course-meta">
+                    <span class="sessions">12 Lessons</span>
+                    <span class="tests">6 Tests</span>
+                </div>
+                <button class="enroll-btn">Enroll Now</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="pagination" class="pagination-controls"></div>
+
+<script th:src="@{/JS/ViewEnrolledCourse.js}">
+</script>
+<script>
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            fetch("/MainUI/Logout", {
+                method: "GET"
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.href = "/HomePage"; // fallback
+                }
+            })
+            .catch(() => alert("Logout failed!"));
+        }
+    }
+</script>
+
+</body>
+</html>

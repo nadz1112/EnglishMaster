@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Course</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link  rel="stylesheet" th:href="@{/css/MainUiCss/EditCourse.css}">
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Main Form Section (Left Side) -->
+
+        <div class="col-md-8 p-4">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <!-- BackMainUi Button -->
+                <button class="btn btn-outline-secondary d-none d-sm-inline-block" onclick="window.location.href='/MainUI'">
+                    BackMainUI
+                </button>
+                <button class="btn btn-outline-secondary d-inline-block d-sm-none" onclick="window.location.href='/MainUI'">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+
+                <!-- Edit Course Title -->
+                <h2 class="text-center mb-0">Edit Course</h2>
+
+                <!-- Logout Button -->
+                <button class="btn btn-outline-danger d-none d-sm-inline-block" onclick="logout()">
+                    Logout
+                </button>
+                <button class="btn btn-outline-danger d-inline-block d-sm-none" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+
+
+            <form id="editCourseForm">
+                <!-- Basic Course Information -->
+                <div class="card" id = "CourseDetails">
+                    <div class="card-header">
+                        <h4>Course Details</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="courseName" class="form-label">Course Name</label>
+                            <input type="text" class="form-control" id="courseName" name="courseName" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="courseDes" class="form-label">Course description</label>
+                            <textarea type="text" class="form-control" id="courseDes" name="courseDes" required>
+                            </textarea>
+
+                        </div>
+
+                        <div class="mb-3" >
+                            <label for="difficulty" class="form-label">Difficulty</label>
+                            <select class="form-select" id="difficulty" name="difficulty" required>
+                                <option value="">Select Difficulty</option>
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="level" class="form-label" >Level:</label>
+                            <select class="form-control" id="level" name="level" required>
+                                <option value="A1">A1</option>
+                                <option value="A2">A2</option>
+                                <option value="B1">B1</option>
+                                <option value="B2">B2</option>
+                                <option value="C1">C1</option>
+                                <option value="C2">C2</option>
+                            </select>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary" id="SaveCourseBtt" >Save Course</button>
+                            <button type="button" class="btn btn-secondary me-2" onclick="window.history.back()">Cancel</button>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Sessions Section -->
+
+                <div class="card-body">
+                    <div id="sessionsContainer">
+                        <!-- Sessions will be added here dynamically -->
+                    </div>
+                </div>
+
+
+                <!-- Tests Section -->
+
+                <div class="card-body">
+                    <div id="testsContainer">
+                        <!-- Tests will be added here dynamically -->
+                    </div>
+                </div>
+
+
+                <!-- Form Actions -->
+
+            </form>
+
+            <form id="AddSessionForm" style="display: none">
+                <!-- Basic Session Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4>Session</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="SessionName" class="form-label">Session Name</label>
+                            <input type="text" class="form-control" id="SessionName" name="SessionName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="OrdinalNumbers" class="form-label">OrdinalNumbers</label>
+                            <input type="text" class="form-control" id="OrdinalNumbers" name="OrdinalNumbers" required>
+                        </div>
+
+                        <label for="sessionDes" class="form-label">Session description</label>
+                        <textarea type="text" class="form-control" id="sessionDes" name="sessionDes" required></textarea>
+
+
+                        <div class="mt-4">
+                            <button type="button" class="btn btn-secondary me-2" onclick="window.history.back()">Cancel</button>
+                            <button type="submit" class="btn btn-primary" id ="AddSessionDetails">Save Session and add session details</button>
+                            <button type="submit" class="btn btn-primary" id="EditSessionBtt" style="display: none;" >Save Session</button>
+
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </form>
+
+            <form id="AddTestForm" style="display: none">
+                <!-- Basic test Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4>Test</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="TestName" class="form-label">Test Name</label>
+                            <input type="text" class="form-control" id="TestName" name="TestName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="TestNumber" class="form-label">TestNumber</label>
+                            <input type="text" class="form-control" id="TestNumber" name="TestNumber" required>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="button" class="btn btn-secondary me-2" onclick="window.history.back()">Cancel</button>
+                            <button type="submit" class="btn btn-primary" id="EditTestBtt" style="display: none;" >Save test</button>
+                            <button type="submit" class="btn btn-primary" id ="AddTestDetails">Save Test and add session details</button>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+
+        </div>
+
+        <!-- Sidebar (Right Side) -->
+        <div class="col-md-4 sidebar">
+            <div class="overview-card card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4>Sessions Overview</h4>
+                            <span class="overview-count" id="sessionsCount">0 sessions</span>
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm add-btn" onclick="addSession()">
+                            <i class="fas fa-plus"></i>
+                        </button>
+
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group" id="sessionsList">
+                        <!-- Empty state -->
+                        <li class="empty-state">
+                            <i class="fas fa-book-open"></i>
+                            <p>No sessions added yet</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="overview-card card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4>Tests Overview</h4>
+                            <span class="overview-count" id="testsCount">0 tests</span>
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm add-btn" onclick="addTest()">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group" id="testsList">
+                        <!-- Empty state -->
+                        <li class="empty-state">
+                            <i class="fas fa-clipboard-list"></i>
+                            <p>No tests added yet</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<!-- Templates -->
+
+
+<!-- Add session -->
+
+
+
+<!-- Add test -->
+
+
+
+<!-- Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/JS/EditCourse.js}">
+</script>
+<script>
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            fetch("/MainUI/Logout", {
+                method: "GET"
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.href = "/HomePage"; // fallback
+                }
+            })
+            .catch(() => alert("Logout failed!"));
+        }
+    }
+</script>
+</body>
+</html>

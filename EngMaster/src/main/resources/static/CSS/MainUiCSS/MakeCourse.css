@@ -1,0 +1,513 @@
+/* =========================================
+   1. GLOBAL & VARIABLES
+   ========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --bg-body: #e3f2fd;
+    --sidebar-bg: #ffffff;
+    --sidebar-width-open: 260px;
+    --sidebar-width-close: 78px;
+    --primary-gradient: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+    --input-bg: #f0f8ff;
+    --danger-bg: #ffebee;
+    --danger-text: #d32f2f;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body {
+    background: var(--bg-body);
+    min-height: 100vh;
+    color: #333;
+    overflow-x: hidden;
+
+}
+
+
+.sidebar {
+    position: fixed; top: 0; left: 0; height: 100%;
+    width: var(--sidebar-width-close);
+    background: var(--sidebar-bg);
+    padding: 10px 14px; z-index: 100;
+    transition: all 0.5s ease;
+    display: flex; flex-direction: column;
+    border-right: 1px solid rgba(0,0,0,0.05);
+}
+.sidebar.open {
+    width: var(--sidebar-width-open);
+}
+
+/* Logo */
+.sidebar .logo_details {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.sidebar .logo_details .icon {
+    opacity: 0;
+    transition: all 0.5s ease;
+    color: #333;
+}
+
+.sidebar.open .logo_details .icon {
+    opacity: 1;
+    font-size: 28px;
+    margin-right: 10px;
+}
+
+.sidebar .logo_details .logo_name {
+    color: #333;
+    font-size: 20px;
+    font-weight: 700;
+    opacity: 0;
+    transition: all 0.5s ease;
+    white-space: nowrap;
+}
+
+.sidebar.open .logo_details .logo_name {
+    opacity: 1;
+}
+
+.sidebar .logo_details #btn {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    font-size: 22px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.5s ease;
+    color: #333;
+}
+
+.sidebar.open .logo_details #btn {
+    text-align: right;
+}
+
+.sidebar:not(.open) .logo_details #btn {
+    right: 50%;
+    transform: translate(50%, -50%);
+}
+
+/* Navigation List */
+.sidebar .nav-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 5px;
+}
+
+.sidebar li {
+    position: relative;
+    list-style: none;
+    margin: 5px 0;
+    height: 50px;
+}
+
+/* Tooltip */
+.sidebar li .tooltip {
+    position: absolute;
+    top: -20px;
+    left: calc(100% + 15px);
+    z-index: 3;
+    background: #fff;
+    color: #333;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    opacity: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: 0s;
+}
+
+.sidebar:not(.open) li:hover .tooltip {
+    opacity: 1;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.sidebar.open li .tooltip {
+    display: none;
+}
+
+
+
+
+/* 1. Style cho thẻ li chứa search để làm mốc toạ độ */
+.sidebar li {
+    position: relative;
+    list-style: none;
+    margin: 5px 0;
+    height: 50px; /* Đặt chiều cao cố định cho dòng này */
+}
+
+/* 2. Style Icon Search */
+.sidebar li .bx-search {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    /* QUAN TRỌNG: Set cao 100% để bằng ô input, rồi dùng flex căn giữa */
+    height: 100%;
+    width: 50px; /* Độ rộng vùng chứa icon */
+
+    display: flex;
+    align-items: center;    /* Căn giữa dọc */
+    justify-content: center; /* Căn giữa ngang */
+
+    font-size: 22px;
+    color: #555;
+    transition: all 0.5s ease;
+    z-index: 99;
+    cursor: pointer;
+    background: transparent;
+}
+
+/* Khi sidebar ĐÓNG: Icon nằm giữa dòng */
+.sidebar:not(.open) .bx-search {
+    left: 50%;
+    transform: translateX(-50%); /* Chỉ cần dịch chuyển ngang */
+    width: 50px;
+}
+/* Khi hover vào icon lúc đóng */
+.sidebar:not(.open) .bx-search:hover {
+    background: #f0f0f0;
+    border-radius: 12px;
+}
+
+/* Khi sidebar MỞ: Icon nằm gọn bên trái */
+.sidebar.open .bx-search {
+    left: 0;
+    transform: none;
+}
+
+/* 3. Style Ô Input */
+.sidebar input {
+    height: 100%; /* Cao bằng thẻ li (50px) */
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: #f5f6fa;
+    font-size: 14px;
+    outline: none;
+    color: #333;
+    transition: all 0.5s ease;
+    opacity: 0; /* Ẩn khi đóng */
+}
+
+/* Khi mở thì hiện input và đẩy chữ sang phải để không đè lên icon */
+.sidebar.open input {
+    padding: 0 10px 0 50px; /* Left 50px để chừa chỗ cho icon */
+    opacity: 1;
+}
+
+/* Link trong sidebar */
+.sidebar li a {
+    display: flex;
+    height: 50px;
+    width: 100%;
+    border-radius: 12px;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.4s ease;
+    color: #555;
+}
+
+.sidebar li a:hover {
+    background: #f5f6fa;
+    color: #007bff;
+}
+
+.sidebar li a i {
+    min-width: 50px;
+    text-align: center;
+    font-size: 20px;
+    height: 50px;
+    line-height: 50px;
+}
+
+.sidebar li a .link_name {
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transition: 0.4s;
+}
+
+.sidebar.open li a .link_name {
+    opacity: 1;
+}
+
+/* Item cuối (logout hoặc delete) */
+.sidebar li:last-child {
+    margin-top: auto;
+    background: var(--danger-bg);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    height: 50px;
+    cursor: pointer;
+    color: var(--danger-text);
+    transition: 0.3s;
+}
+
+.sidebar li:last-child i {
+    min-width: 50px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.sidebar li:last-child .link_name {
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.sidebar.open li:last-child .link_name {
+    opacity: 1;
+}
+
+.sidebar li:last-child:hover {
+    background: #ffcdd2;
+}
+
+
+.home-section {
+    position: relative;
+    left: var(--sidebar-width-close);
+    width: calc(100% - var(--sidebar-width-close));
+    min-height: 100vh;
+    transition: all 0.5s ease;
+    padding: 30px;
+
+    /* Căn giữa nội dung theo trục dọc, nhưng cho phép nội dung tự quyết định chiều rộng */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.sidebar.open ~ .home-section {
+    left: var(--sidebar-width-open);
+    width: calc(100% - var(--sidebar-width-open));
+}
+
+.section-toolbar {
+    width: 100%;
+    margin-bottom: 25px;
+    align-self: flex-start; /* Nút back nằm góc trái */
+}
+.btn-back {
+    background: #fff; padding: 10px 25px; border-radius: 12px; border: none;
+    color: #007bff; font-weight: 600; cursor: pointer; display: inline-flex;
+    align-items: center; gap: 8px; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+.btn-back:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+
+
+.course-form,
+.Add-session-form,
+.sessionContainer,
+.Add-test-form,
+.testContainertb {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+}
+
+h2, h3 { color: #111; font-weight: 700; font-size: 20px; margin-bottom: 20px; }
+h3 { padding-bottom: 10px; border-bottom: 1px solid #eee; }
+h2 { text-align: center; font-size: 24px; }
+
+label { font-size: 14px; color: #444; font-weight: 600; margin-bottom: 8px; display: block; }
+input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 14px 20px; background: var(--input-bg);
+    border: none; border-radius: 12px; font-size: 14px; color: #333;
+    outline: none; margin-bottom: 15px; transition: 0.3s;
+}
+input:focus, select:focus, textarea:focus { background: #fff; box-shadow: 0 0 0 2px #cceeff; }
+textarea { height: 100px; resize: none; }
+
+/* File Upload */
+input[type="file"]::-webkit-file-upload-button, input[type="file"]::file-selector-button { display: none; }
+input[type="file"] {
+    position: relative; height: 110px; border: 2px dashed #b3e5fc;
+    border-radius: 20px; background: #f0f9ff; color: transparent; cursor: pointer;
+    width: 100%;
+     display: block;
+}
+input[type="file"]::after {
+    content: '\2601'; position: absolute; top: 35%; left: 50%;
+    transform: translate(-50%, -50%); font-size: 45px; color: #00c6ff;
+}
+input[type="file"]::before {
+    content: 'Drag and drop file here'; position: absolute; top: 68%; left: 50%;
+    transform: translate(-50%, -50%); font-size: 13px; color: #666; font-weight: 500;
+}
+input[type="file"]:hover { background: #e1f5fe; border-color: #00c6ff; }
+
+/* Buttons */
+.add-button, #AddSessionBtt, #EditSessionBtt, #AddTestBtt, #EditTestBtt, .btn-success {
+    width: 100%; padding: 15px; margin-top: 15px;
+    background: var(--primary-gradient);
+    color: white; border: none; border-radius: 50px; font-weight: 600;
+    cursor: pointer; transition: 0.3s; box-shadow: 0 5px 20px rgba(0, 198, 255, 0.3); font-size: 16px;
+}
+.add-button:hover, #AddSessionBtt:hover, #AddTestBtt:hover {
+    transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 198, 255, 0.5);
+}
+
+
+
+/* --- A. CREATE COURSE: Nhỏ gọn, Căn giữa --- */
+.course-form {
+    width: 100%;
+    max-width: 600px; /* Giới hạn chiều rộng, không cho full màn hình */
+    margin-bottom: 50px;
+}
+
+/* --- B. SESSION & TEST: Tràn viền (Full Width) --- */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    /* QUAN TRỌNG: width 100% để nó tràn ra 2 bên */
+    width: 100%;
+    align-items: stretch; /* Cao bằng nhau */
+    margin-bottom: 40px;
+}
+
+/* Form nhập liệu (40%) */
+.Add-session-form,
+.Add-test-form {
+    flex: 4;
+    min-width: 350px;
+    display: flex; flex-direction: column;
+}
+
+/* Danh sách (60%) */
+.sessionContainer,
+.testContainertb {
+    flex: 6;
+    min-width: 350px;
+    display: flex; flex-direction: column;
+}
+
+#sessionContainer, #TestContainer {
+    flex-grow: 1;
+    background: #f8fbff; border: 2px dashed #dceeff; border-radius: 16px;
+    padding: 20px; min-height: 400px; max-height: 600px; overflow-y: auto;
+}
+
+.Add-session-section button, .Add-test-section button { margin-top: auto; }
+
+#SessionoptionsMenu,
+#TestoptionsMenu {
+    background-color: #ffffff;
+    border: none; /* Bỏ viền đen xấu xí */
+    border-radius: 12px; /* Bo tròn mềm mại */
+    padding: 8px 0; /* Khoảng cách trên dưới */
+
+    /* Đổ bóng đậm để nổi lên trên nền */
+    box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+
+    z-index: 1000;
+    min-width: 200px; /* Chiều rộng tối thiểu */
+    position: absolute; /* Để JS định vị */
+    display: none; /* Mặc định ẩn */
+    overflow: hidden; /* Để bo góc không bị nút con che mất */
+
+    /* Hiệu ứng hiện ra nhẹ nhàng */
+    animation: fadeIn 0.2s ease-out;
+}
+
+/* 2. Các nút bên trong menu */
+#SessionoptionsMenu button,
+#TestoptionsMenu button {
+    display: block;
+    width: 100%;
+    text-align: left; /* Canh lề trái */
+    padding: 12px 20px; /* Khoảng cách rộng rãi dễ bấm */
+
+    background: transparent; /* Nền trong suốt */
+    border: none; /* Bỏ viền nút */
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333; /* Chữ màu đen xám */
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* 3. Hiệu ứng khi di chuột (Hover) */
+#SessionoptionsMenu button:hover,
+#TestoptionsMenu button:hover {
+    background-color: #f0f7ff; /* Nền xanh nhạt */
+    color: var(--primary-solid); /* Chữ chuyển sang xanh dương */
+    padding-left: 25px; /* Dịch chuyển nhẹ sang phải tạo cảm giác động */
+}
+
+/* 4. Style riêng cho nút DELETE (Màu đỏ cảnh báo) */
+#SessionDeleteBtn,
+#TestDeleteBtn {
+    color: #d32f2f !important; /* Mặc định chữ đỏ */
+    border-top: 1px solid #f0f0f0 !important; /* Gạch ngang ngăn cách */
+}
+
+#SessionDeleteBtn:hover,
+#TestDeleteBtn:hover {
+    background-color: #fff0f0 !important; /* Nền đỏ nhạt khi hover */
+    color: #d32f2f !important;
+}
+
+/* Animation xuất hiện */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+    .Add-session-form, .sessionContainer, .Add-test-form, .testContainertb { flex: 1; }
+}
+@media (max-width: 768px) {
+    .row { flex-direction: column; }
+    .sidebar.open ~ .home-section {
+        left: var(--sidebar-width-close); width: calc(100% - var(--sidebar-width-close));
+        filter: blur(5px); pointer-events: none;
+    }
+}
+
+
+
+/* Khi đã chọn file (có class .has-file) */
+.courseForm input[type="file"].has-file::before {
+    /* Lấy nội dung từ thuộc tính data-text mà JS gán vào */
+    content: attr(data-text);
+
+    color: #333; /* Màu chữ đậm hơn cho dễ đọc */
+    font-weight: 600;
+    font-size: 16px;
+    top: 50%; /* Căn giữa khung */
+}
+
+/* Ẩn icon đám mây khi đã có file (cho đỡ rối) */
+.courseForm input[type="file"].has-file::after {
+    display: none;
+}
+
+/* Đổi màu viền sang xanh lá hoặc xanh đậm để báo hiệu thành công */
+.courseForm input[type="file"].has-file {
+    border-color: #28a745; /* Màu xanh lá */
+    background: #f0fff4;
+}

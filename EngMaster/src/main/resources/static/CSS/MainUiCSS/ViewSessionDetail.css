@@ -1,0 +1,267 @@
+:root{
+    --color-default:#004f83;
+    --color-second:#0067ac;
+    --color-white:#fff;
+    --color-body:#e4e9f7;
+    --color-light:#e0e0e0;
+    --color-form: #fff;
+    --color-hover: #398CBF;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 20px;
+    background-color: var(--color-body); /* Light background color */
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Căn chỉnh header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 0 10px;
+}
+
+
+
+/* Nút trong header */
+.header-btn {
+    background-color: var(--color-default);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+}
+
+.header-btn i {
+    font-size: 16px;
+}
+
+/* Đổi màu khi hover */
+.header-btn:hover {
+    background-color: var(--color-hover);
+}
+
+/* Tiêu đề chính */
+
+h1 {
+    font-size: 24px;
+    text-align: center;
+    flex-grow: 1;
+    margin: 0;
+    transition: font-size 0.3s ease;
+}
+
+.session-info {
+    margin-bottom: 30px;
+    padding: 15px;
+    background-color: #e9ecef; /* Light gray background */
+    border-radius: 8px;
+}
+
+.session-info h2 {
+    margin: 0;
+    font-size: 1.5em;
+    color: #007bff; /* Blue color for session name */
+}
+
+.session-info p {
+    margin: 5px 0;
+    font-size: 1.1em;
+}
+
+.vocabulary-section, .grammar-section {
+    margin-top: 20px;
+}
+
+h3 {
+    color: #333;
+    border-bottom: 2px solid #007bff; /* Blue underline */
+    padding-bottom: 5px;
+}
+
+ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.vocab-item, .grammar-item {
+    background-color: #f8f9fa; /* Light background for items */
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 6px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.vocab-item:hover, .grammar-item:hover {
+    background-color: #d1e7dd; /* Light green on hover */
+    transform: translateY(-2px); /* Slight lift effect */
+    cursor: pointer; /* Change cursor to pointer */
+}
+
+.vocab-item strong, .grammar-item strong {
+    color: #007bff; /* Blue color for vocabulary and grammar names */
+}
+
+.vocab-item span, .grammar-item span {
+    display: block; /* Display meaning, formula, etc. on a new line */
+    margin-top: 5px;
+    color: #555; /* Darker gray for descriptions */
+}
+
+
+
+/* nút */
+/* Action buttons */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.flashcard-btn, .complete-session-btn {
+    background-color: var(--color-default);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.flashcard-btn i, .complete-session-btn i {
+    font-size: 18px;
+}
+
+.flashcard-btn:hover, .complete-session-btn:hover {
+    background-color: var(--color-hover);
+}
+
+/* Additional styling for smaller screens */
+@media (max-width: 768px) {
+
+
+    h1 {
+        font-size: 18px;
+    }
+
+    .header-btn span {
+        display: none;
+    }
+
+
+
+}
+
+@media (max-width: 450px) {
+    /* Stack the buttons vertically on smaller screens */
+    .action-buttons {
+
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .flashcard-btn, .complete-session-btn {
+        width: 40px; /* Đặt chiều rộng cố định */
+        height: 40px; /* Đặt chiều cao cố định */
+        padding: 0; /* Loại bỏ khoảng cách bên trong */
+        justify-content: center; /* Căn giữa icon theo chiều ngang */
+        align-items: center; /* Căn giữa icon theo chiều dọc */
+    }
+
+    .flashcard-btn i, .complete-session-btn i {
+        font-size: 24px; /* Tăng kích thước icon nếu cần */
+        margin: 0; /* Đảm bảo không có khoảng cách bất thường */
+    }
+
+
+    .flashcard-btn span, .complete-session-btn span {
+        display: none;
+    }
+}
+
+@media (max-width: 200px) {
+    /* Đảm bảo các phần tử trong container xuống hàng */
+    .container {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start; /* Căn các phần tử theo chiều dọc */
+    }
+
+    .header {
+        display: flex;
+        flex-wrap: wrap; /* Cho phép các phần tử trong header xuống hàng */
+        justify-content: center; /* Căn giữa các phần tử */
+        gap: 10px; /* Khoảng cách giữa các phần tử */
+    }
+
+    .header-btn {
+        width: 100%; /* Đặt chiều rộng nút theo toàn bộ container */
+        text-align: center;
+    }
+
+    h1 {
+        font-size: 16px; /* Thu nhỏ kích thước tiêu đề */
+        width: 100%; /* Đặt tiêu đề chiếm toàn bộ hàng */
+        text-align: center; /* Căn giữa văn bản */
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap; /* Cho phép các nút xuống hàng nếu không đủ chỗ */
+        justify-content: center; /* Căn giữa các nút */
+        gap: 10px; /* Khoảng cách giữa các nút */
+    }
+
+    .flashcard-btn, .complete-session-btn {
+        width: 40px; /* Chiều rộng cố định */
+        height: 40px; /* Chiều cao cố định */
+        padding: 0;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .flashcard-btn i, .complete-session-btn i {
+        font-size: 18px; /* Kích thước icon */
+    }
+
+    .session-info, .vocabulary-section, .grammar-section {
+        width: 100%; /* Đặt chiều rộng chiếm toàn bộ container */
+    }
+}
+.hidden-content {
+    display: none; /* Initially hide the content */
+}
+
+.item.revealed .hidden-content {
+    display: block; /* Show the hidden content when the item has the revealed class */
+}
+
+.item.revealed .cover {
+    display: none; /* Hide the cover when the item is revealed */
+}

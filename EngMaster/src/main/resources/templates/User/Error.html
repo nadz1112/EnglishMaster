@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Error</title>
+    <link th:href="@{/css/usercss/error.css}" rel="stylesheet">
+</head>
+<body>
+<div th:class="error-frame">
+    <h2>Registration Error</h2>
+    <div th:id="errorMessages" th:class="error-messages">
+
+    </div>
+    <button th:id="closeButton"
+            th:class="close-btn"
+            th:onclick="'window.location.href=\'/User/LogIn\''">
+        Close
+    </button></div>
+</body>
+</html>

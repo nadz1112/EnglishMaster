@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Detail</title>
+
+    <link rel="stylesheet" th:href="@{/css/MainUiCss/ViewSessionDetail.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <button id="backToMainUiBtn" class="header-btn" onclick="window.location.href='/MainUI'">
+            <i class="ri-arrow-left-line"></i> <span>Back to MainUI</span>
+        </button>
+        <h1>Session Details</h1>
+        <button id="logoutBtn" class="header-btn" onclick="logout()">
+            <i class="ri-logout-box-line"></i> <span>Logout</span>
+        </button>
+    </div>
+
+    <div class="session-info">
+        <h2 id="sessionName">Session Name: <span>N/A</span></h2>
+        <p id="sessionNumber">Session Number: <span>N/A</span></p>
+    </div>
+
+    <div class="vocabulary-section">
+        <h3>Vocabulary</h3>
+        <ul id="vocabularyList">
+            <!-- Vocabulary items will be dynamically added here -->
+        </ul>
+    </div>
+
+    <div class="grammar-section">
+        <h3>Grammar</h3>
+        <ul id="grammarList">
+            <!-- Grammar items will be dynamically added here -->
+        </ul>
+    </div>
+
+    <div class="action-buttons">
+        <button id="FlashCardButton" class="flashcard-btn" style="display: none">
+            <i class="ri-flashlight-line"></i> <span>Flashcards</span>
+        </button>
+        <button id="completeSessionBtn" class="complete-session-btn" style="display: none;">
+            <i class="ri-check-line"></i> <span>Complete Session</span>
+        </button>
+    </div>
+</div>
+
+<!-- JS Script -->
+<script th:src="@{/JS/ViewSessionDetail.js}"></script>
+
+<script>
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            fetch("/MainUI/Logout", {
+                method: "GET"
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.href = "/HomePage"; // fallback
+                }
+            })
+            .catch(() => alert("Logout failed!"));
+        }
+    }
+</script>
+</body>
+</html>

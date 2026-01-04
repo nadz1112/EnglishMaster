@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <title>MasterEnglish AI Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <!-- <link rel="stylesheet" href="ChatAI.css"> -->
+    <link th:href="@{/css/MainUiCss/ChatAI.css}" rel="stylesheet">
+</head>
+<body>
+
+<div class="chat-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class='bx bxl-audible logo-icon'></i>
+            <span class="logo-text">MasterEnglish</span>
+        </div>
+
+        <div class="new-chat-container">
+            <button class="btn-new-chat">
+                <i class='bx bx-plus'></i> New Chat
+            </button>
+        </div>
+
+        <div class="history-list">
+            <div class="date-label">Today</div>
+            <div class="history-item active">
+                <i class='bx bx-message-square-detail'></i>
+                <span>Present Perfect Tense...</span>
+            </div>
+            <div class="history-item">
+                <i class='bx bx-message-square-detail'></i>
+                <span>Vocab for Airport</span>
+            </div>
+
+            <div class="date-label">Yesterday</div>
+            <div class="history-item">
+                <i class='bx bx-message-square-detail'></i>
+                <span>Correct my essay</span>
+            </div>
+            <div class="history-item">
+                <i class='bx bx-message-square-detail'></i>
+                <span>IELTS Speaking Part 1</span>
+            </div>
+            <div class="history-item">
+                <i class='bx bx-message-square-detail'></i>
+                <span>Difference make vs do</span>
+            </div>
+            <div class="history-item">
+                <i class='bx bx-message-square-detail'></i>
+                <span>Fix grammar error</span>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="/MainUI" class="footer-btn back-btn">
+                <i class='bx bx-arrow-back'></i> Back to Main UI
+            </a>
+            <button class="footer-btn logout-btn" onclick="logout()">
+                <i class='bx bx-log-out'></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-chat">
+
+        <div class="messages-container">
+            <div class="message ai">
+                <div class="avatar"><i class='bx bx-bot'></i></div>
+                <div class="bubble">
+                    Hello! I'm your AI Tutor. How can I help you with your English today?
+                </div>
+            </div>
+
+            <div class="message user">
+                <div class="bubble">
+                    Can you explain the difference between "look", "see" and "watch"?
+                </div>
+            </div>
+
+            <div class="message ai">
+                <div class="avatar"><i class='bx bx-bot'></i></div>
+                <div class="bubble">
+                    Certainly! Here is the difference:
+                    <br><br>
+                    <b>1. See:</b> To notice something with your eyes (often unintentional).<br>
+                    <i>Example: "I saw a bird in the sky."</i>
+                    <br><br>
+                    <b>2. Look:</b> To direct your eyes at something intentionally.<br>
+                    <i>Example: "Look at that picture!"</i>
+                    <br><br>
+                    <b>3. Watch:</b> To look at something for a period of time, usually moving.<br>
+                    <i>Example: "I am watching a movie."</i>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-wrapper">
+                <button class="attach-btn"><i class='bx bx-paperclip'></i></button>
+                <input type="text" placeholder="Type a message to MasterEnglish AI...">
+                <button class="send-btn"><i class='bx bxs-send'></i></button>
+            </div>
+            <p class="disclaimer">AI can make mistakes. Please check important info.</p>
+        </div>
+
+    </main>
+</div>
+<script>
+    function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+            fetch("/MainUI/Logout", {
+                method: "GET"
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    window.location.href = "/HomePage"; // fallback
+                }
+            })
+            .catch(() => alert("Logout failed!"));
+        }
+    }
+</script>
+<script th:src="@{/js/ChatAI.js}"></script>
+</body>
+</html>

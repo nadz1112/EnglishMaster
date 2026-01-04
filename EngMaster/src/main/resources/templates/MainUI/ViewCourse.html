@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Course</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
+  <link  rel="stylesheet" th:href="@{/css/MainUiCss/ViewCourse.css}">
+</head>
+<body>
+<div class="view-courses-container">
+
+  <div class="top-buttons">
+    <button class="btn-back" id="btn-back" onclick="window.location.href='/MainUI'">
+      <i class="ri-arrow-left-line" aria-hidden="true"></i>
+      <span class="btn-text">Back to MainUI</span>
+    </button>
+    <h2>Available Courses</h2>
+    <button class="btn-logout" id="btn-logout" onclick="logout()">
+      <span class="btn-text">Logout</span>
+      <i class="ri-logout-box-line" aria-hidden="true"></i> <!-- Hoặc dùng Font Awesome -->
+    </button>
+  </div>
+
+  <!-- Search and Filter Section (Optional) -->
+  <div class="course-filters">
+    <input type="text" id="searchCourse" placeholder="Search courses...">
+    <select id="levelFilter">
+      <option value="">All level</option>
+      <option value="A1">A1</option>
+      <option value="A2">A2</option>
+      <option value="B1">B1</option>
+      <option value="B2">B2</option>
+      <option value="C1">C1</option>
+      <option value="C2">C2</option>
+    </select>
+  </div>
+
+  <!-- Course Grid -->
+  <div class="course-grid" id="courseGrid">
+    <!-- Dynamic course cards will be injected here -->
+  </div>
+
+  <!-- Pagination Controls -->
+  <div id="pagination"></div>
+
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script th:src="@{/JS/ViewCourse.js}"></script>
+<script>
+  function logout() {
+      if (confirm("Are you sure you want to logout?")) {
+          fetch("/MainUI/Logout", {
+              method: "GET"
+          })
+          .then(response => {
+              if (response.redirected) {
+                  window.location.href = response.url;
+              } else {
+                  window.location.href = "/HomePage"; // fallback
+              }
+          })
+          .catch(() => alert("Logout failed!"));
+      }
+  }
+</script>
+</body>
+</html>
