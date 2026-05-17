@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // ============================================================
 // FILE: Controller/ImageDetectionController.java
 // MỤC ĐÍCH: Nhận request từ browser → proxy sang Flask 5000
@@ -78,3 +79,9 @@ public class ImageDetectionController {
         }
     }
 }
+=======
+package com.DACN1.EngMaster.Controller;
+
+public class ImageDetectionController {
+}
+>>>>>>> 59462830bab1ceb14b3d4a693bd1e15acbcb4aab
