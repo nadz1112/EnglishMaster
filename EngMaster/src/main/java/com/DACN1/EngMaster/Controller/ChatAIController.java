@@ -1,8 +1,8 @@
-package com.DACS4.EngMaster.Controller;
+package com.DACN1.EngMaster.Controller;
 
-import com.DACS4.EngMaster.Models.ChatRequest;
-import com.DACS4.EngMaster.Models.ChatResponse;
-import com.DACS4.EngMaster.Services.ChatAIService;
+import com.DACN1.EngMaster.Models.ChatRequest;
+import com.DACN1.EngMaster.Models.ChatResponse;
+import com.DACN1.EngMaster.Services.ChatAIService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

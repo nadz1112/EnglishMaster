@@ -1,10 +1,210 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Image Detection – EngMaster</title>
+    <link th:href="@{/CSS/MainUiCSS/ImageDetection.css}" rel="stylesheet"/>
 </head>
 <body>
-$END$
+
+<header>
+    <div class="logo"><img th:src="@{/Img/logo.png}" alt="Logo"/></div>
+    <div class="user-profile">
+        <img th:src="@{/Img/avt.png}" alt="avatar"/>
+        <span th:text="${User.getUserName()}">user</span>
+    </div>
+</header>
+
+<main class="detection-main">
+    <h1>🔍 Object Detection</h1>
+    <p class="subtitle">Nhận diện đồ vật bằng YOLOv8 · English Scavenger Hunt</p>
+
+    <!-- UPLOAD -->
+    <div class="upload-zone" id="upload-zone">
+        <input type="file" id="file-input" accept="image/*"/>
+        <div class="upload-icon">📷</div>
+        <strong>Kéo thả ảnh vào đây</strong>
+        <p>hoặc nhấn để chọn file (JPG, PNG, WEBP)</p>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+        <label>
+            Confidence:
+            <input type="range" id="conf-slider" min="10" max="90" value="40" step="5"/>
+            <span id="conf-value">40%</span>
+        </label>
+        <button id="detect-btn" disabled>🚀 Nhận diện</button>
+        <button class="back-btn"
+                onclick="window.location.href='/MainUI/MainUI'">← Quay lại</button>
+    </div>
+
+    <!-- STATUS -->
+    <div id="status"></div>
+
+    <!-- PREVIEW: ảnh gốc + ảnh có bounding box -->
+    <div class="preview-grid" id="preview-grid" style="display:none">
+        <div class="preview-box">
+            <h3>Ảnh gốc</h3>
+            <img id="original-img" alt="Original"/>
+        </div>
+        <div class="preview-box">
+            <h3>Kết quả nhận diện</h3>
+            <img id="result-img" alt="Result"/>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH KẾT QUẢ -->
+    <section id="results-section" style="display:none">
+        <div class="stats-bar">
+            <div class="stat">Tìm thấy: <span id="total-count">0</span> vật thể</div>
+            <div class="stat">Thời gian: <span id="infer-time">0</span> ms</div>
+        </div>
+        <div class="detection-list" id="detection-list"></div>
+    </section>
+</main>
+
+<script th:inline="javascript">
+    // ============================================================
+    // Gọi /MainUI/api/detect (Spring Boot port 8081)
+    // Spring Boot proxy sang Flask port 5000
+    // Browser không bao giờ gọi thẳng Flask
+    // ============================================================
+
+    const uploadZone     = document.getElementById("upload-zone");
+    const fileInput      = document.getElementById("file-input");
+    const detectBtn      = document.getElementById("detect-btn");
+    const confSlider     = document.getElementById("conf-slider");
+    const confValue      = document.getElementById("conf-value");
+    const statusDiv      = document.getElementById("status");
+    const previewGrid    = document.getElementById("preview-grid");
+    const originalImg    = document.getElementById("original-img");
+    const resultImg      = document.getElementById("result-img");
+    const resultsSection = document.getElementById("results-section");
+    const detectionList  = document.getElementById("detection-list");
+    const totalCount     = document.getElementById("total-count");
+    const inferTime      = document.getElementById("infer-time");
+
+    let currentImageBase64 = null;
+
+    // Cập nhật hiển thị % confidence
+    confSlider.addEventListener("input", () => {
+        confValue.textContent = confSlider.value + "%";
+    });
+
+    // Click vùng upload
+    uploadZone.addEventListener("click", () => fileInput.click());
+
+    // Kéo thả
+    uploadZone.addEventListener("dragover", e => {
+        e.preventDefault();
+        uploadZone.classList.add("dragover");
+    });
+    uploadZone.addEventListener("dragleave", () => {
+        uploadZone.classList.remove("dragover");
+    });
+    uploadZone.addEventListener("drop", e => {
+        e.preventDefault();
+        uploadZone.classList.remove("dragover");
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith("image/")) loadImage(file);
+    });
+
+    // Chọn file qua input
+    fileInput.addEventListener("change", () => {
+        if (fileInput.files[0]) loadImage(fileInput.files[0]);
+    });
+
+    // Đọc file → base64 → hiển thị preview
+    function loadImage(file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            currentImageBase64           = e.target.result;
+            originalImg.src              = currentImageBase64;
+            previewGrid.style.display    = "grid";
+            resultsSection.style.display = "none";
+            resultImg.src                = "";
+            detectionList.innerHTML      = "";
+            detectBtn.disabled           = false;
+            hideStatus();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Nhấn nút Nhận diện
+    detectBtn.addEventListener("click", async () => {
+        if (!currentImageBase64) return;
+        detectBtn.disabled = true;
+        showStatus("loading", "⏳ Đang phân tích ảnh...");
+
+        try {
+            const response = await fetch("/MainUI/api/detect", {
+                method:  "POST",
+                headers: { "Content-Type": "application/json" },
+                body:    JSON.stringify({
+                    image:      currentImageBase64,
+                    confidence: confSlider.value / 100
+                })
+            });
+
+            const data = await response.json();
+
+            if (!data.success) {
+                showStatus("error", "❌ " + (data.error || "Lỗi không xác định"));
+                return;
+            }
+
+            // Hiển thị kết quả
+            resultImg.src                = data.result_image;
+            totalCount.textContent       = data.total_objects;
+            inferTime.textContent        = data.inference_ms;
+            resultsSection.style.display = "block";
+            renderDetections(data.detections);
+            hideStatus();
+
+        } catch (err) {
+            showStatus("error", "❌ Không kết nối được server.");
+        } finally {
+            detectBtn.disabled = false;
+        }
+    });
+
+    // Render danh sách vật thể tìm được
+    function renderDetections(detections) {
+        detectionList.innerHTML = "";
+
+        if (!detections || detections.length === 0) {
+            detectionList.innerHTML =
+                `<p style="color:#888;text-align:center;padding:1rem">
+                    Không tìm thấy vật thể nào — thử giảm ngưỡng confidence
+                 </p>`;
+            return;
+        }
+
+        detections.forEach(det => {
+            const conf = Math.round(det.confidence * 100);
+            const item = document.createElement("div");
+            item.className = "detection-item";
+            item.innerHTML = `
+                <div class="detection-name">🏷️ ${det.class_name}</div>
+                <div class="conf-bar-wrap">
+                    <div class="conf-bar" style="width:${conf}%"></div>
+                </div>
+                <div class="conf-text">${conf}%</div>`;
+            detectionList.appendChild(item);
+        });
+    }
+
+    function showStatus(type, msg) {
+        statusDiv.className     = type;
+        statusDiv.textContent   = msg;
+        statusDiv.style.display = "block";
+    }
+    function hideStatus() {
+        statusDiv.style.display = "none";
+    }
+</script>
+
 </body>
 </html>

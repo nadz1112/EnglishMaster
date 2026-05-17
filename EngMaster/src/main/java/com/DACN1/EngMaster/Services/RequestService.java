@@ -1,6 +1,6 @@
-package com.DACS4.EngMaster.Services;
+package com.DACN1.EngMaster.Services;
 
-import com.DACS4.EngMaster.Models.BecomeLecRequest;
+import com.DACN1.EngMaster.Models.BecomeLecRequest;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;

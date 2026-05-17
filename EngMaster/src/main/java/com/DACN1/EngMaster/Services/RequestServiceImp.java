@@ -1,10 +1,10 @@
-package com.DACS4.EngMaster.Services;
+package com.DACN1.EngMaster.Services;
 
-import com.DACS4.EngMaster.Models.BecomeLecRequest;
+import com.DACN1.EngMaster.Models.BecomeLecRequest;
 
-import com.DACS4.EngMaster.Models.User;
-import com.DACS4.EngMaster.Repository.RequestRepository;
-import com.DACS4.EngMaster.Repository.UserRepository;
+import com.DACN1.EngMaster.Models.User;
+import com.DACN1.EngMaster.Repository.RequestRepository;
+import com.DACN1.EngMaster.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;

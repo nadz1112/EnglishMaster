@@ -1,8 +1,8 @@
-package com.DACS4.EngMaster.Controller;
+package com.DACN1.EngMaster.Controller;
 
-import com.DACS4.EngMaster.Models.Course;
-import com.DACS4.EngMaster.Models.User;
-import com.DACS4.EngMaster.Repository.UserRepository;
+import com.DACN1.EngMaster.Models.Course;
+import com.DACN1.EngMaster.Models.User;
+import com.DACN1.EngMaster.Repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;

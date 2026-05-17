@@ -1,4 +1,4 @@
-package com.DACS4.EngMaster.Models;
+package com.DACN1.EngMaster.Models;
 
 public class ChatRequest {
     private String message;

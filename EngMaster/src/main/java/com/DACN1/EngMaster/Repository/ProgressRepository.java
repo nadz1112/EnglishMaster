@@ -1,8 +1,8 @@
-package com.DACS4.EngMaster.Repository;
+package com.DACN1.EngMaster.Repository;
 
 
-import com.DACS4.EngMaster.Models.Course;
-import com.DACS4.EngMaster.Models.Progress;
+import com.DACN1.EngMaster.Models.Course;
+import com.DACN1.EngMaster.Models.Progress;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

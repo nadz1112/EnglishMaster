@@ -1,6 +1,6 @@
-package com.DACS4.EngMaster.Services;
+package com.DACN1.EngMaster.Services;
 
-import com.DACS4.EngMaster.Models.Vocab;
+import com.DACN1.EngMaster.Models.Vocab;
 
 public interface VocabService {
     Boolean SaveVocab(Vocab vocab );

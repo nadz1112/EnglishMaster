@@ -1,7 +1,7 @@
-package com.DACS4.EngMaster.Services;
+package com.DACN1.EngMaster.Services;
 
-import com.DACS4.EngMaster.Models.Quizz;
-import com.DACS4.EngMaster.Repository.QuizzRepository;
+import com.DACN1.EngMaster.Models.Quizz;
+import com.DACN1.EngMaster.Repository.QuizzRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

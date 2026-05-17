@@ -1,10 +1,10 @@
-package com.DACS4.EngMaster.Controller;
+package com.DACN1.EngMaster.Controller;
 
-import com.DACS4.EngMaster.Models.Grammar;
-import com.DACS4.EngMaster.Models.Session;
-import com.DACS4.EngMaster.Models.Vocab;
-import com.DACS4.EngMaster.Services.GrammarServiceImp;
-import com.DACS4.EngMaster.Services.VocabServiceImp;
+import com.DACN1.EngMaster.Models.Grammar;
+import com.DACN1.EngMaster.Models.Session;
+import com.DACN1.EngMaster.Models.Vocab;
+import com.DACN1.EngMaster.Services.GrammarServiceImp;
+import com.DACN1.EngMaster.Services.VocabServiceImp;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;

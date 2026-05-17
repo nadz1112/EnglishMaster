@@ -1,6 +1,6 @@
-package com.DACS4.EngMaster.Repository;
+package com.DACN1.EngMaster.Repository;
 
-import com.DACS4.EngMaster.Models.BecomeLecRequest;
+import com.DACN1.EngMaster.Models.BecomeLecRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

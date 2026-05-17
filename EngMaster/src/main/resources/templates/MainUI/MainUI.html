@@ -115,6 +115,22 @@
         </div>
     </div>
 
+    <!-- Card: Image Detection - chỉ dành cho learner -->
+    <div th:if="${user.role == 'learner'}">
+        <div class="card" onclick="OpenImageDetection()">
+            <img src="img/vocab-icon1.jpg" alt="Image Detection"/>
+            <div class="card-content">
+                <h3>Image Detection</h3>
+                <p>Nhận diện đồ vật bằng AI và học từ vựng tiếng Anh.</p>
+            </div>
+        </div>
+        <script th:inline="javascript">
+            function OpenImageDetection() {
+                window.location.href = "/MainUI/ImageDetection";
+            }
+        </script>
+    </div>
+
     <script th:inline="javascript">
         function OpenEnrolledCourse()
         {

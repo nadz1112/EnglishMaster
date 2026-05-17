@@ -1,6 +1,6 @@
-package com.DACS4.EngMaster.Services;
+package com.DACN1.EngMaster.Services;
 
-import com.DACS4.EngMaster.Models.Quizz;
+import com.DACN1.EngMaster.Models.Quizz;
 
 public interface QuizzService {
     Boolean SaveQuizz(Quizz quizz);

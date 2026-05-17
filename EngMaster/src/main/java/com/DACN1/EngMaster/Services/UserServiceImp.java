@@ -1,8 +1,8 @@
-package com.DACS4.EngMaster.Services;
+package com.DACN1.EngMaster.Services;
 
-import com.DACS4.EngMaster.Repository.UserRepository;
-import com.DACS4.EngMaster.Models.Course;
-import com.DACS4.EngMaster.Models.User;
+import com.DACN1.EngMaster.Repository.UserRepository;
+import com.DACN1.EngMaster.Models.Course;
+import com.DACN1.EngMaster.Models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

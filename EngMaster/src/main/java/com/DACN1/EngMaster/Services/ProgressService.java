@@ -1,6 +1,6 @@
-package com.DACS4.EngMaster.Services;
+package com.DACN1.EngMaster.Services;
 
-import com.DACS4.EngMaster.Models.Progress;
+import com.DACN1.EngMaster.Models.Progress;
 
 public interface ProgressService {
     Boolean AddProgress(Long courseId, Long userId);

@@ -1,7 +1,7 @@
-package com.DACS4.EngMaster.Services;
+package com.DACN1.EngMaster.Services;
 
-import com.DACS4.EngMaster.Models.Course;
-import com.DACS4.EngMaster.Models.User;
+import com.DACN1.EngMaster.Models.Course;
+import com.DACN1.EngMaster.Models.User;
 
 import java.util.ArrayList;
 

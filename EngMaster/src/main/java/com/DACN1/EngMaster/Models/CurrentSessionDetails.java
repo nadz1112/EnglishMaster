@@ -1,4 +1,4 @@
-package com.DACS4.EngMaster.Models;
+package com.DACN1.EngMaster.Models;
 
 import jakarta.persistence.Embeddable;
 // dành cho tiến do

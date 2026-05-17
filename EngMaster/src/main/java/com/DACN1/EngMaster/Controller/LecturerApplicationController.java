@@ -1,8 +1,8 @@
-package com.DACS4.EngMaster.Controller;
+package com.DACN1.EngMaster.Controller;
 
-import com.DACS4.EngMaster.Models.BecomeLecRequest;
-import com.DACS4.EngMaster.Models.User;
-import com.DACS4.EngMaster.Services.RequestServiceImp;
+import com.DACN1.EngMaster.Models.BecomeLecRequest;
+import com.DACN1.EngMaster.Models.User;
+import com.DACN1.EngMaster.Services.RequestServiceImp;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
