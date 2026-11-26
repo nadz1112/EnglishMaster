@@ -4,3 +4,7 @@ flask-cors
 opencv-python
 numpy
 Pillow
+ftfy
+regex
+tqdm
+git+https://github.com/ultralytics/CLIP.git

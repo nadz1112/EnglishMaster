@@ -121,12 +121,28 @@
             <img src="img/vocab-icon1.jpg" alt="Image Detection"/>
             <div class="card-content">
                 <h3>Image Detection</h3>
-                <p>Nhận diện đồ vật bằng AI và học từ vựng tiếng Anh.</p>
+                <p>Nhận diện đồ vật AI (OIV7 + YOLO-World), chụp Camera & học từ vựng theo chủ đề.</p>
             </div>
         </div>
         <script th:inline="javascript">
             function OpenImageDetection() {
                 window.location.href = "/MainUI/ImageDetection";
+            }
+        </script>
+    </div>
+
+    <!-- Card: Vocabulary Notebook - chỉ dành cho learner -->
+    <div th:if="${user.role == 'learner'}">
+        <div class="card" onclick="OpenNotebook()">
+            <img src="img/vocab-icon.jpg" alt="Vocabulary Notebook"/>
+            <div class="card-content">
+                <h3>Sổ tay từ vựng</h3>
+                <p>Xem lại từ vựng đã lưu theo ngữ cảnh hình ảnh & ôn tập Flashcard.</p>
+            </div>
+        </div>
+        <script th:inline="javascript">
+            function OpenNotebook() {
+                window.location.href = "/MainUI/Notebook";
             }
         </script>
     </div>
