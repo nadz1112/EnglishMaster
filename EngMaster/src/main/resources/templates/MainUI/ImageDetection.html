@@ -136,6 +136,24 @@
 </div>
 <dialog th:replace="~{MainUI/fragments/Dashboard :: account('Learner')}"></dialog>
 
+<template id="detection-card-template">
+    <div class="vocab-card">
+        <div class="vocab-top">
+            <div><span class="vocab-word"></span> <span class="vocab-pos"></span></div>
+            <span class="vocab-conf"></span>
+        </div>
+        <div class="vocab-ipa"></div>
+        <div class="vocab-meaning"></div>
+        <div class="vocab-example">
+            <div><em></em></div>
+            <div class="ex-vi"></div>
+        </div>
+        <div class="vocab-actions">
+            <button type="button" class="speak-btn">Nghe</button>
+            <button type="button" class="save-btn"></button>
+        </div>
+    </div>
+</template>
 <script th:inline="javascript">
     const uploadZone      = document.getElementById("upload-zone");
     const fileInput       = document.getElementById("file-input");
@@ -166,6 +184,8 @@
     const stopCamBtn      = document.getElementById("stop-cam-btn");
 
     let currentImageBase64 = null;
+    let imageSelection     = 0;
+    let detectionRequest   = null;
     let selectedMode       = "oiv7";
     let selectedTopic      = "all";
     let lastVocabulary     = [];
@@ -227,22 +247,35 @@
     });
 
     function loadImage(file) {
+        setPreviewImage(null);
+        const selection = imageSelection;
         const reader = new FileReader();
-        reader.onload = e => setPreviewImage(e.target.result);
+        reader.onload = () => {
+            if (selection === imageSelection) setPreviewImage(reader.result);
+        };
+        reader.onerror = () => {
+            if (selection === imageSelection) showStatus("error", "Không thể đọc ảnh đã chọn.");
+        };
         reader.readAsDataURL(file);
     }
 
     function setPreviewImage(base64Str) {
+        imageSelection++;
+        detectionRequest?.abort();
+        detectionRequest = null;
         currentImageBase64           = base64Str;
-        originalImg.src              = currentImageBase64;
-        previewGrid.hidden           = false;
+        if (base64Str) originalImg.src = base64Str;
+        else originalImg.removeAttribute("src");
+        previewGrid.hidden           = !base64Str;
         resultsSection.hidden        = true;
+        lastVocabulary               = [];
         saveAllBtn.hidden            = true;
+        saveAllBtn.disabled          = false;
         resultImg.hidden             = true;
         resultImg.removeAttribute("src");
         resultPlaceholder.hidden     = false;
-        groupedResults.innerHTML     = "";
-        detectBtn.disabled           = false;
+        groupedResults.replaceChildren();
+        detectBtn.disabled           = !base64Str;
         hideStatus();
     }
 
@@ -301,14 +334,18 @@
 
     async function runDetection() {
         if (!currentImageBase64) return;
+        setPreviewImage(currentImageBase64);
+        const request = new AbortController();
+        detectionRequest = request;
+        const mode = selectedMode;
         detectBtn.disabled = true;
-        showStatus("loading", "Đang phân tích ảnh bằng AI (" + selectedMode.toUpperCase() + ")...");
+        showStatus("loading", "Đang phân tích ảnh bằng AI (" + mode.toUpperCase() + ")...");
 
         try {
             const payload = {
                 image: currentImageBase64,
                 confidence: confSlider.value / 100,
-                mode: selectedMode,
+                mode,
                 topic: selectedTopic,
                 custom_words: customWordsInp.value.trim()
             };
@@ -316,10 +353,12 @@
             const response = await fetch("/MainUI/api/detect", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload),
+                signal: request.signal
             });
 
             const data = await response.json();
+            if (detectionRequest !== request) return;
             if (!data.success) {
                 showStatus("error", data.error || "Lỗi không xác định");
                 return;
@@ -333,75 +372,68 @@
             totalCount.textContent       = data.total_objects ?? 0;
             uniqueCount.textContent      = data.unique_words ?? 0;
             inferTime.textContent        = data.inference_ms ?? 0;
-            modelUsedSpan.textContent    = (data.model_used || selectedMode) + " (" + (data.device || "gpu") + ")";
+            modelUsedSpan.textContent    = (data.model_used || mode) + " (" + (data.device || "gpu") + ")";
             if (notebookBadge && typeof data.notebookCount === "number") {
                 notebookBadge.textContent = data.notebookCount;
             }
 
             lastVocabulary = data.vocabulary || [];
-            saveAllBtn.hidden = lastVocabulary.length === 0;
+            saveAllBtn.hidden = !lastVocabulary.some(item => !item.saved);
             resultsSection.hidden = false;
             renderGroupedResults(data.grouped_by_topic || []);
             hideStatus();
         } catch (err) {
-            showStatus("error", "Không kết nối được server.");
+            if (detectionRequest === request) showStatus("error", "Không kết nối được server.");
         } finally {
-            detectBtn.disabled = false;
+            if (detectionRequest === request) {
+                detectionRequest = null;
+                detectBtn.disabled = false;
+            }
         }
     }
 
     function renderGroupedResults(groups) {
-        groupedResults.innerHTML = "";
-        if (!groups || groups.length === 0) {
-            groupedResults.innerHTML = `
-                <div class="empty-box">
-                    Không nhận diện được đồ vật nào trong ảnh ở ngưỡng hiện tại.
-                    Hãy thử giảm Confidence hoặc chuyển sang chế độ <strong>YOLO-World</strong>.
-                </div>`;
+        groupedResults.replaceChildren();
+        if (!groups.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-box";
+            empty.textContent = "Không nhận diện được đồ vật nào trong ảnh ở ngưỡng hiện tại. Hãy thử giảm ngưỡng độ tin cậy hoặc chuyển sang chế độ YOLO-World.";
+            groupedResults.appendChild(empty);
             return;
         }
 
+        const template = document.getElementById("detection-card-template");
         groups.forEach(group => {
             const section = document.createElement("div");
             section.className = "topic-group";
 
             const header = document.createElement("div");
             header.className = "topic-group-header";
-            header.innerHTML = `<span>${escapeHtml(group.topic_label || group.topic)}</span>
-                                <span class="group-count">${group.count} từ vựng</span>`;
+            const topic = document.createElement("span");
+            topic.textContent = group.topic_label || group.topic || "";
+            const count = document.createElement("span");
+            count.className = "group-count";
+            count.textContent = `${group.count} từ vựng`;
+            header.append(topic, count);
             section.appendChild(header);
 
             const grid = document.createElement("div");
             grid.className = "vocab-grid";
 
             (group.items || []).forEach(item => {
-                const conf = Math.round((item.confidence || 0) * 100);
-                const card = document.createElement("div");
-                card.className = "vocab-card";
-                card.innerHTML = `
-                    <div class="vocab-top">
-                        <div>
-                            <span class="vocab-word">${escapeHtml(item.word)}</span>
-                            <span class="vocab-pos">${escapeHtml(item.part_of_speech || "noun")}</span>
-                        </div>
-                        <span class="vocab-conf">${conf}%</span>
-                    </div>
-                    <div class="vocab-ipa">${escapeHtml(item.ipa || "")}</div>
-                    <div class="vocab-meaning">${escapeHtml(item.meaning_vi || "")}</div>
-                    <div class="vocab-example">
-                        <div><em>"${escapeHtml(item.example_en || "")}"</em></div>
-                        <div class="ex-vi">${escapeHtml(item.example_vi || "")}</div>
-                    </div>
-                    <div class="vocab-actions">
-                        <button type="button" class="speak-btn">Nghe</button>
-                        <button type="button" class="save-btn ${item.saved ? "saved" : ""}">
-                            ${item.saved ? "Đã lưu" : "Lưu sổ tay"}
-                        </button>
-                    </div>
-                `;
-
+                const card = template.content.firstElementChild.cloneNode(true);
+                card.querySelector(".vocab-word").textContent = item.word ?? "";
+                card.querySelector(".vocab-pos").textContent = item.part_of_speech || "noun";
+                card.querySelector(".vocab-conf").textContent = `${Math.round((item.confidence || 0) * 100)}%`;
+                card.querySelector(".vocab-ipa").textContent = item.ipa || "";
+                card.querySelector(".vocab-meaning").textContent = item.meaning_vi || "";
+                card.querySelector(".vocab-example em").textContent = `"${item.example_en || ""}"`;
+                card.querySelector(".ex-vi").textContent = item.example_vi || "";
                 card.querySelector(".speak-btn").addEventListener("click", () => speakWord(item.word));
                 const saveBtn = card.querySelector(".save-btn");
+                saveBtn.classList.toggle("saved", Boolean(item.saved));
+                saveBtn.textContent = item.saved ? "Đã lưu" : "Lưu sổ tay";
+                saveBtn.dataset.word = normalizedWord(item);
                 saveBtn.addEventListener("click", () => saveSingleVocab(item, saveBtn));
                 grid.appendChild(card);
             });
@@ -412,6 +444,7 @@
     }
 
     async function saveSingleVocab(item, btn) {
+        const vocabulary = lastVocabulary;
         btn.disabled = true;
         try {
             const res = await fetch("/MainUI/api/notebook", {
@@ -421,46 +454,63 @@
             });
             const data = await res.json();
             if (data.success) {
-                item.saved = true;
-                btn.classList.add("saved");
-                btn.textContent = "Đã lưu";
                 refreshNotebookCount();
-            } else {
+                if (lastVocabulary === vocabulary) markSaved([data.item || item]);
+            } else if (lastVocabulary === vocabulary) {
                 showStatus("error", data.error || "Không thể lưu từ vựng.");
             }
         } catch (e) {
-            showStatus("error", "Lỗi kết nối khi lưu từ vựng.");
+            if (lastVocabulary === vocabulary) showStatus("error", "Lỗi kết nối khi lưu từ vựng.");
         } finally {
             btn.disabled = false;
         }
     }
 
     saveAllBtn.addEventListener("click", async () => {
-        if (!lastVocabulary.length) return;
+        const vocabulary = lastVocabulary;
+        const items = vocabulary.filter(item => !item.saved);
+        if (!items.length) return;
         saveAllBtn.disabled = true;
         try {
             const res = await fetch("/MainUI/api/notebook", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ items: lastVocabulary })
+                body: JSON.stringify({ items })
             });
             const data = await res.json();
+            if (data.savedCount > 0) refreshNotebookCount();
+            if (lastVocabulary !== vocabulary) return;
+            markSaved(data.items || []);
             if (data.success) {
-                document.querySelectorAll(".save-btn").forEach(b => {
-                    b.classList.add("saved");
-                    b.textContent = "Đã lưu";
-                });
-                refreshNotebookCount();
                 showStatus("success", `Đã lưu ${data.savedCount} từ vựng vào sổ tay cá nhân.`);
+            } else if (data.savedCount > 0) {
+                showStatus("error", `Đã lưu ${data.savedCount}/${items.length} từ. ${data.failedCount} từ chưa lưu được. Bạn có thể thử lại.`);
             } else {
                 showStatus("error", data.error || "Không thể lưu từ vựng.");
             }
         } catch (e) {
-            showStatus("error", "Lỗi khi lưu hàng loạt vào sổ tay.");
+            if (lastVocabulary === vocabulary) showStatus("error", "Không xác nhận được kết quả lưu. Bạn có thể thử lại.");
         } finally {
-            saveAllBtn.disabled = false;
+            if (lastVocabulary === vocabulary) saveAllBtn.disabled = false;
         }
     });
+
+    function normalizedWord(item) {
+        return String(item.word || "").trim().toLowerCase();
+    }
+
+    function markSaved(items) {
+        const savedWords = new Set(items.map(normalizedWord));
+        lastVocabulary.forEach(item => {
+            if (savedWords.has(normalizedWord(item))) item.saved = true;
+        });
+        groupedResults.querySelectorAll(".save-btn").forEach(button => {
+            if (!savedWords.has(button.dataset.word)) return;
+            button.classList.add("saved");
+            button.textContent = "Đã lưu";
+        });
+        saveAllBtn.hidden = !lastVocabulary.some(item => !item.saved);
+    }
 
     function refreshNotebookCount() {
         if (!notebookBadge) return;
@@ -477,14 +527,6 @@
         utter.lang = "en-US";
         utter.rate = 0.95;
         window.speechSynthesis.speak(utter);
-    }
-
-    function escapeHtml(str) {
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
     }
 
     function showStatus(type, msg) {

@@ -61,53 +61,57 @@ async function loadNotebook() {
 
 function renderNotebook(items) {
     const grid = document.getElementById("notebook-grid");
-    grid.innerHTML = "";
+    const template = document.getElementById("notebook-card-template");
+    grid.replaceChildren();
 
     items.forEach(item => {
-        const card = document.createElement("div");
-        card.className = `nb-card ${item.mastered ? "mastered" : ""}`;
-        card.innerHTML = `
-            <div class="nb-top">
-                <div>
-                    <span class="nb-word">${escapeHtml(item.word)}</span>
-                    <span class="nb-pos">${escapeHtml(item.partOfSpeech || "noun")}</span>
-                </div>
-                <span class="nb-topic">${escapeHtml(item.topicLabel || item.topic || "Khác")}</span>
-            </div>
-            <div class="nb-ipa">${escapeHtml(item.ipa || "")}</div>
-            <div class="nb-meaning">${escapeHtml(item.meaningVi || "")}</div>
-            ${item.exampleEn || item.exampleVi ? `<div class="nb-example">
-                <div><em>${escapeHtml(item.exampleEn || "")}</em></div>
-                <div class="nb-ex-vi">${escapeHtml(item.exampleVi || "")}</div>
-            </div>` : ""}
-            <div class="nb-actions">
-                <button type="button" class="nb-btn speak"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Nghe</button>
-                <button type="button" class="nb-btn toggle ${item.mastered ? "done" : ""}" aria-pressed="${Boolean(item.mastered)}">
-                    ${item.mastered ? "Đã thuộc" : "Đánh dấu thuộc"}
-                </button>
-                <button type="button" class="nb-btn del" title="Xóa">Xóa</button>
-            </div>
-        `;
+        const card = template.content.firstElementChild.cloneNode(true);
+        const mastered = Boolean(item.mastered);
+        card.classList.toggle("mastered", mastered);
+        card.querySelector(".nb-word").textContent = item.word ?? "";
+        card.querySelector(".nb-pos").textContent = item.partOfSpeech || "noun";
+        card.querySelector(".nb-topic").textContent = item.topicLabel || item.topic || "Khác";
+        card.querySelector(".nb-ipa").textContent = item.ipa || "";
+        card.querySelector(".nb-meaning").textContent = item.meaningVi || "";
+        if (item.exampleEn || item.exampleVi) {
+            card.querySelector(".nb-ex-en").textContent = item.exampleEn || "";
+            card.querySelector(".nb-ex-vi").textContent = item.exampleVi || "";
+        } else {
+            card.querySelector(".nb-example").remove();
+        }
 
         card.querySelector(".speak").addEventListener("click", () => speakWord(item.word));
-        card.querySelector(".toggle").addEventListener("click", () => toggleWord(item.id));
+        const toggle = card.querySelector(".toggle");
+        toggle.classList.toggle("done", mastered);
+        toggle.setAttribute("aria-pressed", String(mastered));
+        toggle.textContent = mastered ? "Đã thuộc" : "Đánh dấu thuộc";
+        toggle.addEventListener("click", () => toggleWord(item.id, !mastered, toggle));
         card.querySelector(".del").addEventListener("click", () => deleteWord(item.id));
         grid.appendChild(card);
     });
 }
 
-async function toggleWord(id) {
-    await updateNotebook(`/MainUI/api/notebook/${id}/toggle`, "PATCH");
+async function toggleWord(id, mastered, button) {
+    button.disabled = true;
+    try {
+        await updateNotebook(`/MainUI/api/notebook/${id}/toggle`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mastered })
+        });
+    } finally {
+        button.disabled = false;
+    }
 }
 
 async function deleteWord(id) {
     if (!confirm("Xóa từ vựng này khỏi sổ tay?")) return;
-    await updateNotebook(`/MainUI/api/notebook/${id}`, "DELETE");
+    await updateNotebook(`/MainUI/api/notebook/${id}`, { method: "DELETE" });
 }
 
-async function updateNotebook(url, method) {
+async function updateNotebook(url, options) {
     try {
-        const res = await fetch(url, { method });
+        const res = await fetch(url, options);
         if (!res.ok) throw new Error("Could not update notebook");
         await loadNotebook();
     } catch {
@@ -128,12 +132,4 @@ function speakWord(text) {
     utter.lang = "en-US";
     utter.rate = 0.95;
     window.speechSynthesis.speak(utter);
-}
-
-function escapeHtml(str) {
-    return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
 }

@@ -158,6 +158,11 @@ class MongoPersistenceTests {
             mvc.perform(patch(notebook + "/" + id + "/toggle").sessionAttr("User", other)).andExpect(status().isNotFound());
             mvc.perform(patch(notebook + "/" + id + "/toggle").sessionAttr("User", learner))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.item.mastered").value(true));
+            for (boolean mastered : List.of(false, false, true, true)) {
+                mvc.perform(patch(notebook + "/" + id + "/toggle").sessionAttr("User", learner)
+                                .contentType(APPLICATION_JSON).content("{\"mastered\":" + mastered + "}"))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.item.mastered").value(mastered));
+            }
             mvc.perform(post(notebook).sessionAttr("User", learner).contentType(APPLICATION_JSON)
                             .content("{\"word\":\"chair\",\"meaning_vi\":\"ghế\",\"topic\":\"classroom\"}"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.item.mastered").value(true));
@@ -166,6 +171,46 @@ class MongoPersistenceTests {
             mvc.perform(delete(notebook + "/" + id).sessionAttr("User", other)).andExpect(status().isNotFound());
             mvc.perform(delete(notebook + "/" + id).sessionAttr("User", learner)).andExpect(status().isOk());
             mvc.perform(get(notebook).sessionAttr("User", learner)).andExpect(jsonPath("$.total").value(0));
+        } finally {
+            mongo.getDb().drop();
+        }
+    }
+
+    @Test
+    void notebookBatchReportsPartialWritesAndCanRetryFailedWords() throws Exception {
+        try {
+            var learner = new User();
+            learner.setUserName("batch-learner");
+            learner.setRole("learner");
+            users.save(learner);
+            String notebook = "/MainUI/api/notebook";
+
+            mvc.perform(post(notebook).sessionAttr("User", learner).contentType(APPLICATION_JSON)
+                            .content("{\"word\":\"book\"}"))
+                    .andExpect(status().isOk());
+            mongo.getDb().runCommand(new Document("collMod", "personal_vocab")
+                    .append("validator", new Document("word", new Document("$ne", "chair"))));
+
+            mvc.perform(post(notebook).sessionAttr("User", learner).contentType(APPLICATION_JSON)
+                            .content("""
+                                    {"items":[{"word":"desk"},{"word":"chair"},{"word":"pen"}]}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.savedCount").value(2))
+                    .andExpect(jsonPath("$.failedCount").value(1))
+                    .andExpect(jsonPath("$.items[0].word").value("desk"))
+                    .andExpect(jsonPath("$.items[1].word").value("pen"));
+            mvc.perform(get(notebook).sessionAttr("User", learner)).andExpect(jsonPath("$.total").value(3));
+
+            mongo.getDb().runCommand(new Document("collMod", "personal_vocab").append("validator", new Document()));
+            mvc.perform(post(notebook).sessionAttr("User", learner).contentType(APPLICATION_JSON)
+                            .content("{\"items\":[{\"word\":\"chair\"}]}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.failedCount").value(0))
+                    .andExpect(jsonPath("$.items[0].word").value("chair"));
+            mvc.perform(get(notebook).sessionAttr("User", learner)).andExpect(jsonPath("$.total").value(4));
         } finally {
             mongo.getDb().drop();
         }

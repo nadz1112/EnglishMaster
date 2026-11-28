@@ -3,6 +3,7 @@ package com.DACN1.EngMaster.Services;
 import com.DACN1.EngMaster.Models.PersonalVocab;
 import com.DACN1.EngMaster.Models.User;
 import com.DACN1.EngMaster.Repository.PersonalVocabRepository;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -62,7 +63,7 @@ public class PersonalVocabService {
                 .collect(Collectors.toSet());
     }
 
-    public PersonalVocab saveOrUpdateWord(User user, Map<String, Object> payload) {
+    public PersonalVocab saveOrUpdateWord(User user, Map<?, ?> payload) {
         String rawWord = strVal(payload.get("word"));
         if (rawWord.isBlank()) {
             throw new IllegalArgumentException("Thiếu từ vựng tiếng Anh (word)");
@@ -128,22 +129,30 @@ public class PersonalVocabService {
         }
     }
 
-    public List<PersonalVocab> saveBatch(User user, List<Map<String, Object>> items) {
+    public record BatchSaveResult(List<PersonalVocab> saved, int failedCount) {}
+
+    public BatchSaveResult saveBatch(User user, List<?> items) {
         List<PersonalVocab> saved = new ArrayList<>();
-        if (items == null) {
-            return saved;
-        }
-        for (Map<String, Object> item : items) {
-            if (item != null && !strVal(item.get("word")).isBlank()) {
+        int failedCount = 0;
+        for (Object entry : items) {
+            if (!(entry instanceof Map<?, ?> item)) {
+                failedCount++;
+                continue;
+            }
+            try {
                 saved.add(saveOrUpdateWord(user, item));
+            } catch (IllegalArgumentException | DataAccessException e) {
+                failedCount++;
             }
         }
-        return saved;
+        return new BatchSaveResult(saved, failedCount);
     }
 
-    public Optional<PersonalVocab> toggleMastered(Long id, Long userId) {
+    public Optional<PersonalVocab> updateMastered(Long id, Long userId, Boolean mastered) {
         var query = Query.query(where("_id").is(id).and("userId").is(userId));
-        var update = AggregationUpdate.update().set("mastered").toValue(BooleanOperators.Not.not("mastered"));
+        var update = mastered == null
+                ? AggregationUpdate.update().set("mastered").toValue(BooleanOperators.Not.not("mastered"))
+                : new Update().set("mastered", mastered);
         return Optional.ofNullable(mongo.findAndModify(query, update,
                 FindAndModifyOptions.options().returnNew(true), PersonalVocab.class));
     }

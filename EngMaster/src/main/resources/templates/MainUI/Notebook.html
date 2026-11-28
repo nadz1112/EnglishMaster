@@ -79,5 +79,24 @@
     </div>
 </div>
 <dialog th:replace="~{MainUI/fragments/Dashboard :: account('Learner')}"></dialog>
+<template id="notebook-card-template">
+    <div class="nb-card">
+        <div class="nb-top">
+            <div><span class="nb-word"></span> <span class="nb-pos"></span></div>
+            <span class="nb-topic"></span>
+        </div>
+        <div class="nb-ipa"></div>
+        <div class="nb-meaning"></div>
+        <div class="nb-example">
+            <div><em class="nb-ex-en"></em></div>
+            <div class="nb-ex-vi"></div>
+        </div>
+        <div class="nb-actions">
+            <button type="button" class="nb-btn speak"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Nghe</button>
+            <button type="button" class="nb-btn toggle"></button>
+            <button type="button" class="nb-btn del" title="Xóa">Xóa</button>
+        </div>
+    </div>
+</template>
 </body>
 </html>
