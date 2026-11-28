@@ -81,13 +81,12 @@ public class GeminiService {
         // Google API yêu cầu bắt buộc phải có Content-Type là application/json
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("x-goog-api-key", apiKey);
 
         // 4. Đóng gói Body và Headers vào HttpEntity
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
 
-        String url = apiUrl + "?key=" + apiKey;
-
-        Map response = restTemplate.postForObject(url, entity, Map.class);
+        Map response = restTemplate.postForObject(apiUrl, entity, Map.class);
 
         try {
             List<Map> candidates = (List<Map>) response.get("candidates");
