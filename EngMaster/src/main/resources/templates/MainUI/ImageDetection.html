@@ -1,143 +1,140 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Image Detection – EngMaster</title>
-    <link th:href="@{/CSS/MainUiCSS/ImageDetection.css}" rel="stylesheet"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nhận diện đồ vật · MasterEnglish</title>
+    <th:block th:replace="~{MainUI/fragments/ObjectStudy :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ImageDetection.css}">
 </head>
 <body>
-
-<header>
-    <div class="logo">
-        <a href="/MainUI" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:white;">
-            <img th:src="@{/Img/logo.png}" alt="Logo"/>
-            <span style="font-weight:700;font-size:1.1rem;">MasterEnglish AI</span>
-        </a>
-    </div>
-    <div class="header-actions">
-        <a href="/MainUI/Notebook" class="nav-pill">
-            Sổ tay từ vựng <span id="notebook-badge" class="badge">0</span>
-        </a>
-        <div class="user-profile">
-            <img th:src="@{/Img/avt.png}" alt="avatar"/>
-            <span th:text="${User.getUserName()}">user</span>
-        </div>
-    </div>
-</header>
-
-<main class="detection-main">
-    <div class="top-bar">
-        <div>
-            <h1>AI Object Detection & Vocabulary</h1>
-        </div>
-        <button class="back-btn" onclick="window.location.href='/MainUI'">← Quay lại Trang chủ</button>
-    </div>
-
-    <!-- CẤU HÌNH MÔ HÌNH & CHỦ ĐỀ -->
-    <section class="panel config-panel">
-        <div class="config-row">
-            <div class="config-block">
-                <label class="block-label">1. Chế độ AI nhận diện</label>
-                <div class="mode-switch">
-                    <button type="button" class="mode-btn active" data-mode="oiv7">
-                        <strong>YOLOv8 OIV7</strong>
-                        <span>601 đồ vật phổ biến (Nhanh)</span>
-                    </button>
-                    <button type="button" class="mode-btn" data-mode="world">
-                        <strong>YOLO-World</strong>
-                        <span>Chủ đề & Từ khóa tùy chọn</span>
-                    </button>
+<div class="teacher-layout object-study">
+    <aside th:replace="~{MainUI/fragments/ObjectStudy :: sidebar('detection')}"></aside>
+    <div class="teacher-workspace">
+        <header th:replace="~{MainUI/fragments/ObjectStudy :: toolbar('Nhận diện đồ vật')}"></header>
+        <main class="teacher-main object-main detection-main">
+            <header class="teacher-hero object-hero">
+                <span class="object-hero-icon"><i class="fa-solid fa-camera" aria-hidden="true"></i></span>
+                <div class="object-hero-copy">
+                    <h1>Nhận diện đồ vật</h1>
+                    <p>Học tên đồ vật bằng tiếng Anh từ ảnh của bạn và lưu từ mới vào sổ tay.</p>
                 </div>
+            </header>
+
+            <div class="detection-columns">
+                <section class="object-panel input-panel" aria-labelledby="source-heading">
+                    <h2 class="object-panel-heading" id="source-heading"><i class="fa-solid fa-image" aria-hidden="true"></i> Ảnh nhận diện</h2>
+                    <div class="input-tabs" role="group" aria-label="Nguồn ảnh">
+                        <button type="button" class="tab-btn active" data-tab="upload" aria-pressed="true">
+                            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Tải ảnh lên
+                        </button>
+                        <button type="button" class="tab-btn" data-tab="camera" aria-pressed="false">
+                            <i class="fa-solid fa-camera" aria-hidden="true"></i> Camera
+                        </button>
+                    </div>
+
+                    <div id="tab-upload" class="tab-content">
+                        <input type="file" id="file-input" accept="image/*" hidden aria-label="Chọn ảnh để nhận diện">
+                        <div class="upload-zone" id="upload-zone">
+                            <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></span>
+                            <strong>Kéo thả ảnh vào đây</strong>
+                            <p>JPG, PNG hoặc WebP</p>
+                            <button class="object-button secondary" type="button" id="choose-image-btn">Chọn ảnh</button>
+                        </div>
+                    </div>
+
+                    <div id="tab-camera" class="tab-content" hidden>
+                        <div class="camera-box">
+                            <video id="camera-video" autoplay playsinline muted aria-label="Xem trước từ camera"></video>
+                            <canvas id="camera-canvas" hidden></canvas>
+                            <div class="camera-controls">
+                                <button type="button" id="start-cam-btn" class="object-button secondary">Bật camera</button>
+                                <button type="button" id="capture-btn" class="object-button" disabled>Chụp và nhận diện</button>
+                                <button type="button" id="switch-cam-btn" class="object-button secondary" disabled>Đổi camera</button>
+                                <button type="button" id="stop-cam-btn" class="object-button secondary" disabled>Tắt camera</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button class="object-button" id="detect-btn" type="button" disabled>
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Nhận diện đồ vật
+                        </button>
+                        <button id="save-all-btn" type="button" class="object-button secondary" hidden>
+                            <i class="fa-solid fa-bookmark" aria-hidden="true"></i> Lưu tất cả vào sổ tay
+                        </button>
+                    </div>
+                    <div id="status" role="status" hidden></div>
+                </section>
+
+                <section class="object-panel config-panel" aria-labelledby="config-heading">
+                    <h2 class="object-panel-heading" id="config-heading"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Thiết lập nhận diện</h2>
+                    <div class="config-block">
+                        <h3 id="mode-heading">Mô hình AI</h3>
+                        <div class="mode-switch" role="group" aria-labelledby="mode-heading">
+                            <button type="button" class="mode-btn active" data-mode="oiv7" aria-pressed="true">
+                                <strong>YOLOv8 OIV7</strong><span>Đồ vật phổ biến</span>
+                            </button>
+                            <button type="button" class="mode-btn" data-mode="world" aria-pressed="false">
+                                <strong>YOLO-World</strong><span>Nhận diện theo từ khóa</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="config-block custom-words-row" id="custom-words-row" hidden>
+                        <label class="block-label" for="custom-words-input">Từ khóa tiếng Anh</label>
+                        <input class="object-field" type="text" id="custom-words-input"
+                               placeholder="Ví dụ: book, pen, chair">
+                        <p class="hint-text">Phân cách mỗi từ khóa bằng dấu phẩy.</p>
+                    </div>
+
+                    <div class="config-block">
+                        <label class="block-label confidence-label" for="conf-slider">Ngưỡng độ tin cậy <span id="conf-value">60%</span></label>
+                        <input type="range" id="conf-slider" min="15" max="85" value="60" step="5">
+                        <p class="hint-text">Thử giảm ngưỡng nếu ảnh có đồ vật nhỏ hoặc thiếu sáng.</p>
+                    </div>
+
+                    <div class="config-block">
+                        <h3 id="topic-heading">Chủ đề học tập</h3>
+                        <div class="topic-pills" id="topic-pills" role="group" aria-labelledby="topic-heading">
+                            <button type="button" class="topic-pill active" data-topic="all" aria-pressed="true">Tất cả</button>
+                            <button type="button" class="topic-pill" data-topic="classroom" aria-pressed="false">Phòng học</button>
+                            <button type="button" class="topic-pill" data-topic="kitchen" aria-pressed="false">Nhà bếp</button>
+                            <button type="button" class="topic-pill" data-topic="bedroom" aria-pressed="false">Phòng ngủ</button>
+                            <button type="button" class="topic-pill" data-topic="vehicles" aria-pressed="false">Phương tiện</button>
+                        </div>
+                    </div>
+                </section>
             </div>
 
-            <div class="config-block">
-                <label class="block-label">2. Ngưỡng độ tin cậy: <span id="conf-value">60%</span></label>
-                <input type="range" id="conf-slider" min="15" max="85" value="60" step="5"/>
-                <p class="hint-text">Giảm xuống 20–30% nếu ảnh nhiều đồ vật nhỏ hoặc thiếu sáng.</p>
-            </div>
-        </div>
+            <section class="preview-grid" id="preview-grid" aria-label="Xem trước ảnh" hidden>
+                <article class="object-panel preview-box">
+                    <h2 class="object-panel-heading"><i class="fa-solid fa-image" aria-hidden="true"></i> Ảnh gốc</h2>
+                    <img id="original-img" alt="Ảnh đã chọn">
+                </article>
+                <article class="object-panel preview-box">
+                    <h2 class="object-panel-heading"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Kết quả nhận diện</h2>
+                    <p class="preview-placeholder" id="result-placeholder">Kết quả sẽ xuất hiện sau khi phân tích ảnh.</p>
+                    <img id="result-img" alt="Ảnh có khung đánh dấu các đồ vật đã nhận diện" hidden>
+                </article>
+            </section>
 
-        <div class="topic-row">
-            <label class="block-label">3. Chủ đề học tập</label>
-            <div class="topic-pills" id="topic-pills">
-                <button type="button" class="topic-pill active" data-topic="all">Tất cả</button>
-                <button type="button" class="topic-pill" data-topic="classroom">Phòng học</button>
-                <button type="button" class="topic-pill" data-topic="kitchen">Nhà bếp</button>
-                <button type="button" class="topic-pill" data-topic="bedroom">Phòng ngủ</button>
-                <button type="button" class="topic-pill" data-topic="vehicles">Phương tiện</button>
-            </div>
-        </div>
-
-        <div class="custom-words-row" id="custom-words-row" style="display:none;">
-            <label class="block-label" for="custom-words-input">
-                Từ khóa tiếng Anh tùy chọn (cách nhau bằng dấu phẩy — chỉ dùng với YOLO-World)
-            </label>
-            <input type="text" id="custom-words-input"
-                   placeholder="Ví dụ: whiteboard, stapler, marker, ceiling fan, kettle"/>
-        </div>
-    </section>
-
-    <!-- NGUỒN ẢNH: TẢI ẢNH HOẶC CAMERA -->
-    <section class="panel input-panel">
-        <div class="input-tabs">
-            <button type="button" class="tab-btn active" data-tab="upload">Tải ảnh lên</button>
-            <button type="button" class="tab-btn" data-tab="camera">Chụp từ Camera</button>
-        </div>
-
-        <div id="tab-upload" class="tab-content active">
-            <div class="upload-zone" id="upload-zone">
-                <input type="file" id="file-input" accept="image/*"/>
-                <strong>Kéo thả ảnh vào đây</strong>
-                <p>hoặc nhấn để chọn file (JPG, PNG, WEBP)</p>
-            </div>
-        </div>
-
-        <div id="tab-camera" class="tab-content" style="display:none;">
-            <div class="camera-box">
-                <video id="camera-video" autoplay playsinline muted></video>
-                <canvas id="camera-canvas" style="display:none;"></canvas>
-                <div class="camera-controls">
-                    <button type="button" id="start-cam-btn" class="cam-btn primary">Bật Camera</button>
-                    <button type="button" id="capture-btn" class="cam-btn success" disabled>Chụp & Nhận diện</button>
-                    <button type="button" id="switch-cam-btn" class="cam-btn" disabled>Đổi Camera</button>
-                    <button type="button" id="stop-cam-btn" class="cam-btn danger" disabled>Tắt Camera</button>
+            <section id="results-section" aria-labelledby="results-heading" hidden>
+                <div class="detection-result-heading">
+                    <h2 class="object-panel-heading" id="results-heading"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Từ vựng từ ảnh</h2>
+                    <div class="stats-bar">
+                        <div class="stat"><span id="total-count">0</span> đồ vật</div>
+                        <div class="stat"><span id="unique-count">0</span> từ vựng</div>
+                        <div class="stat"><span id="infer-time">0</span> ms</div>
+                        <div class="stat" id="model-used">–</div>
+                    </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="action-bar">
-            <button id="detect-btn" type="button" disabled>Nhận diện đồ vật</button>
-            <button id="save-all-btn" type="button" class="save-all-btn" style="display:none;">Lưu tất cả vào sổ tay</button>
-        </div>
-    </section>
-
-    <!-- STATUS -->
-    <div id="status"></div>
-
-    <!-- PREVIEW: ẢNH GỐC + KẾT QUẢ BOUNDING BOX -->
-    <div class="preview-grid" id="preview-grid" style="display:none">
-        <div class="preview-box">
-            <h3>Ảnh gốc</h3>
-            <img id="original-img" alt="Original"/>
-        </div>
-        <div class="preview-box">
-            <h3>Kết quả nhận diện</h3>
-            <img id="result-img" alt="Result"/>
-        </div>
+                <div id="grouped-results"></div>
+            </section>
+        </main>
     </div>
-
-    <!-- KẾT QUẢ PHÂN LOẠI THEO CHỦ ĐỀ & THẺ TỪ VỰNG -->
-    <section id="results-section" style="display:none">
-        <div class="stats-bar">
-            <div class="stat">Vật thể: <span id="total-count">0</span></div>
-            <div class="stat">Từ vựng mới/duy nhất: <span id="unique-count">0</span></div>
-            <div class="stat">Thời gian: <span id="infer-time">0</span> ms</div>
-            <div class="stat">Model: <span id="model-used">-</span></div>
-        </div>
-        <div id="grouped-results"></div>
-    </section>
-</main>
+</div>
+<dialog th:replace="~{MainUI/fragments/Dashboard :: account('Learner')}"></dialog>
 
 <script th:inline="javascript">
     const uploadZone      = document.getElementById("upload-zone");
@@ -150,6 +147,7 @@
     const previewGrid     = document.getElementById("preview-grid");
     const originalImg     = document.getElementById("original-img");
     const resultImg       = document.getElementById("result-img");
+    const resultPlaceholder = document.getElementById("result-placeholder");
     const resultsSection  = document.getElementById("results-section");
     const groupedResults  = document.getElementById("grouped-results");
     const totalCount      = document.getElementById("total-count");
@@ -175,26 +173,28 @@
     let facingMode         = "environment";
 
     // Lấy số lượng từ hiện có trong sổ tay
-    fetch("/MainUI/api/notebook")
-        .then(r => r.ok ? r.json() : null)
-        .then(d => { if (d && d.success) notebookBadge.textContent = d.total; })
-        .catch(() => {});
+    refreshNotebookCount();
+
+    function selectButton(group, selected) {
+        document.querySelectorAll(group).forEach(button => {
+            button.classList.toggle("active", button === selected);
+            button.setAttribute("aria-pressed", String(button === selected));
+        });
+    }
 
     // Chế độ AI (OIV7 / YOLO-World)
     document.querySelectorAll(".mode-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-            document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
+            selectButton(".mode-btn", btn);
             selectedMode = btn.dataset.mode;
-            customWordsRow.style.display = selectedMode === "world" ? "block" : "none";
+            customWordsRow.hidden = selectedMode !== "world";
         });
     });
 
     // Chủ đề học tập
     document.querySelectorAll(".topic-pill").forEach(pill => {
         pill.addEventListener("click", () => {
-            document.querySelectorAll(".topic-pill").forEach(p => p.classList.remove("active"));
-            pill.classList.add("active");
+            selectButton(".topic-pill", pill);
             selectedTopic = pill.dataset.topic;
         });
     });
@@ -202,11 +202,10 @@
     // Tabs Upload / Camera
     document.querySelectorAll(".tab-btn").forEach(tab => {
         tab.addEventListener("click", () => {
-            document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
-            tab.classList.add("active");
+            selectButton(".tab-btn", tab);
             const target = tab.dataset.tab;
-            document.getElementById("tab-upload").style.display = target === "upload" ? "block" : "none";
-            document.getElementById("tab-camera").style.display = target === "camera" ? "block" : "none";
+            document.getElementById("tab-upload").hidden = target !== "upload";
+            document.getElementById("tab-camera").hidden = target !== "camera";
         });
     });
 
@@ -236,10 +235,12 @@
     function setPreviewImage(base64Str) {
         currentImageBase64           = base64Str;
         originalImg.src              = currentImageBase64;
-        previewGrid.style.display    = "grid";
-        resultsSection.style.display = "none";
-        saveAllBtn.style.display     = "none";
-        resultImg.src                = "";
+        previewGrid.hidden           = false;
+        resultsSection.hidden        = true;
+        saveAllBtn.hidden            = true;
+        resultImg.hidden             = true;
+        resultImg.removeAttribute("src");
+        resultPlaceholder.hidden     = false;
         groupedResults.innerHTML     = "";
         detectBtn.disabled           = false;
         hideStatus();
@@ -324,18 +325,22 @@
                 return;
             }
 
-            resultImg.src                = data.result_image;
+            if (data.result_image) {
+                resultImg.src = data.result_image;
+                resultImg.hidden = false;
+                resultPlaceholder.hidden = true;
+            }
             totalCount.textContent       = data.total_objects ?? 0;
             uniqueCount.textContent      = data.unique_words ?? 0;
             inferTime.textContent        = data.inference_ms ?? 0;
             modelUsedSpan.textContent    = (data.model_used || selectedMode) + " (" + (data.device || "gpu") + ")";
-            if (typeof data.notebookCount === "number") {
+            if (notebookBadge && typeof data.notebookCount === "number") {
                 notebookBadge.textContent = data.notebookCount;
             }
 
             lastVocabulary = data.vocabulary || [];
-            saveAllBtn.style.display = lastVocabulary.length > 0 ? "inline-flex" : "none";
-            resultsSection.style.display = "block";
+            saveAllBtn.hidden = lastVocabulary.length === 0;
+            resultsSection.hidden = false;
             renderGroupedResults(data.grouped_by_topic || []);
             hideStatus();
         } catch (err) {
@@ -421,10 +426,10 @@
                 btn.textContent = "Đã lưu";
                 refreshNotebookCount();
             } else {
-                alert(data.error || "Không thể lưu từ vựng");
+                showStatus("error", data.error || "Không thể lưu từ vựng.");
             }
         } catch (e) {
-            alert("Lỗi kết nối khi lưu từ vựng");
+            showStatus("error", "Lỗi kết nối khi lưu từ vựng.");
         } finally {
             btn.disabled = false;
         }
@@ -446,7 +451,9 @@
                     b.textContent = "Đã lưu";
                 });
                 refreshNotebookCount();
-                showStatus("loading", `Đã lưu ${data.savedCount} từ vựng vào sổ tay cá nhân!`);
+                showStatus("success", `Đã lưu ${data.savedCount} từ vựng vào sổ tay cá nhân.`);
+            } else {
+                showStatus("error", data.error || "Không thể lưu từ vựng.");
             }
         } catch (e) {
             showStatus("error", "Lỗi khi lưu hàng loạt vào sổ tay.");
@@ -456,6 +463,7 @@
     });
 
     function refreshNotebookCount() {
+        if (!notebookBadge) return;
         fetch("/MainUI/api/notebook")
             .then(r => r.ok ? r.json() : null)
             .then(d => { if (d && d.success) notebookBadge.textContent = d.total; })
@@ -482,10 +490,10 @@
     function showStatus(type, msg) {
         statusDiv.className     = type;
         statusDiv.textContent   = msg;
-        statusDiv.style.display = "block";
+        statusDiv.hidden = false;
     }
     function hideStatus() {
-        statusDiv.style.display = "none";
+        statusDiv.hidden = true;
     }
 </script>
 </body>

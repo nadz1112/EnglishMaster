@@ -1,60 +1,83 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Sổ tay từ vựng – EngMaster</title>
-    <link th:href="@{/CSS/MainUiCSS/Notebook.css}" rel="stylesheet"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sổ tay từ vựng · MasterEnglish</title>
+    <th:block th:replace="~{MainUI/fragments/ObjectStudy :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/Notebook.css}">
+    <script th:src="@{/JS/Notebook.js}" defer></script>
 </head>
 <body>
-<header>
-    <div class="logo">
-        <a href="/MainUI" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:white;">
-            <img th:src="@{/Img/logo.png}" alt="Logo"/>
-            <span style="font-weight:700;font-size:1.1rem;">MasterEnglish Notebook</span>
-        </a>
+<div class="teacher-layout object-study">
+    <aside th:replace="~{MainUI/fragments/ObjectStudy :: sidebar('notebook')}"></aside>
+    <div class="teacher-workspace">
+        <header th:replace="~{MainUI/fragments/ObjectStudy :: toolbar('Sổ tay từ vựng')}"></header>
+        <main class="teacher-main object-main notebook-main">
+            <header class="teacher-hero object-hero">
+                <span class="object-hero-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+                <div class="object-hero-copy">
+                    <h1>Sổ tay từ vựng</h1>
+                    <p>Ôn lại từ đã lưu, nghe phát âm và theo dõi những từ bạn đã thuộc.</p>
+                </div>
+                <button type="button" id="flashcard-btn" class="object-button"
+                        th:attr="data-url=@{/MainUI/Notebook/Flashcards}" disabled>
+                    <i class="fa-solid fa-clone" aria-hidden="true"></i> Ôn tập flashcards
+                </button>
+            </header>
+
+            <section class="stats-row" aria-label="Tiến độ từ vựng">
+                <article class="object-panel stat-box">
+                    <span class="stat-icon tone-blue"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+                    <div><span>Tổng số từ</span><strong id="stat-total">0</strong></div>
+                </article>
+                <article class="object-panel stat-box">
+                    <span class="stat-icon tone-orange"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
+                    <div><span>Đang học</span><strong id="stat-learning">0</strong></div>
+                </article>
+                <article class="object-panel stat-box">
+                    <span class="stat-icon tone-green"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+                    <div><span>Đã thuộc</span><strong id="stat-mastered">0</strong></div>
+                </article>
+            </section>
+
+            <section class="object-panel notebook-content" aria-labelledby="notebook-heading">
+                <h2 class="object-panel-heading" id="notebook-heading"><i class="fa-solid fa-list-ul" aria-hidden="true"></i> Từ đã lưu</h2>
+                <div class="filter-bar">
+                    <label class="notebook-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input class="object-field" type="search" id="search-input"
+                               aria-label="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt" placeholder="Tìm từ hoặc nghĩa…">
+                    </label>
+                    <select class="object-field" id="topic-filter" aria-label="Lọc theo chủ đề">
+                        <option value="all">Tất cả chủ đề</option>
+                        <option value="classroom">Phòng học</option>
+                        <option value="kitchen">Nhà bếp</option>
+                        <option value="bedroom">Phòng ngủ</option>
+                        <option value="vehicles">Phương tiện</option>
+                        <option value="general">Đời sống &amp; Khác</option>
+                    </select>
+                    <select class="object-field" id="status-filter" aria-label="Lọc theo trạng thái">
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="learning">Đang học</option>
+                        <option value="mastered">Đã thuộc</option>
+                    </select>
+                </div>
+
+                <p id="notebook-status" class="notebook-status" role="status">Đang tải sổ tay…</p>
+                <div id="notebook-empty" class="notebook-empty" hidden>
+                    <span class="notebook-empty-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+                    <h3 id="notebook-empty-title">Bạn chưa lưu từ nào</h3>
+                    <p id="notebook-empty-hint">Nhận diện đồ vật trong ảnh để thêm từ mới vào sổ tay.</p>
+                    <a id="notebook-detect-link" class="object-button secondary" th:href="@{/MainUI/ImageDetection}">
+                        <i class="fa-solid fa-camera" aria-hidden="true"></i> Nhận diện đồ vật
+                    </a>
+                </div>
+                <div id="notebook-grid" class="notebook-grid"></div>
+            </section>
+        </main>
     </div>
-    <div class="header-actions">
-        <a href="/MainUI/ImageDetection" class="nav-pill">Nhận diện ảnh AI</a>
-        <button type="button" id="flashcard-btn" class="nav-pill flashcard"
-                th:attr="data-url=@{/MainUI/Notebook/Flashcards}">Ôn tập Flashcard</button>
-        <button type="button" onclick="window.location.href='/MainUI'" class="nav-pill back">← Trang chủ</button>
-    </div>
-</header>
-
-<main class="notebook-main">
-    <div class="hero-row">
-        <div>
-            <h1>Sổ tay từ vựng cá nhân</h1>
-            <p class="subtitle">Quản lý từ vựng thu thập từ nhận diện hình ảnh theo ngữ cảnh & ôn tập nhanh với Flashcard</p>
-        </div>
-        <div class="stats-row">
-            <div class="stat-box"><strong id="stat-total">0</strong><span>Tổng từ</span></div>
-            <div class="stat-box learning"><strong id="stat-learning">0</strong><span>Đang học</span></div>
-            <div class="stat-box mastered"><strong id="stat-mastered">0</strong><span>Đã thuộc</span></div>
-        </div>
-    </div>
-
-    <section class="filter-bar">
-        <input type="search" id="search-input" placeholder="Tìm kiếm từ tiếng Anh hoặc nghĩa tiếng Việt..."/>
-        <select id="topic-filter">
-            <option value="all">Tất cả chủ đề</option>
-            <option value="classroom">Phòng học</option>
-            <option value="kitchen">Nhà bếp</option>
-            <option value="bedroom">Phòng ngủ</option>
-            <option value="vehicles">Phương tiện</option>
-            <option value="general">Đời sống & Khác</option>
-        </select>
-        <select id="status-filter">
-            <option value="all">Tất cả trạng thái</option>
-            <option value="learning">Đang học</option>
-            <option value="mastered">Đã thuộc</option>
-        </select>
-    </section>
-
-    <div id="notebook-grid" class="notebook-grid"></div>
-</main>
-
-<script th:src="@{/JS/Notebook.js}"></script>
+</div>
+<dialog th:replace="~{MainUI/fragments/Dashboard :: account('Learner')}"></dialog>
 </body>
 </html>

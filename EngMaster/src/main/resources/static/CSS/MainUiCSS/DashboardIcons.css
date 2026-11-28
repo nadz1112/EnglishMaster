@@ -37,6 +37,7 @@
 .fa-sort::before { content: "\f0dc"; }
 .fa-plus::before { content: "\f067"; }
 .fa-camera::before { content: "\f030"; }
+.fa-image::before { content: "\f03e"; }
 .fa-eye::before { content: "\f06e"; }
 .fa-pen::before { content: "\f304"; }
 .fa-trash::before { content: "\f1f8"; }
