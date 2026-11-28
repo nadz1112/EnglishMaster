@@ -210,26 +210,42 @@
                         <p th:if="${editId == null}" class="studio-empty">Mỗi từ vựng tạo một thẻ. Chọn một thẻ trong danh sách để sửa.</p>
                         <p th:if="${editId != null}" class="studio-form-note">Để trống mặt trước hoặc mặt sau để dùng từ và nghĩa gốc.</p>
                     </th:block>
-                    <form th:if="${tab != 'flashcards' or editId != null}" method="post"
-                          th:action="@{${coursePath}(tab=${tab},lessonId=${lessonId},testId=${testId},editId=${editId})}"
-                          th:attr="enctype=${tab == 'overview' or tab == 'listening' or tab == 'video' ? 'multipart/form-data' : null}">
-                        <fieldset th:if="${tab == 'video'}" class="studio-audio">
-                            <legend>Video bài giảng</legend>
+                    <fieldset th:if="${tab == 'video'}" class="studio-audio">
+                        <legend>Video bài giảng</legend>
+                        <form id="studio-video-upload" method="post" enctype="multipart/form-data"
+                              th:action="@{${coursePath}(tab='video',lessonId=${lessonId})}">
                             <div class="studio-field">
                                 <label for="videoFile">Chọn video từ máy</label>
-                                <input type="file" id="videoFile" name="videoFile" accept=".mp4,.webm,video/mp4,video/webm">
-                                <small>Video được lưu trên Cloudinary. Chọn tệp MP4 hoặc WebM, tối đa 100 MB.</small>
+                                <input type="file" id="videoFile" name="videoFile" required
+                                       accept=".mp4,.webm,video/mp4,video/webm" aria-describedby="video-file-note">
+                                <small id="video-file-note">Video được lưu trên Cloudinary. Chọn tệp MP4 hoặc WebM, tối đa 100 MB.</small>
                             </div>
-                            <div class="studio-field" th:if="${lesson.lectureVideo != null}">
-                                <span>Video đã lưu</span>
-                                <video class="studio-video" controls playsinline preload="none"
-                                       th:src="@{/MainUI/courses/{courseId}/lessons/{lessonId}/video(courseId=${course.id},lessonId=${lessonId})}"
-                                       aria-label="Xem video đã lưu"></video>
-                                <label class="studio-checkbox">
-                                    <input type="checkbox" name="removeVideo" value="true"> Xóa video đã lưu khi áp dụng thay đổi
-                                </label>
+                            <div class="studio-form-actions">
+                                <button type="submit" class="studio-button primary">
+                                    <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                                    <span th:text="${lesson.lectureVideo == null ? 'Tải video lên' : 'Tải video thay thế'}"></span>
+                                </button>
                             </div>
-                        </fieldset>
+                        </form>
+                        <div class="studio-field" th:if="${lesson.lectureVideo != null}">
+                            <span>Video đã lưu</span>
+                            <video class="studio-video" controls playsinline preload="none"
+                                   th:src="@{/MainUI/courses/{courseId}/lessons/{lessonId}/video(courseId=${course.id},lessonId=${lessonId})}"
+                                   aria-label="Xem video đã lưu"></video>
+                            <form id="studio-video-delete" method="post"
+                                  th:action="@{${coursePath}(tab='video',lessonId=${lessonId})}"
+                                  onsubmit="return confirm('Xóa video bài giảng đã lưu?')">
+                                <div class="studio-form-actions">
+                                    <button type="submit" name="removeVideo" value="true" class="studio-button danger">
+                                        Xóa video đã lưu
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </fieldset>
+                    <form th:if="${tab != 'video' and (tab != 'flashcards' or editId != null)}" method="post"
+                          th:action="@{${coursePath}(tab=${tab},lessonId=${lessonId},testId=${testId},editId=${editId})}"
+                          th:attr="enctype=${tab == 'overview' or tab == 'listening' ? 'multipart/form-data' : null}">
                         <fieldset th:if="${tab == 'listening'}" class="studio-audio" id="studio-audio"
                                   th:attr="data-max-bytes=${maxAudioBytes}">
                             <legend>Âm thanh bài nghe</legend>

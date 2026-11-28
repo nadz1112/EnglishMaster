@@ -68,6 +68,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -327,13 +328,22 @@ class MongoPersistenceTests {
             }).when(cloudinaryVideos).stream(eq(stored), eq(4L), eq(4L), any());
             mvc.perform(multipart(studio).file(new MockMultipartFile("videoFile", "clip.mp4", "video/mp4", clip))
                             .param("tab", "video").param("lessonId", lessonId).sessionAttr("User", lecturer))
-                    .andExpect(status().is3xxRedirection());
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(flash().attribute("notice", "Đã tải video bài giảng lên Cloudinary."));
             assertThat(sessions.findById(unit.getId()).orElseThrow().getLectureVideo()).isEqualTo(stored);
             assertThat(mongo.getCollection("lessonVideo.files").countDocuments()).isZero();
             mvc.perform(get(studio).param("tab", "video").param("lessonId", lessonId).sessionAttr("User", lecturer))
                     .andExpect(status().isOk()).andExpect(content().string(containsString("Video đã lưu")))
+                    .andExpect(content().string(containsString("id=\"studio-video-upload\" method=\"post\" enctype=\"multipart/form-data\"")))
+                    .andExpect(content().string(containsString("name=\"videoFile\" required")))
+                    .andExpect(content().string(containsString("id=\"studio-video-delete\"")))
                     .andExpect(content().string(not(containsString("tab=speaking"))))
                     .andExpect(content().string(not(containsString("tab=writing"))));
+            mvc.perform(multipart(studio).file(new MockMultipartFile("videoFile", "empty.mp4", "video/mp4", new byte[0]))
+                            .param("tab", "video").param("lessonId", lessonId).sessionAttr("User", lecturer))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Tệp video đang trống.")));
+            assertThat(sessions.findById(unit.getId()).orElseThrow().getLectureVideo()).isEqualTo(stored);
             saveStudio(studio, "listening", lecturer, Map.of("lessonId", lessonId, "transcript", "Hello, Maya."));
             saveStudio(studio, "reading", lecturer, Map.of("lessonId", lessonId, "passage", "My name is Maya."));
             saveStudio(studio, "vocabulary", lecturer, Map.of("lessonId", lessonId, "vocabulary", "neighbor",
