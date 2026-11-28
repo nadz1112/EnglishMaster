@@ -92,6 +92,50 @@ h1 {
     margin-top: 20px;
 }
 
+.lesson-material audio {
+    max-width: 100%;
+}
+
+.lesson-material p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.lesson-material [hidden] {
+    display: none;
+}
+
+.lesson-exercise {
+    display: grid;
+    gap: 12px;
+    margin-block: 14px 22px;
+}
+.lesson-exercise h4, .lesson-exercise p { margin: 0; }
+.lesson-exercise fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid #d4e8ea;
+    border-radius: 12px;
+    background: #f5fcfd;
+}
+.lesson-exercise legend { padding-inline: 5px; font-weight: bold; overflow-wrap: anywhere; }
+.lesson-exercise label { display: flex; align-items: baseline; gap: 8px; padding-block: 3px; overflow-wrap: anywhere; }
+.lesson-exercise .header-btn { justify-self: start; }
+.lesson-exercise [data-feedback] { font-size: 14px; font-weight: bold; }
+.lesson-exercise [data-feedback="correct"] { color: #087453; }
+.lesson-exercise [data-feedback="incorrect"] { color: #a02037; }
+.reading-translation, .lesson-exercise-solution {
+    margin-block: 10px;
+    padding: 10px 14px;
+    border: 1px solid #d4e8ea;
+    border-radius: 10px;
+    background: #eef9fb;
+}
+.reading-translation summary { cursor: pointer; font-weight: bold; }
+.reading-translation p, .lesson-exercise .lesson-exercise-solution p { margin: 6px 0 0; }
+.lesson-exercise-solution { overflow-wrap: anywhere; }
+
 h3 {
     color: #333;
     border-bottom: 2px solid #007bff; /* Blue underline */

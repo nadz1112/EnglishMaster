@@ -2,68 +2,168 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Account Management</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <link th:href="@{/CSS/MainUiCss/ManageAccount.css}" rel="stylesheet">
-    <style>
-        .collapsed {
-            width: 50px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${title} · MasterEnglish|">Admin · MasterEnglish</title>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/DashboardIcons.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ManageAccount.css}">
+    <script th:src="@{/JS/ManageAccount.js}" defer></script>
+    <script th:if="${page == 'approval'}" th:src="@{/JS/AdminPage.js}" defer></script>
 </head>
-<body>
-<div class="container">
-    <!-- Sidebar -->
-    <div id="sidebar" class="sidebar">
-        <button class="toggle-btn" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
-            <i class="fas fa-bars"></i>
-        </button>
-        <ul class="menu">
-            <li onclick="OpenPage('/MainUI/ManageAccount')">
-                <i class="fas fa-user-circle"></i>
-                <span class="menu-text">Account Management</span>
-            </li>
-            <li onclick="OpenPage('/MainUI/AdminPage')">
-                <i class="fas fa-users"></i>
-                <span class="menu-text">Instructor Approval</span>
-            </li>
-            <li onclick="OpenPage('/User/Login')">
-                <i class="fas fa-sign-out-alt"></i>
-                <span class="menu-text">Logout</span>
-            </li>
-        </ul>
-    </div>
+<body th:attr="data-page=${page}">
+<aside class="admin-sidebar" id="admin-sidebar">
+    <a class="admin-brand" th:href="@{/MainUI/AdminDashboard}">
+        <i class="fa-solid fa-book-open" aria-hidden="true"></i><strong>MasterEnglish</strong>
+    </a>
+    <nav aria-label="Admin navigation">
+        <a th:href="@{/MainUI/AdminDashboard}" th:attr="aria-current=${page == 'dashboard'} ? 'page' : null">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>Dashboard
+        </a>
+        <a th:href="@{/MainUI/ManageAccount}" th:attr="aria-current=${page == 'accounts'} ? 'page' : null">
+            <i class="fa-solid fa-users" aria-hidden="true"></i>Account Management
+        </a>
+        <a th:href="@{/MainUI/AdminPage}" th:attr="aria-current=${page == 'approval'} ? 'page' : null">
+            <i class="fa-solid fa-user-check" aria-hidden="true"></i>Instructor Approval
+        </a>
+        <a class="admin-logout" th:href="@{/MainUI/Logout}">
+            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>Logout
+        </a>
+    </nav>
+    <img class="admin-sidebar-art" th:src="@{/Img/teacher-dashboard-books.webp}" alt="">
+</aside>
 
-    <!-- Main Content -->
-    <div class="main-content">
-        <header>
-            <h1>Account Management</h1>
-        </header>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Role</th>
-                    <th>Email</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-                <tbody id="data-table-body">
-                <!-- Data will be dynamically inserted here -->
-                </tbody>
-            </table>
+<div class="admin-workspace">
+    <header class="admin-toolbar">
+        <button class="admin-icon menu-toggle" type="button" data-admin-menu aria-controls="admin-sidebar"
+                aria-expanded="false" aria-label="Toggle admin navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+        <div class="admin-personal">
+            <a class="admin-icon admin-notifications" th:href="@{/MainUI/AdminPage}"
+               th:attr="aria-label=|${overview.pending()} pending instructor requests|">
+                <i class="fa-solid fa-bell" aria-hidden="true"></i><span th:if="${overview.pending() > 0}"></span>
+            </a>
+            <details class="admin-profile">
+                <summary aria-label="Admin profile"><span class="admin-avatar"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+                    <strong>Admin</strong><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <div class="admin-profile-menu">
+                    <strong th:text="${admin.userName}"></strong>
+                    <a th:href="@{/MainUI/Logout}">Logout</a>
+                </div>
+            </details>
         </div>
+    </header>
 
+    <main class="admin-main">
+        <h1 th:text="${title}"></h1>
+        <p class="admin-intro" th:switch="${page}">
+            <th:block th:case="'accounts'">Manage users, lecturers, and platform access.</th:block>
+            <th:block th:case="'approval'">Review applications and approve new instructors.</th:block>
+            <th:block th:case="*">Review platform accounts and instructor requests.</th:block>
+        </p>
 
+        <section class="admin-metrics" aria-label="Account summary">
+            <article th:replace="~{:: metric('Total Users', ${overview.accounts().size()}, 'fa-users', 'fa-users')}"></article>
+            <article th:replace="~{:: metric('Learners', ${overview.learners()}, 'fa-graduation-cap', 'fa-book-open')}"></article>
+            <article th:replace="~{:: metric('Lecturers', ${overview.lecturers()}, 'fa-user', 'fa-user-check')}"></article>
+            <article th:replace="~{:: metric('Pending Instructor Requests', ${overview.pending()}, 'fa-clock', 'fa-clipboard-list')}"></article>
+        </section>
 
-    </div>
+        <div class="admin-columns">
+            <th:block th:switch="${page}">
+                <section th:case="'accounts'" class="admin-panel admin-data" aria-label="Accounts"
+                         th:attr="data-accounts-url=@{/GetAccounts},data-delete-url=@{/DeleteUser}">
+                    <div class="account-filters">
+                        <label class="account-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input aria-label="Search by name or email" type="search" placeholder="Search by name or email…" data-account-search>
+                        </label>
+                        <select aria-label="Filter by role" data-account-role>
+                            <option value="">All Roles</option><option value="learner">Learner</option><option value="lecturer">Lecturer</option>
+                        </select>
+                        <select aria-label="Filter by status" data-account-status>
+                            <option value="">All Statuses</option><option value="active">Active</option><option value="pending">Pending</option>
+                        </select>
+                        <button class="admin-primary" type="button" data-account-add><i class="fa-solid fa-plus" aria-hidden="true"></i>Add Account</button>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table account-table">
+                            <thead><tr>
+                                <th scope="col" aria-sort="ascending"><button type="button" data-sort="name">Name <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                                <th scope="col"><button type="button" data-sort="role">Role <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                                <th scope="col">Email</th>
+                                <th scope="col"><button type="button" data-sort="status">Status <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                                <th scope="col"><button type="button" data-sort="joined">Joined Date <i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                                <th scope="col">Actions</th>
+                            </tr></thead>
+                            <tbody data-account-rows>
+                                <tr th:each="account : ${overview.accounts()}"
+                                    th:attr="data-id=${account.id()},data-name=${account.userName()},data-email=${account.email()},data-role=${account.role()},data-status=${account.status()},data-joined=${account.joinedAt()?.time}">
+                                    <th scope="row"><span class="account-identity"><span class="account-avatar"><i class="fa-solid fa-user" aria-hidden="true"></i></span><span th:text="${account.userName()}"></span></span></th>
+                                    <td><span class="account-badge" th:attr="data-role=${account.role()}">
+                                        <i th:class="${account.role() == 'learner'} ? 'fa-solid fa-graduation-cap' : 'fa-solid fa-user'" aria-hidden="true"></i>
+                                        <span th:text="${account.role() == 'learner'} ? 'Learner' : 'Lecturer'"></span>
+                                    </span></td>
+                                    <td class="account-email" th:text="${account.email()}"></td>
+                                    <td><span class="account-badge" th:attr="data-status=${account.status()}" th:text="${account.status() == 'active'} ? 'Active' : 'Pending'"
+                                              th:title="${account.status() == 'pending'} ? 'Instructor application pending' : null"></span></td>
+                                    <td class="account-date" th:text="${account.joinedAt() != null} ? ${#dates.format(account.joinedAt(), 'MMM dd, yyyy')} : '—'"></td>
+                                    <td><div class="admin-actions">
+                                        <button class="admin-action" type="button" data-account-action="view" aria-label="View account" title="View account"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+                                        <button class="admin-action edit" type="button" data-account-action="edit" aria-label="Edit account" title="Edit account"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                                        <button class="admin-action danger" type="button" data-account-action="delete" aria-label="Delete account" title="Delete account"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                                    </div></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="admin-empty" data-account-empty th:hidden="${!overview.accounts().isEmpty()}">No accounts found.</p>
+                    <p class="admin-feedback" data-account-feedback role="status" hidden></p>
+                </section>
+                <th:block th:case="'approval'"><section th:replace="~{MainUI/AdminPage :: applications}"></section></th:block>
+                <section th:case="*" class="admin-panel admin-shortcuts" aria-label="Admin tasks">
+                    <a th:href="@{/MainUI/ManageAccount}"><i class="fa-solid fa-users" aria-hidden="true"></i>
+                        <span><strong>Account Management</strong><small th:text="|${overview.accounts().size()} accounts|"></small></span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <a th:href="@{/MainUI/AdminPage}"><i class="fa-solid fa-user-check" aria-hidden="true"></i>
+                        <span><strong>Instructor Approval</strong><small th:text="|${overview.pending()} pending requests|"></small></span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </section>
+            </th:block>
+
+            <aside class="admin-panel admin-tips">
+                <h2><i class="fa-solid fa-lightbulb" aria-hidden="true"></i>Admin Tips</h2>
+                <p>Keep accounts and instructor requests up to date.</p>
+                <img th:src="@{/Img/teacher-dashboard-books.webp}" alt="">
+                <ul>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i>Find accounts by name or email.</li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i>Review instructor applications before approving them.</li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i>Update roles when responsibilities change.</li>
+                </ul>
+            </aside>
+        </div>
+    </main>
 </div>
 
-<script th:src="@{/JS/ManageAccount.js}">
-</script>
+<dialog th:if="${page == 'accounts'}" class="admin-dialog" data-account-dialog aria-labelledby="account-dialog-title">
+    <header><h2 id="account-dialog-title"></h2><button class="admin-icon" type="button" data-dialog-close aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+    <dl data-account-details hidden></dl>
+    <form data-account-form>
+        <label>Name<input name="userName" required maxlength="80" autocomplete="off"></label>
+        <label>Email<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
+        <label>Role<select name="role" required><option value="learner">Learner</option><option value="lecturer">Lecturer</option></select></label>
+        <label data-password-field>Password<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password"></label>
+        <p class="admin-feedback" role="alert" data-dialog-feedback hidden></p>
+        <button class="admin-primary" type="submit">Save Account</button>
+    </form>
+</dialog>
 
+<template th:if="${false}">
+    <article class="admin-metric" th:fragment="metric(label, value, icon, decoration)">
+        <span class="metric-icon"><i th:class="|fa-solid ${icon}|" aria-hidden="true"></i></span>
+        <div><h2 th:text="${label}"></h2><strong th:text="${value}"></strong></div>
+        <i class="metric-decoration" th:classappend="|fa-solid ${decoration}|" aria-hidden="true"></i>
+    </article>
+</template>
 </body>
 </html>

@@ -1,0 +1,16 @@
+<dialog id="vocab-dialog" class="vocab-dialog" aria-labelledby="vocab-title"
+        xmlns:th="http://www.thymeleaf.org" th:fragment="lookup">
+    <div class="vocab-heading">
+        <h2 id="vocab-title">Tra từ vựng</h2>
+        <form method="dialog">
+            <button class="vocab-close" aria-label="Đóng">×</button>
+        </form>
+    </div>
+    <form id="vocab-form" class="vocab-form" th:attr="data-translation-url=@{/MainUI/CheckVocab/translation}">
+        <input type="search" id="wordInput" placeholder="Nhập từ tiếng Anh"
+               aria-label="Từ hoặc cụm từ tiếng Anh" maxlength="80" autocomplete="off" autofocus>
+        <button type="submit">Tra từ</button>
+    </form>
+    <p id="vocab-status" role="status"></p>
+    <div id="result" class="vocab-result"></div>
+</dialog>

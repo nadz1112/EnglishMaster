@@ -1,10 +1,12 @@
 
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Function to retrieve test result data from local storage
+    const query = new URLSearchParams(window.location.search);
+    const courseId = query.get("courseId");
+    const testId = query.get("testId");
+    const resultKey = courseId && testId ? `TestResult:${courseId}:${testId}` : null;
     function getTestResult() {
-        const resultData = localStorage.getItem("TestResult");
-        console.log(resultData);
+        const resultData = resultKey ? sessionStorage.getItem(resultKey) : localStorage.getItem("TestResult");
         return resultData ? JSON.parse(resultData) : null;
 
     }
@@ -21,7 +23,9 @@ document.addEventListener("DOMContentLoaded", () => {
             document.querySelector(".total span").textContent = totalQuestions || 0;
             document.querySelector(".correct span").textContent = correctAnswers || 0;
             document.querySelector(".wrong span").textContent = (totalQuestions - correctAnswers) || 0;
-            document.querySelector(".points").innerHTML = `You've scored <strong>+${points || 0} points</strong>`;
+            const pointsLabel = document.createElement("strong");
+            pointsLabel.textContent = `+${points || 0} points`;
+            document.querySelector(".points").replaceChildren("You've scored ", pointsLabel);
         } else {
             console.error("No test result data found in local storage.");
         }
@@ -29,14 +33,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Retry button functionality
     document.querySelector(".retry-button").addEventListener("click", () => {
-        // Optionally reset the test data and redirect to the test page
-        localStorage.removeItem("TestResult");
-        window.location.href = "/MainUI/ViewTest";
+        if (resultKey) sessionStorage.removeItem(resultKey);
+        else localStorage.removeItem("TestResult");
+        window.location.href = courseId && testId
+            ? "/MainUI/ViewTest?" + new URLSearchParams({courseId, testId})
+            : "/MainUI/ViewTest";
     });
 
     // Back button functionality
     document.querySelector(".back-button").addEventListener("click", () => {
-        window.location.href = "/MainUI";
+        window.location.href = courseId
+            ? "/MainUI/ViewEnrolledCourseDetails?" + new URLSearchParams({courseId}) + "#study-tests"
+            : "/MainUI";
     });
 
     // Initialize the score card with data

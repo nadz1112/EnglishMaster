@@ -1,0 +1,23 @@
+.lesson-sidebar .teacher-brand {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    gap: 0 7px;
+    min-height: 62px;
+    width: fit-content;
+    margin: 9px auto 19px;
+    padding: 8px 10px;
+    border-radius: 17px;
+    background: #fffeffb3;
+    text-align: left;
+}
+.lesson-sidebar .teacher-brand i { grid-row: span 2; margin: 0; font-size: clamp(25px, 2.45vw, 39px); }
+.lesson-sidebar .teacher-brand strong { font-size: clamp(14px, 1.45vw, 21px); }
+.lesson-sidebar .teacher-brand span { font-size: clamp(10px, .78vw, 12px); }
+.lesson-sidebar .teacher-nav > :is(a, button) { min-height: clamp(41px, 3.15vw, 53px); }
+.lesson-sidebar [data-lesson-nav="listening"] i { color: #2180be; }
+.lesson-sidebar [data-lesson-nav="reading"] i { color: #0a8b70; }
+.lesson-sidebar :is([data-lesson-nav="vocabulary"], [data-lesson-nav="flashcards"]) i { color: #a43f95; }
+.lesson-sidebar [data-lesson-nav="grammar"] i { color: #7953b0; }
+.lesson-sidebar [data-lesson-nav="tests"] i { color: #966b17; }
+.lesson-sidebar .teacher-nav .is-active i { color: inherit; }

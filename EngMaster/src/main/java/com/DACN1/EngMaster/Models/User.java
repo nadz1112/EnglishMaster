@@ -1,35 +1,39 @@
 package com.DACN1.EngMaster.Models;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
-import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Entity
-@Table(name = "user")
+@Document("user")
 public class User {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id", nullable = false)
     private Long id;
-    @Column(name = "user_name")   // ✅ map đúng cột DB
+    @Indexed
     private String userName;
-    @Column(name = "pass_word")   // ✅ map đúng cột DB
     private String passWord;
-    @Column(name = "email")
     private String email;
+    private Date joinedAt;
 
     private String role;
+    @JsonIgnore
+    private List<Long> savedCourseIds = new ArrayList<>();
 
-    @Lob
-    @Column(name = "user_avatar")
     private byte[] UserAvatar;
-    @OneToMany(cascade = CascadeType.ALL,mappedBy = "creator", fetch = FetchType.LAZY)
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ 'creatorId': ?#{#self._id} }", sort = "{ '_id': 1 }")
     @JsonManagedReference(value = "user-createdCourses")
     private List<Course> createdCourses;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ 'userId': ?#{#self._id} }", sort = "{ '_id': 1 }")
     @JsonManagedReference(value = "user-progresses") // Manages JSON serialization for Progress relationship
     private List<Progress> progress ;
 
@@ -38,7 +42,6 @@ public class User {
         return "User{" +
                 "id=" + id +
                 ", userName='" + (userName != null ? userName : "N/A") + '\'' +
-                ", passWord='" + (passWord != null ? passWord : "N/A") + '\'' +
                 ", email='" + (email != null ? email : "N/A") + '\'' +
                 ", role='" + (role != null ? role : "N/A") + '\'' +
                 ", UserAvatar=" + (UserAvatar != null ? Arrays.toString(UserAvatar) : "N/A") +
@@ -92,6 +95,7 @@ public class User {
         this.userName = userName;
     }
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     public String getPassWord() {
         return passWord;
     }
@@ -107,6 +111,10 @@ public class User {
     public void setEmail(String email) {
         this.email = email;
     }
+
+    public Date getJoinedAt() { return joinedAt; }
+
+    public void setJoinedAt(Date joinedAt) { this.joinedAt = joinedAt; }
 
     public Long getId() {
         return id;

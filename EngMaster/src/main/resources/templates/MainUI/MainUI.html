@@ -1,315 +1,116 @@
 <!DOCTYPE html>
-<html lang="en"xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Learning Dashboard</title>
-    <link th:href="@{/css/MainUiCss/MainUi.css}" rel="stylesheet">
-
-
+    <title>Learner Dashboard | MasterEnglish</title>
+    <th:block th:replace="~{MainUI/fragments/Dashboard :: assets}"></th:block>
 </head>
 <body>
-<header>
-    <div class="logo">
-        <img src="img/favicon.png" alt="Logo">
-        <span class="logo-text">MasterEnglish</span>
-    </div>
-    <div class="search-bar">
-        <input type="search" placeholder="Nhập từ khóa...">
-    </div>
-    <div class="user-profile" onclick="toggleMenu()">
-        <img src="img/avt.png" >
-        <span th:text="${user.getUserName()}"> user </span>
-        <div id="profile-menu" class="profile-menu">
-            <button onclick="logout()">Logout</button>
-        </div>
-    </div>
-</header>
+<div class="teacher-layout">
+    <aside class="teacher-sidebar" id="teacher-sidebar">
+        <a th:replace="~{MainUI/fragments/Dashboard :: brand}"></a>
+        <nav class="teacher-nav" aria-label="Learning navigation">
+            <a class="is-active" th:href="@{/MainUI}" aria-current="page">
+                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Dashboard
+            </a>
+            <a th:if="${learner}" th:href="@{/MainUI/ViewEnrolledCourse}">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>My Courses
+            </a>
+            <a th:if="${learner}" th:href="@{/MainUI/ViewCourse}">
+                <i class="fa-solid fa-compass" aria-hidden="true"></i>Explore Courses
+            </a>
+            <a th:if="${learner}" th:href="@{/MainUI/ViewCourse(saved=true)}">
+                <i class="fa-solid fa-bookmark" aria-hidden="true"></i>Saved
+            </a>
+            <button type="button" data-dialog="account-dialog">
+                <i class="fa-solid fa-gear" aria-hidden="true"></i>Settings
+            </button>
+            <a class="teacher-logout" th:href="@{/MainUI/Logout}">
+                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>Log Out
+            </a>
+        </nav>
+    </aside>
 
-<main class="dashboard">
+    <div class="teacher-workspace">
+        <header th:replace="~{MainUI/fragments/Dashboard :: toolbar(${!learningOverview.recent().isEmpty()})}"></header>
+        <main class="teacher-main">
+            <section th:replace="~{MainUI/fragments/Dashboard :: welcome('Continue your courses and build your English skills.')}"></section>
+            <section class="teacher-features" aria-label="Learning tools">
+                <th:block th:replace="~{MainUI/fragments/Dashboard :: tools}"></th:block>
+                <th:block th:if="${learner}">
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ViewCourse},'fa-compass','tone-orange','Join a Course','Explore courses by level and find your next course.')}"></a>
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ViewEnrolledCourse},'fa-circle-play','tone-teal','My Courses','Resume lessons and review your progress.')}"></a>
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ImageDetection},'fa-camera','tone-green','Nhận diện đồ vật','Tải ảnh lên để học từ vựng theo ngữ cảnh.')}"></a>
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/Notebook},'fa-book-open','tone-purple','Sổ tay từ vựng','Lưu từ đã nhận diện và ôn tập bằng flashcards.')}"></a>
+                </th:block>
+                <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ChatAI},'fa-comments','tone-indigo','Chat With AI','Practise English and ask your AI Tutor questions.')}"></a>
+                <th:block th:if="${learner}">
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/FormLec},'fa-graduation-cap','tone-blue','Become a Lecturer','Apply to teach courses on MasterEnglish.')}"></a>
+                </th:block>
+                <p class="feature-empty" id="feature-empty" role="status" hidden>No features match your search.</p>
+            </section>
 
-    <div class="card">
-        <img src="img/vocab-icon.jpg" alt="Look Up Vocab">
-        <div class="card-content" onclick="openVocabModal()">
-            <h3>Look Up Vocab</h3>
-            <p>Quickly find the meaning and usage of any word.</p>
-        </div>
-    </div>
-
-
-
-
-
-    <div class="card">
-        <img src="img/phonetic-icon.jpg" alt="Check Phonetic" >
-        <div class="card-content" onclick="OpenVoiceToText()">
-            <h3>Voice To Text</h3>
-            <p>Voice to text or text to voice.</p>
-        </div>
-    </div>
-    <script th:inline="javascript">
-        function OpenVoiceToText()
-        {
-            window.location.href = "/MainUI/VoiceToText";
-        }
-    </script>
-
-    <div class="card">
-        <img src="img/grammar-icon.jpg" alt="Check Grammar" >
-        <div class="card-content" onclick="OpenGrammar()">
-            <h3>Check Grammar</h3>
-            <p>Get instant feedback on your writing and grammar.</p>
-        </div>
-    </div>
-    <script th:inline="javascript">
-        function OpenGrammar()
-        {
-
-            window.location.href = "/MainUI/CheckGrammar";
-        }
-    </script>
-
-
-    <div th:if="${user.role == 'learner'}">
-        <div class="card" th:id = "OpenForm" onclick="OpenLecForm()">
-            <img src="img/become-lecturer.jpg" alt="Become a lecturer">
-            <div class="card-content">
-                <h3>Become a Lecturer</h3>
-                <p>Provide your license and become a lecturer.</p>
+            <div class="teacher-insights" th:if="${learner}">
+                <section class="teacher-panel" id="overview" aria-labelledby="overview-title">
+                    <div class="panel-heading">
+                        <h2 id="overview-title"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Quick Overview</h2>
+                    </div>
+                    <div class="overview-metrics">
+                        <a class="metric" th:href="@{/MainUI/ViewEnrolledCourse}">
+                            <span class="metric-icon tone-blue"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+                            <span><strong th:text="${learningOverview.courseCount()}">0</strong><span>My Courses</span></span>
+                        </a>
+                        <div class="metric">
+                            <span class="metric-icon tone-purple"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></span>
+                            <span><strong th:text="${learningOverview.completedLessons()}">0</strong><span>Lessons Completed</span></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-icon tone-orange"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
+                            <span><strong th:text="${learningOverview.completedTests()}">0</strong><span>Tests Submitted</span></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-icon tone-green"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+                            <span><strong th:text="${learningOverview.completionRate() == null ? '—' : learningOverview.completionRate() + '%'}">—</strong><span>Overall Progress</span></span>
+                        </div>
+                    </div>
+                </section>
+                <section class="teacher-panel activity-panel" aria-labelledby="activity-title">
+                    <div class="panel-heading">
+                        <h2 id="activity-title"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i>Recent Courses</h2>
+                        <button class="text-button" type="button" data-dialog="activity-dialog" th:if="${!learningOverview.recent().isEmpty()}">
+                            View All <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <th:block th:replace="~{:: recentCourses(3)}"></th:block>
+                </section>
             </div>
-        </div>
-
-        <script th:inline="javascript">
-            function OpenLecForm()
-            {
-                window.location.href = "/MainUI/FormLec";
-            }
-        </script>
-    </div>
-
-    <div th:if="${user.role == 'learner'}">
-        <div class="card" th:id = "OpenJoinCourse" onclick="OpenViewCourse()">
-            <img src="img/course-icon.jpg" alt="Join a Course">
-            <div class="card-content">
-                <h3>Join a Course</h3>
-                <p>Enroll in structured courses to enhance your skills.</p>
-            </div>
-        </div>
-
-        <script th:inline="javascript">
-            function OpenViewCourse()
-            {
-                window.location.href = "/MainUI/ViewCourse";
-            }
-        </script>
-    </div>
-
-
-    <div th:if="${user.role == 'learner'}">
-        <div class="card" th:id = "OpenEnrolledCourse" onclick="OpenEnrolledCourse()">
-            <img src="img/enrolled-course.jpg" alt="Join a Course">
-            <div class="card-content">
-                <h3>View your enrolled Course</h3>
-                <p>Continue your learning journey and progress.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Card: Image Detection - chỉ dành cho learner -->
-    <div th:if="${user.role == 'learner'}">
-        <div class="card" onclick="OpenImageDetection()">
-            <img src="img/vocab-icon1.jpg" alt="Image Detection"/>
-            <div class="card-content">
-                <h3>Image Detection</h3>
-                <p>Nhận diện đồ vật AI (OIV7 + YOLO-World), chụp Camera & học từ vựng theo chủ đề.</p>
-            </div>
-        </div>
-        <script th:inline="javascript">
-            function OpenImageDetection() {
-                window.location.href = "/MainUI/ImageDetection";
-            }
-        </script>
-    </div>
-
-    <!-- Card: Vocabulary Notebook - chỉ dành cho learner -->
-    <div th:if="${user.role == 'learner'}">
-        <div class="card" onclick="OpenNotebook()">
-            <img src="img/vocab-icon.jpg" alt="Vocabulary Notebook"/>
-            <div class="card-content">
-                <h3>Sổ tay từ vựng</h3>
-                <p>Xem lại từ vựng đã lưu theo ngữ cảnh hình ảnh & ôn tập Flashcard.</p>
-            </div>
-        </div>
-        <script th:inline="javascript">
-            function OpenNotebook() {
-                window.location.href = "/MainUI/Notebook";
-            }
-        </script>
-    </div>
-
-    <script th:inline="javascript">
-        function OpenEnrolledCourse()
-        {
-            window.location.href = "/MainUI/ViewEnrolledCourse";
-        }
-    </script>
-
-
-
-
-    <div th:if="${user.role == 'lecturer'}">
-        <div class="card" th:id = "OpenMakeCourse" onclick="OpenMakeCourse()">
-            <img src="img/course-icon.jpg" alt="Make a Course">
-            <div class="card-content">
-                <h3>Make a Course</h3>
-                <p>Make your course.</p>
-            </div>
-        </div>
-
-        <script th:inline="javascript">
-            function OpenMakeCourse()
-            {
-                window.location.href = "/MainUI/MakeCourse";
-            }
-        </script>
-    </div>
-
-
-    <div th:if="${user.role == 'lecturer'}">
-        <div class="card" th:id = "OpenManageCourse" onclick="OpenManageCourse()">
-            <img src="img/viewcourrse-icon.jpg" alt="Make a Course">
-            <div class="card-content">
-                <h3>View your Course</h3>
-                <p>View your created course.</p>
-            </div>
-        </div>
-
-        <script th:inline="javascript">
-            function OpenManageCourse()
-            {
-                window.location.href = "/MainUI/ManageCourse";
-            }
-        </script>
-    </div>
-
-
-
-    <div th:if="${user.role == 'admin'}">
-
-        <script th:inline="javascript">
-            window.location.href = "/MainUI/AdminPage";
-        </script>
-    </div>
-
-
-    <div class="card">
-        <img src="img/chat-icon.jpg" alt="Chat with AI" >
-        <div class="card-content" onclick="OpenChatAI()">
-            <h3>Chat With AI</h3>
-            <p>Chat to help you answer your questions..</p>
-        </div>
-    </div>
-    <script th:inline="javascript">
-        function OpenChatAI()
-        {
-
-            window.location.href = "/MainUI/ChatAI";
-        }
-    </script>
-
-</main>
-
-<!-- Nút Logout -->
-<!-- <button class="logout-button" onclick="logout()">Logout</button> -->
-<script>
-    function logout() {
-        if (confirm("Are you sure you want to logout?")) {
-            fetch("/MainUI/Logout", {
-                method: "GET"
-            })
-            .then(response => {
-                if (response.redirected) {
-                    window.location.href = response.url;
-                } else {
-                    window.location.href = "/HomePage"; // fallback
-                }
-            })
-            .catch(() => alert("Logout failed!"));
-        }
-    }
-</script>
-
-<script>
-    function toggleMenu() {
-        const menu = document.getElementById("profile-menu");
-        menu.style.display = menu.style.display === "block" ? "none" : "block";
-    }
-
-    // Ẩn menu nếu click ra ngoài
-    document.addEventListener("click", function(event) {
-        const profile = document.querySelector(".user-profile");
-        const menu = document.getElementById("profile-menu");
-
-        if (!profile.contains(event.target)) {
-            menu.style.display = "none";
-        }
-    });
-</script>
-
-<!-- lookupVocab -->
-<!-- Modal tra từ -->
-<div id="vocabModal" class="modal-overlay">
-    <div class="container">
-        <h1><i class="fas fa-book-open icon"></i> Vocabulary Checker</h1>
-
-        <input type="text" id="wordInput" placeholder="Enter a vocabulary word">
-        <button onclick="checkWord()">
-            <i class="fas fa-check-circle icon"></i> Check Word
-        </button>
-
-        <div id="result" class="result" style="display: none;">
-            <table>
-                <thead>
-                <tr>
-                    <th>Word</th>
-                    <th>Meaning</th>
-                    <th>Phonetic</th>
-                    <th>Usage</th>
-                </tr>
-                </thead>
-                <tbody id="resultTableBody"></tbody>
-            </table>
-        </div>
+        </main>
     </div>
 </div>
 
-<script th:src="@{/JS/CheckVocab.js}">
-</script>
+<dialog class="teacher-dialog" id="activity-dialog" aria-labelledby="recent-activity-title">
+    <div class="dialog-heading"><h2 id="recent-activity-title">Recent Courses</h2><form method="dialog"><button class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form></div>
+    <th:block th:replace="~{:: recentCourses(12)}"></th:block>
+</dialog>
 
-<script>
-    // Hàm mở modal khi bấm Lookup Vocab
-    function openVocabModal() {
-        document.getElementById("vocabModal").style.display = "flex";
-    }
+<dialog th:replace="~{MainUI/fragments/Dashboard :: account(${learner ? 'Learner' : user.role})}"></dialog>
+<th:block th:replace="~{MainUI/fragments/Vocabulary :: lookup}"></th:block>
 
-    const vocabModal = document.getElementById("vocabModal");
-
-    // Click ra ngoài container => đóng modal
-    vocabModal.addEventListener("click", function(event) {
-        if (event.target === vocabModal) {
-            vocabModal.style.display = "none";
-        }
-    });
-
-    // Nhấn ESC => đóng modal
-    document.addEventListener("keydown", function(event) {
-        if (event.key === "Escape") {
-            vocabModal.style.display = "none";
-        }
-    });
-</script>
-
-
+<th:block th:remove="all">
+    <th:block th:fragment="recentCourses(limit)">
+        <p class="empty-message" th:if="${learningOverview.recent().isEmpty()}">Your recent courses will appear here.</p>
+        <ul class="activity-list learning-activity" th:unless="${learningOverview.recent().isEmpty()}">
+            <th:block th:each="entry, item : ${learningOverview.recent()}">
+                <li th:if="${item.index < limit}">
+                    <a th:href="@{/MainUI/ViewEnrolledCourseDetails(courseId=${entry.id()})}"
+                       th:text="|${entry.name()} · ${entry.percent()}%|">Course name</a>
+                    <time th:attr="datetime=${entry.date().toInstant()}"
+                          th:text="${#dates.format(entry.date(), 'dd MMM yyyy')}">28 Nov 2026</time>
+                </li>
+            </th:block>
+        </ul>
+    </th:block>
+</th:block>
 </body>
-
 </html>

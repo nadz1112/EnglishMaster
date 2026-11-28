@@ -1,9 +1,7 @@
 package com.DACN1.EngMaster.Models;
 
-import jakarta.persistence.Embeddable;
 // dành cho tiến do
 //class nhúng (@Embeddable) dùng để lưu thông tin chi tiết về session hiện tại của người dùng.
-@Embeddable
 public class CurrentSessionDetails {
 
     private Long sessionId; // ID of the session

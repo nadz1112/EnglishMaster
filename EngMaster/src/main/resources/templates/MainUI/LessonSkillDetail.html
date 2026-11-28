@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${page.label()} · ${unit.name()} · MasterEnglish|">Bài học · MasterEnglish</title>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/DashboardIcons.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/TeacherDashboard.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LessonNavigation.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LessonSkillDetail.css}">
+    <script th:src="@{/JS/ViewCourse.js}" defer></script>
+    <script th:src="@{/JS/LessonExercises.js}" defer></script>
+    <script th:src="@{/JS/LessonSkillDetail.js}" defer></script>
+    <script th:if="${page.key() == 'vocabulary'}" th:src="@{/JS/LessonVocabulary.js}" defer></script>
+</head>
+<body>
+<div class="teacher-layout lesson-detail" th:attr="data-skill=${page.key()}"
+     th:with="grammarPage=${page.key() == 'grammar' and available.contains('grammar')}">
+    <aside th:replace="~{MainUI/fragments/LessonNavigation :: sidebar(${course.id}, ${unit.id()}, ${page.key()})}"></aside>
+    <div class="teacher-workspace">
+        <header class="teacher-header lesson-header">
+            <button class="icon-button menu-toggle" type="button" aria-label="Mở menu bài học" aria-expanded="false"
+                    aria-controls="teacher-sidebar"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+            <nav class="lesson-breadcrumb" aria-label="Đường dẫn">
+                <a th:href="@{/MainUI/ViewEnrolledCourseDetails(courseId=${course.id})}">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Bài học
+                </a>
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                <a th:href="@{/MainUI/ViewEnrolledCourseDetails(courseId=${course.id})}" th:text="${course.courseName}"></a>
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                <strong aria-current="page" th:text="|Unit ${unit.number()}: ${unit.name()}|"></strong>
+            </nav>
+        </header>
+
+        <main class="teacher-main lesson-layout">
+            <div class="lesson-primary">
+                <header class="lesson-card lesson-hero">
+                    <span class="lesson-hero-icon"><i th:class="|fa-solid ${page.icon()}|" aria-hidden="true"></i></span>
+                    <div class="lesson-hero-copy">
+                        <span class="lesson-unit" th:text="|Unit ${unit.number()}|"></span>
+                        <h1 th:text="${grammarPage and activeLesson.grammar.size() == 1}
+                              ? |${page.label()}: ${activeLesson.grammar[0].grammarname}| : |${page.label()}: ${unit.name()}|"></h1>
+                        <p th:switch="${page.key()}">
+                            <th:block th:case="'video'">Xem video bài giảng của Unit.</th:block>
+                            <th:block th:case="'listening'">Nghe nội dung và trả lời các câu hỏi bên dưới.</th:block>
+                            <th:block th:case="'reading'">Đọc nội dung và trả lời các câu hỏi bên dưới.</th:block>
+                            <th:block th:case="'vocabulary'">Học từ mới, phát âm và ôn nghĩa của từ trong Unit.</th:block>
+                            <th:block th:case="'grammar'">Xem cách dùng, cấu trúc và ví dụ của từng chủ điểm.</th:block>
+                        </p>
+                    </div>
+                    <img class="lesson-hero-books" th:if="${page.key() == 'vocabulary' or page.key() == 'grammar'}"
+                         th:src="@{/Img/teacher-dashboard-books.webp}" alt="">
+                </header>
+
+                <nav class="lesson-tabs" aria-label="Trong trang">
+                    <a href="#lesson-content" class="is-active"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> Nội dung</a>
+                    <a th:if="${page.key() == 'listening' and !#strings.isEmpty(activeLesson.transcript)}"
+                       href="#lesson-transcript" data-open-details><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Transcript</a>
+                    <a th:if="${page.key() == 'vocabulary' and available.contains('vocabulary')}" href="#vocabulary-practice" data-vocabulary-practice-link hidden>
+                        <i class="fa-solid fa-list-check" aria-hidden="true"></i> Bài tập
+                    </a>
+                    <a th:if="${page.key() == 'vocabulary' and available.contains('vocabulary')}" href="#vocabulary-list">
+                        <i class="fa-solid fa-list-ul" aria-hidden="true"></i> Danh sách từ
+                    </a>
+                </nav>
+                <section class="lesson-card lesson-content" id="lesson-content" aria-labelledby="lesson-content-title">
+                    <h2 id="lesson-content-title"><i th:class="|fa-solid ${page.icon()}|" aria-hidden="true"></i>
+                        <span th:switch="${page.key()}">
+                            <th:block th:case="'listening'">Bài luyện nghe</th:block>
+                            <th:block th:case="'reading'">Bài đọc</th:block>
+                            <th:block th:case="'vocabulary'">Học từ vựng</th:block>
+                            <th:block th:case="'grammar'">Chủ điểm ngữ pháp</th:block>
+                            <th:block th:case="*" th:text="${page.label()}"></th:block>
+                        </span>
+                    </h2>
+                    <p class="lesson-empty" th:unless="${available.contains(page.key())}"
+                       th:text="${available.isEmpty()} ? 'Giảng viên chưa thêm nội dung cho Unit này.' : 'Giảng viên chưa thêm nội dung cho mục này.'"></p>
+                    <th:block th:if="${available.contains(page.key())}" th:switch="${page.key()}">
+                        <video th:case="'video'" class="lesson-video" controls playsinline preload="metadata"
+                               th:src="@{/MainUI/courses/{courseId}/lessons/{lessonId}/video(courseId=${course.id},lessonId=${unit.id()})}"
+                               aria-label="Video bài giảng"></video>
+                        <th:block th:case="'listening'">
+                            <div class="lesson-audio" th:if="${activeLesson.audioUploaded or (activeLesson.audioUrl != null and #strings.startsWith(#strings.toLowerCase(activeLesson.audioUrl), 'https://'))}">
+                                <audio controls preload="metadata" aria-label="Âm thanh bài nghe"
+                                       th:src="${activeLesson.audioUploaded} ? @{/MainUI/courses/{courseId}/lessons/{lessonId}/audio(courseId=${course.id},lessonId=${unit.id()})} : ${activeLesson.audioUrl}"></audio>
+                                <select aria-label="Tốc độ phát" data-audio-speed>
+                                    <option value="0.75">0.75×</option><option value="1" selected>1×</option>
+                                    <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+                                </select>
+                            </div>
+                            <button class="lesson-button" type="button" data-read-transcript hidden>Nghe bản chép lời</button>
+                            <details class="lesson-text" id="lesson-transcript" open
+                                     th:unless="${#strings.isEmpty(activeLesson.transcript)}">
+                                <summary><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Transcript (Nội dung bài nghe)</summary>
+                                <p th:text="${activeLesson.transcript}"></p>
+                            </details>
+                        </th:block>
+                        <th:block th:case="'reading'">
+                            <p class="lesson-text" th:unless="${#strings.isEmpty(activeLesson.passage)}" th:text="${activeLesson.passage}"></p>
+                            <details class="lesson-text" th:unless="${#strings.isEmpty(activeLesson.readingTranslation)}">
+                                <summary>Bản dịch tiếng Việt</summary>
+                                <p th:text="${activeLesson.readingTranslation}"></p>
+                            </details>
+                            <p class="lesson-prompt" th:unless="${#strings.isEmpty(activeLesson.readingPrompt)}" th:text="${activeLesson.readingPrompt}"></p>
+                        </th:block>
+                        <th:block th:case="'vocabulary'"><div th:replace="~{MainUI/fragments/LessonStudy :: vocabulary(${activeLesson.vocab})}"></div></th:block>
+                        <th:block th:case="'grammar'"><div th:replace="~{MainUI/fragments/LessonStudy :: grammar(${activeLesson.grammar})}"></div></th:block>
+                    </th:block>
+                    <div th:if="${page.count() > 0 and (page.key() == 'listening' or page.key() == 'reading')}" data-paged-exercise
+                         th:attr="data-exercise-url=@{/MainUI/courses/{courseId}/lessons/{lessonId}/exercises/{skill}(courseId=${course.id},lessonId=${unit.id()},skill=${page.key()})}"></div>
+                    <footer class="lesson-actions">
+                        <a class="lesson-button" th:if="${previous != null}"
+                           th:href="@{/MainUI/ViewSessionDetail(courseId=${course.id},lessonId=${unit.id()},skill=${previous})}">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Bài trước
+                        </a>
+                        <form method="post" th:if="${canComplete}"
+                              th:action="@{/MainUI/courses/{courseId}/lessons/{lessonId}/skills/{skill}/complete(courseId=${course.id},lessonId=${unit.id()},skill=${page.key()})}">
+                            <button class="lesson-button" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Đánh dấu đã học</button>
+                        </form>
+                        <span class="lesson-completed" th:if="${pageCompleted}"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Đã học</span>
+                        <a class="lesson-button lesson-next" th:if="${next != null}"
+                           th:href="@{/MainUI/ViewSessionDetail(courseId=${course.id},lessonId=${unit.id()},skill=${next})}">
+                            Bài tiếp theo <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </footer>
+                </section>
+            </div>
+            <aside class="lesson-side" aria-label="Thông tin Unit">
+                <section class="lesson-card">
+                    <h2><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <span th:text="|Tiến độ Unit ${unit.number()}|"></span></h2>
+                    <div class="lesson-progress">
+                        <div class="lesson-ring" th:style="|--progress:${percent}%|" aria-hidden="true">
+                            <strong th:text="|${percent}%|"></strong>
+                        </div>
+                        <p><i class="fa-solid fa-check" aria-hidden="true"></i>
+                            <span th:text="${available.isEmpty()} ? (${unitCompleted} ? 'Đã hoàn thành Unit' : 'Unit chưa có nội dung')
+                                           : |Đã hoàn thành ${done.size()} / ${available.size()} nội dung|"></span>
+                        </p>
+                    </div>
+                </section>
+                <section class="lesson-card">
+                    <h2><i class="fa-solid fa-list-ul" aria-hidden="true"></i> <span th:text="|Nội dung Unit ${unit.number()}|"></span></h2>
+                    <ul class="lesson-outline">
+                        <li th:each="item, order : ${pages}">
+                            <a th:classappend="${item.key() == page.key()} ? 'is-active'"
+                               th:attr="aria-current=${item.key() == page.key()} ? 'page' : null,data-outline=${item.key()}"
+                               th:href="@{/MainUI/ViewSessionDetail(courseId=${course.id},lessonId=${unit.id()},skill=${item.key()})}">
+                                <i th:class="${done.contains(item.key()) ? 'fa-solid fa-circle-check lesson-completed' : 'lesson-pending'}" aria-hidden="true"></i>
+                                <span class="lesson-outline-icon"><i th:class="|fa-solid ${item.icon()}|" aria-hidden="true"></i></span>
+                                <span><strong th:text="|${order.count}. ${item.label()}|"></strong>
+                                    <small th:if="${item.count() > 0}" th:text="|${item.count()} ${item.unit()}|"></small>
+                                    <small th:if="${done.contains(item.key())}" class="lesson-sr-only">Đã học</small>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                </section>
+                <section class="lesson-card lesson-grammar-review" th:if="${grammarPage}">
+                    <h2><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Ghi nhớ nhanh</h2>
+                    <ul>
+                        <li th:each="topic : ${activeLesson.grammar}" th:unless="${#strings.isEmpty(topic.formula)}">
+                            <strong th:text="${topic.grammarname}"></strong>
+                            <span th:text="${topic.formula}"></span>
+                        </li>
+                    </ul>
+                </section>
+                <section class="lesson-card" th:unless="${#strings.isEmpty(unit.description())}">
+                    <h2><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Mục tiêu Unit</h2>
+                    <p class="lesson-goal" th:text="${unit.description()}"></p>
+                </section>
+            </aside>
+        </main>
+    </div>
+</div>
+</body>
+</html>

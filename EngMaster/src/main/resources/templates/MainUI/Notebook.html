@@ -10,13 +10,14 @@
 <header>
     <div class="logo">
         <a href="/MainUI" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:white;">
-            <img th:src="@{/img/logo.png}" alt="Logo"/>
+            <img th:src="@{/Img/logo.png}" alt="Logo"/>
             <span style="font-weight:700;font-size:1.1rem;">MasterEnglish Notebook</span>
         </a>
     </div>
     <div class="header-actions">
         <a href="/MainUI/ImageDetection" class="nav-pill">Nhận diện ảnh AI</a>
-        <button type="button" id="flashcard-btn" class="nav-pill flashcard">Ôn tập Flashcard</button>
+        <button type="button" id="flashcard-btn" class="nav-pill flashcard"
+                th:attr="data-url=@{/MainUI/Notebook/Flashcards}">Ôn tập Flashcard</button>
         <button type="button" onclick="window.location.href='/MainUI'" class="nav-pill back">← Trang chủ</button>
     </div>
 </header>

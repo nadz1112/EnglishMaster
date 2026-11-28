@@ -3,6 +3,7 @@ package com.DACN1.EngMaster.Services;
 import com.DACN1.EngMaster.Models.BecomeLecRequest;
 
 import com.DACN1.EngMaster.Models.User;
+import com.DACN1.EngMaster.Repository.MongoCascadeDelete;
 import com.DACN1.EngMaster.Repository.RequestRepository;
 import com.DACN1.EngMaster.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,24 +20,15 @@ public class RequestServiceImp implements RequestService {
     private RequestRepository requestRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private MongoCascadeDelete cascadeDelete;
     @Override
-    public Boolean saveRequest(String fullName, String email, String phone, String degree, int experience, MultipartFile cv, String coverLetter,Long userId) {
-       Optional<User> user = userRepository.findById(userId);
-
-        BecomeLecRequest request = new BecomeLecRequest();
-        request.setFullName(fullName);
-        request.setEmail(email);
-        request.setPhone(phone);
-        request.setDegree(degree);
-        request.setExperience(experience);
-        request.setCoverLetter(coverLetter);
+    public Boolean saveRequest(BecomeLecRequest request, MultipartFile cv, Long userId) {
+        Optional<User> user = userRepository.findById(userId);
+        if (user.isEmpty()) return false;
         request.setUser(user.get());
-
-
         try {
-            if (!cv.isEmpty()) {
-                request.setCvFile(cv.getBytes()); // Save the CV file as byte array
-            }
+            request.setCvFile(cv.getBytes());
             requestRepository.save(request);
             return true;
         }
@@ -62,10 +54,9 @@ public class RequestServiceImp implements RequestService {
             if(request.isPresent())
             {
                 Optional<User> user = userRepository.findById(becomeLecRequest.getUserId());
-                System.out.println("User need to update: "+user);
                 if(user.isPresent()) {
                     User userFound = user.get();
-                    requestRepository.deleteById(applicationId);
+                    cascadeDelete.lecturerRequest(applicationId);
                     userFound.setRole("lecturer");
                     userRepository.save(userFound);
                     return true;
@@ -88,8 +79,7 @@ public class RequestServiceImp implements RequestService {
         Optional<BecomeLecRequest> request = requestRepository.findById(applicationId);
         if(request.isPresent())
         {
-            BecomeLecRequest lecRequest = request.get();
-            requestRepository.deleteById(lecRequest.getId());
+            cascadeDelete.lecturerRequest(applicationId);
             return true;
         }
 

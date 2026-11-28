@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Translate | MasterEnglish</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/CSS/MainUiCSS/LearningTheme.css}" rel="stylesheet">
+    <link th:href="@{/CSS/MainUiCSS/Translate.css}" rel="stylesheet">
+    <script th:src="@{/JS/Translate.js}" defer></script>
+</head>
+<body>
+<main class="translate-workspace" th:attr="data-user-id=${userId},data-endpoint=@{/MainUI/Translate/result}">
+    <header class="translate-header">
+        <div class="translate-brand">
+            <a class="icon-control back-link" th:href="@{/MainUI}" aria-label="Về Dashboard" title="Về Dashboard">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            </a>
+            <span class="brand-icon"><i class="fa-solid fa-language" aria-hidden="true"></i></span>
+            <h1>Translate</h1>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="icon-control" data-open="history-dialog" aria-label="Lịch sử dịch" title="Lịch sử dịch">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-control" data-open="settings-dialog" aria-label="Cài đặt" title="Cài đặt">
+                <i class="fa-solid fa-gear" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <form id="translate-form">
+        <div class="language-row">
+            <label class="language-control">
+                <span class="language-code" id="source-code" aria-hidden="true">EN</span>
+                <select id="source-language" aria-label="Ngôn ngữ nguồn">
+                    <option th:each="language : ${languages}" th:value="${language.code}" th:text="${language.label}"
+                            th:attr="data-speech=${language.speech},data-ocr=${language.ocr}"
+                            th:selected="${language.code == 'en'}">English</option>
+                </select>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </label>
+            <button id="swap-languages" type="button" class="swap-control" aria-label="Đổi chiều dịch" title="Đổi chiều dịch">
+                <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+            </button>
+            <label class="language-control">
+                <span class="language-code" id="target-code" aria-hidden="true">VI</span>
+                <select id="target-language" aria-label="Ngôn ngữ đích">
+                    <option th:each="language : ${languages}" th:value="${language.code}" th:text="${language.label}"
+                            th:attr="data-speech=${language.speech}" th:selected="${language.code == 'vi'}">Tiếng Việt</option>
+                </select>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </label>
+        </div>
+
+        <div class="translate-panels">
+            <section class="translate-panel source-panel" aria-label="Văn bản nguồn">
+                <textarea id="source-text" th:maxlength="${maxLength}" rows="5"
+                          placeholder="Nhập văn bản để dịch…" aria-label="Văn bản nguồn" spellcheck="false"></textarea>
+                <button id="clear-text" class="icon-control clear-control" type="button" aria-label="Xóa văn bản" title="Xóa văn bản" hidden>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+                <div class="panel-footer">
+                    <button id="speak-source" class="icon-control" type="button" aria-label="Nghe văn bản nguồn" title="Nghe văn bản nguồn" disabled>
+                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                    </button>
+                    <div class="source-actions">
+                        <span id="character-count" th:text="|0 / ${maxLength}|">0 / 5000</span>
+                        <button id="translate-button" type="submit" class="primary-control" disabled>Dịch</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="translate-panel result-panel" aria-label="Bản dịch">
+                <div class="result-toolbar">
+                    <span class="result-label"><i class="fa-solid fa-language" aria-hidden="true"></i>Bản dịch</span>
+                    <div class="result-actions">
+                        <button id="copy-result" type="button" class="icon-control" aria-label="Sao chép" title="Sao chép" disabled>
+                            <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                        </button>
+                        <button id="share-result" type="button" class="icon-control" aria-label="Chia sẻ" title="Chia sẻ" disabled>
+                            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="result-display">
+                    <p id="translated-placeholder">Bản dịch sẽ xuất hiện ở đây</p>
+                    <output id="translated-text" for="source-text" aria-live="polite" hidden></output>
+                </div>
+                <div class="panel-footer">
+                    <button id="speak-result" class="icon-control" type="button" aria-label="Nghe bản dịch" title="Nghe bản dịch" disabled>
+                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </section>
+        </div>
+        <p id="translate-status" class="translate-status" role="status"></p>
+    </form>
+
+    <section class="translate-tools" aria-label="Công cụ nhập liệu">
+        <button id="microphone" type="button" class="tool-card" aria-pressed="false">
+            <span class="tool-icon"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i></span>
+            <span><strong>Voice</strong><span id="voice-label">Nói để dịch</span></span>
+        </button>
+        <button id="camera" type="button" class="tool-card">
+            <span class="tool-icon"><i class="fa-solid fa-camera" aria-hidden="true"></i></span>
+            <span><strong>Camera</strong><span>Đọc chữ từ ảnh</span></span>
+        </button>
+        <button type="button" class="tool-card" data-open="conversation-dialog">
+            <span class="tool-icon"><i class="fa-solid fa-people-group" aria-hidden="true"></i></span>
+            <span><strong>Conversation</strong><span>Dịch theo lượt nói</span></span>
+        </button>
+        <button id="document-button" type="button" class="tool-card">
+            <span class="tool-icon"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span>
+            <span><strong>Document</strong><span>Dịch tệp văn bản</span></span>
+        </button>
+        <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" capture="environment" hidden>
+        <input id="text-file" type="file" accept=".txt,.csv,.md,.srt,text/plain,text/csv,text/markdown" hidden>
+    </section>
+
+    <section class="history-card" aria-labelledby="history-heading">
+        <div class="history-heading">
+            <h2 id="history-heading"><i class="fa-regular fa-clock" aria-hidden="true"></i>Lịch sử dịch</h2>
+            <button type="button" class="plain-control" data-open="history-dialog">Xem tất cả <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <div id="recent-translation"></div>
+    </section>
+</main>
+
+<dialog id="history-dialog" aria-labelledby="history-dialog-title">
+    <div class="dialog-heading">
+        <h2 id="history-dialog-title">Lịch sử dịch</h2>
+        <form method="dialog"><button class="icon-control" aria-label="Đóng"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form>
+    </div>
+    <div id="translation-history"></div>
+</dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-heading">
+        <h2 id="settings-title">Cài đặt</h2>
+        <form method="dialog"><button class="icon-control" aria-label="Đóng"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form>
+    </div>
+    <label class="setting-row">Tốc độ đọc
+        <select id="speech-rate">
+            <option value="0.75">Chậm</option>
+            <option value="1" selected>Bình thường</option>
+            <option value="1.25">Nhanh</option>
+        </select>
+    </label>
+    <label class="setting-row">Lưu lịch sử trên trình duyệt <input id="save-history" type="checkbox" checked></label>
+    <p class="dialog-note">Khi dịch, văn bản được gửi đến MyMemory.</p>
+</dialog>
+<dialog id="conversation-dialog" aria-labelledby="conversation-title">
+    <div class="dialog-heading">
+        <h2 id="conversation-title">Dịch hội thoại</h2>
+        <form method="dialog"><button class="icon-control" aria-label="Đóng"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form>
+    </div>
+    <p>Chọn ngôn ngữ của người sắp nói. Bản dịch sẽ được đọc sau mỗi lượt.</p>
+    <div class="conversation-actions">
+        <button id="source-turn" class="primary-control" type="button"></button>
+        <button id="target-turn" class="primary-control" type="button"></button>
+    </div>
+</dialog>
+</body>
+</html>

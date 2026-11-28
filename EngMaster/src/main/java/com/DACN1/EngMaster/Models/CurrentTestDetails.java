@@ -1,8 +1,5 @@
 package com.DACN1.EngMaster.Models;
 
-import jakarta.persistence.Embeddable;
-
-@Embeddable
 public class CurrentTestDetails {
 
     private Long testId; // ID of the test

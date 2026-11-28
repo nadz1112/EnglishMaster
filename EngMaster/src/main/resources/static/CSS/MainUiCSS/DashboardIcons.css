@@ -1,0 +1,69 @@
+/*!
+ * Font Awesome Free 6.5.2 by Fonticons, Inc. (https://fontawesome.com)
+ * Font license: SIL OFL 1.1. See /vendor/fontawesome/LICENSE.txt.
+ */
+@font-face {
+    font-family: "Dashboard Icons";
+    src: url("../../vendor/fontawesome/fa-solid-900.woff2") format("woff2");
+    font-weight: 900;
+    font-display: block;
+}
+.fa-solid { font: normal 900 1em/1 "Dashboard Icons"; }
+.fa-arrow-right::before { content: "\f061"; }
+.fa-arrow-right-from-bracket::before { content: "\f2f5"; }
+.fa-bars::before { content: "\f0c9"; }
+.fa-bell::before { content: "\f0f3"; }
+.fa-book-open::before { content: "\f518"; }
+.fa-bookmark::before { content: "\f02e"; }
+.fa-bullhorn::before { content: "\f0a1"; }
+.fa-chart-simple::before { content: "\e473"; }
+.fa-chevron-down::before { content: "\f078"; }
+.fa-circle-check::before { content: "\f058"; }
+.fa-circle-play::before { content: "\f144"; }
+.fa-comments::before { content: "\f086"; }
+.fa-compass::before { content: "\f14e"; }
+.fa-file-circle-check::before { content: "\e5a0"; }
+.fa-gear::before { content: "\f013"; }
+.fa-graduation-cap::before { content: "\f19d"; }
+.fa-language::before { content: "\f1ab"; }
+.fa-list-check::before { content: "\f0ae"; }
+.fa-magnifying-glass::before { content: "\f002"; }
+.fa-table-cells-large::before { content: "\f009"; }
+.fa-user::before { content: "\f007"; }
+.fa-users::before { content: "\f0c0"; }
+.fa-house::before { content: "\f015"; }
+.fa-user-check::before { content: "\f4fc"; }
+.fa-lightbulb::before { content: "\f0eb"; }
+.fa-sort::before { content: "\f0dc"; }
+.fa-plus::before { content: "\f067"; }
+.fa-camera::before { content: "\f030"; }
+.fa-eye::before { content: "\f06e"; }
+.fa-pen::before { content: "\f304"; }
+.fa-trash::before { content: "\f1f8"; }
+.fa-volume-high::before { content: "\f028"; }
+.fa-xmark::before { content: "\f00d"; }
+.fa-arrow-left::before { content: "\f060"; }
+.fa-layer-group::before { content: "\f5fd"; }
+.fa-headphones::before { content: "\f025"; }
+.fa-file-lines::before { content: "\f15c"; }
+.fa-microphone::before { content: "\f130"; }
+.fa-clone::before { content: "\f24d"; }
+.fa-circle-info::before { content: "\f05a"; }
+.fa-lock::before { content: "\f023"; }
+.fa-bullseye::before { content: "\f140"; }
+.fa-check::before { content: "\f00c"; }
+.fa-play::before { content: "\f04b"; }
+.fa-chevron-right::before { content: "\f054"; }
+.fa-clipboard-check::before { content: "\f46c"; }
+.fa-clipboard-list::before { content: "\f46d"; }
+.fa-folder-open::before { content: "\f07c"; }
+.fa-list-ul::before { content: "\f0ca"; }
+.fa-clock::before { content: "\f017"; }
+.fa-arrow-up-wide-short::before { content: "\f161"; }
+.fa-calendar-days::before { content: "\f073"; }
+.fa-envelope::before { content: "\f0e0"; }
+.fa-phone::before { content: "\f095"; }
+.fa-briefcase::before { content: "\f0b1"; }
+.fa-cloud-arrow-up::before { content: "\f0ee"; }
+.fa-award::before { content: "\f559"; }
+.fa-paper-plane::before { content: "\f1d8"; }

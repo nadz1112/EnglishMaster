@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Biên soạn khóa học · MasterEnglish</title>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/CourseStudio.css}">
+</head>
+<body>
+<div class="studio" th:with="tab=${section.key()}, lessonId=${lesson?.id}, testId=${test?.id}">
+    <aside class="studio-rail">
+        <a th:href="@{/MainUI}" class="studio-brand">
+            <span class="studio-brand-icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+            <span><strong>MasterEnglish</strong><small>Không gian giảng viên</small></span>
+        </a>
+        <nav aria-label="Biên soạn khóa học">
+            <a class="studio-link blue" th:href="@{/MainUI/CourseStudio(tab='courses')}"
+               th:attr="aria-current=${tab == 'courses' ? 'page' : null}">
+                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Khóa học của tôi
+            </a>
+            <div class="studio-nav-title">Biên soạn</div>
+            <th:block th:each="item : ${sections}"
+                      th:with="key=${item.key()}, active=${item == section or (tab == 'questions' and key == 'tests') or key == section.skill()}">
+                <a th:if="${course != null or key == 'overview'}"
+                   th:href="@{${coursePath}(tab=${key},lessonId=${item.forLesson() ? lessonId : null})}"
+                   th:class="|studio-link ${item.color()}|" th:attr="aria-current=${active ? 'page' : null}">
+                    <i th:class="|fa-solid ${item.icon()}|" aria-hidden="true"></i>
+                    <span th:text="${key == 'overview' and course == null ? 'Tạo khóa học' : item.label()}"></span>
+                </a>
+                <span th:unless="${course != null or key == 'overview'}"
+                      th:class="|studio-link ${item.color()}|" aria-disabled="true">
+                    <i th:class="|fa-solid ${item.icon()}|" aria-hidden="true"></i>
+                    <span th:text="${item.label()}"></span>
+                </span>
+            </th:block>
+        </nav>
+        <a th:href="@{/MainUI}" class="studio-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+    </aside>
+
+    <main class="studio-main" th:classappend="${section.color()}">
+        <header class="studio-header">
+            <div class="studio-heading">
+                <span class="studio-page-icon"><i th:class="|fa-solid ${section.icon()}|" aria-hidden="true"></i></span>
+                <div>
+                    <p th:if="${course != null}" class="studio-course-name" th:text="${course.courseName}"></p>
+                    <h1 th:text="${tab == 'overview' and course == null ? 'Tạo khóa học' : section.label()}"></h1>
+                </div>
+            </div>
+            <div class="studio-actions">
+                <a th:if="${tab == 'courses'}" class="studio-button primary" th:href="@{/MainUI/CourseStudio}">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Tạo khóa học
+                </a>
+                <span th:if="${course != null}" class="studio-badge" th:text="${course.level}"></span>
+            </div>
+        </header>
+
+        <p th:if="${notice}" class="studio-feedback success" role="status" th:text="${notice}"></p>
+        <p th:if="${formError}" class="studio-feedback error" role="alert" th:text="${formError}"></p>
+
+        <th:block th:if="${tab == 'courses'}">
+            <div th:if="${#lists.isEmpty(courses)}" class="studio-card studio-empty">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                <p th:text="${page == 0 ? 'Bạn chưa có khóa học nào.' : 'Trang này chưa có khóa học.'}"></p>
+            </div>
+            <div th:unless="${#lists.isEmpty(courses)}" class="studio-library">
+                <article th:each="entry : ${courses}" class="studio-card studio-course">
+                    <header>
+                        <span class="studio-mini-icon"><i class="fa-solid fa-book" aria-hidden="true"></i></span>
+                        <span class="studio-badge" th:text="${entry.level}"></span>
+                    </header>
+                    <img th:if="${entry.coverUrl}" th:src="${entry.coverUrl}" alt="" loading="lazy" class="studio-course-cover">
+                    <h2 th:text="${entry.courseName}"></h2>
+                    <p th:text="${entry.description}"></p>
+                    <footer>
+                        <span class="studio-badge" th:text="|${enrollmentCounts.getOrDefault(entry.id, 0)} học viên|"></span>
+                        <a class="studio-button secondary" th:href="@{/MainUI/CourseStudio/{id}(id=${entry.id})}">
+                            Biên soạn <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a class="studio-button secondary" th:href="@{/MainUI/CourseStudio/{id}(id=${entry.id},tab='results')}">
+                            Học viên &amp; kết quả
+                        </a>
+                    </footer>
+                </article>
+            </div>
+            <nav class="studio-actions studio-pagination" th:if="${page > 0 or nextPage}" aria-label="Trang khóa học">
+                <a class="studio-button secondary" th:if="${page > 0}" th:href="@{${coursePath}(tab='courses',page=${page - 1})}">Trang trước</a>
+                <a class="studio-button secondary" th:if="${nextPage}" th:href="@{${coursePath}(tab='courses',page=${page + 1})}">Trang sau</a>
+            </nav>
+        </th:block>
+
+        <th:block th:if="${tab == 'results'}">
+            <section class="studio-card studio-report">
+                <header class="studio-report-heading">
+                    <h2>Tiến độ học viên</h2>
+                    <span class="studio-badge" th:text="|${#lists.size(results.students())} học viên đăng ký|"></span>
+                </header>
+                <p th:if="${#lists.isEmpty(results.students())}" class="studio-empty">Chưa có học viên đăng ký khóa học này.</p>
+                <div th:unless="${#lists.isEmpty(results.students())}" class="studio-table-wrap">
+                    <table class="studio-table">
+                        <thead><tr><th scope="col">Học viên</th><th scope="col">Bài học đã hoàn thành</th>
+                            <th scope="col">Bài kiểm tra đã nộp</th><th scope="col">Hoàn thành khóa học</th></tr></thead>
+                        <tbody>
+                        <tr th:each="student : ${results.students()}">
+                            <th scope="row" th:text="${student.name()}"></th>
+                            <td th:text="|${student.lessons()}/${results.lessonCount()}|"></td>
+                            <td th:text="|${student.tests()}/${results.testCount()}|"></td>
+                            <td class="studio-completion">
+                                <progress max="100" th:value="${student.percent()}" aria-label="Tiến độ khóa học"></progress>
+                                <strong th:text="|${student.percent()}%|"></strong>
+                                <span th:if="${student.completed()}" class="studio-badge">Đã hoàn thành</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="studio-card studio-report">
+                <header class="studio-report-heading"><h2>Bảng xếp hạng</h2></header>
+                <p th:if="${#lists.isEmpty(results.assessments())}" class="studio-empty">Khóa học chưa có bài kiểm tra hoặc câu hỏi Nghe, Đọc.</p>
+                <th:block th:unless="${#lists.isEmpty(results.assessments())}">
+                    <form method="get" th:action="@{${coursePath}}" class="studio-context studio-ranking-filter">
+                        <input type="hidden" name="tab" value="results">
+                        <label for="assessment-select">Chọn bài</label>
+                        <select id="assessment-select" name="assessment">
+                            <option th:each="entry : ${results.assessments()}" th:value="${entry.key()}"
+                                    th:selected="${results.selected().key() == entry.key()}" th:text="${entry.title()}"></option>
+                        </select>
+                        <button class="studio-button secondary" type="submit">Xem xếp hạng</button>
+                    </form>
+                    <p th:if="${#lists.isEmpty(results.ranking())}" class="studio-empty">Chưa có kết quả cho bài này.</p>
+                    <div th:unless="${#lists.isEmpty(results.ranking())}" class="studio-table-wrap">
+                        <p class="studio-ranking-caption">Xếp hạng theo điểm lần nộp gần nhất.</p>
+                        <table class="studio-table">
+                            <thead><tr><th scope="col">Hạng</th><th scope="col">Học viên</th>
+                                <th scope="col">Số câu đúng</th><th scope="col">Điểm</th></tr></thead>
+                            <tbody>
+                            <tr th:each="rank : ${results.ranking()}">
+                                <td><span class="studio-badge" th:text="${rank.place()}"></span></td>
+                                <th scope="row" th:text="${rank.name()}"></th>
+                                <td th:text="|${rank.correct()}/${rank.total()}|"></td>
+                                <td th:text="|${#numbers.formatDecimal(rank.percent(), 1, 1)}%|"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </th:block>
+            </section>
+        </th:block>
+
+        <th:block th:unless="${tab == 'courses' or tab == 'results'}">
+            <div class="studio-shortcuts" th:if="${tab == 'overview' and course != null}">
+                <a class="studio-card studio-shortcut blue" th:href="@{${coursePath}(tab='lessons')}">
+                    <span class="studio-mini-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+                    <span><strong th:text="${#lists.size(lessons)}"></strong> bài học</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a class="studio-card studio-shortcut amber" th:href="@{${coursePath}(tab='tests')}">
+                    <span class="studio-mini-icon"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></span>
+                    <span><strong th:text="${#lists.size(tests)}"></strong> bài kiểm tra</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+            <form th:if="${section.forLesson() and lesson != null}" class="studio-context studio-card"
+                  method="get" th:action="@{${coursePath}}">
+                <input type="hidden" name="tab" th:value="${tab}">
+                <label for="lesson-select">Bài học</label>
+                <select id="lesson-select" name="lessonId">
+                    <option th:each="entry : ${lessons}" th:value="${entry.id}" th:selected="${entry.id == lesson.id}"
+                            th:text="|${entry.ordinalNumbers} · ${entry.sessionName}|"></option>
+                </select>
+                <button class="studio-button secondary" type="submit">Mở bài</button>
+                <a th:if="${tab == 'vocabulary'}" class="studio-button secondary"
+                   th:href="@{${coursePath}(tab='flashcards',lessonId=${lessonId})}">Sửa flashcards</a>
+                <a th:if="${tab == 'flashcards'}" class="studio-button secondary"
+                   th:href="@{/MainUI/FlashCard(courseId=${course.id},lessonId=${lessonId},preview=true)}">Xem bộ thẻ</a>
+                <a th:if="${tab == 'listening' or tab == 'reading'}" class="studio-button secondary"
+                   th:href="@{${coursePath}(tab=${tab + '_questions'},lessonId=${lessonId})}">
+                    <i class="fa-solid fa-list-check" aria-hidden="true"></i> Câu hỏi trắc nghiệm
+                </a>
+                <a th:if="${section.skill() != null}" class="studio-button secondary"
+                   th:href="@{${coursePath}(tab=${section.skill()},lessonId=${lessonId})}">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Nội dung bài
+                </a>
+            </form>
+            <form th:if="${tab == 'questions' and test != null}" class="studio-context studio-card"
+                  method="get" th:action="@{${coursePath}}">
+                <input type="hidden" name="tab" value="questions">
+                <label for="test-select">Bài kiểm tra</label>
+                <select id="test-select" name="testId">
+                    <option th:each="entry : ${tests}" th:value="${entry.id}" th:selected="${entry.id == test.id}"
+                            th:text="|${entry.testNumber} · ${entry.testName}|"></option>
+                </select>
+                <button class="studio-button secondary" type="submit">Mở bài</button>
+            </form>
+            <div th:if="${(section.forLesson() and lesson == null) or (tab == 'questions' and test == null)}"
+                 class="studio-card studio-empty">
+                <p th:text="${section.forLesson() ? 'Tạo một bài học để thêm nội dung.' : 'Tạo bài kiểm tra để thêm câu hỏi.'}"></p>
+                <a class="studio-button primary" th:href="@{${coursePath}(tab=${section.forLesson() ? 'lessons' : 'tests'})}"
+                   th:text="${section.forLesson() ? 'Tạo bài học' : 'Tạo bài kiểm tra'}"></a>
+            </div>
+
+            <div th:unless="${(section.forLesson() and lesson == null) or (tab == 'questions' and test == null)}"
+                 class="studio-workspace" th:classappend="${!section.hasList() ? 'single' : ''}">
+                <article class="studio-card studio-editor">
+                    <h2 th:if="${tab != 'flashcards' and (tab != 'overview' or course == null)}"
+                        th:text="${tab == 'overview' ? 'Thông tin khóa học' : (!section.hasList() ? 'Nội dung bài học' : (editId != null ? 'Chỉnh sửa' : 'Thêm nội dung'))}"></h2>
+                    <th:block th:if="${tab == 'flashcards'}">
+                        <h2>Chỉnh sửa flashcard</h2>
+                        <p th:if="${editId == null}" class="studio-empty">Mỗi từ vựng tạo một thẻ. Chọn một thẻ trong danh sách để sửa.</p>
+                        <p th:if="${editId != null}" class="studio-form-note">Để trống mặt trước hoặc mặt sau để dùng từ và nghĩa gốc.</p>
+                    </th:block>
+                    <form th:if="${tab != 'flashcards' or editId != null}" method="post"
+                          th:action="@{${coursePath}(tab=${tab},lessonId=${lessonId},testId=${testId},editId=${editId})}"
+                          th:attr="enctype=${tab == 'overview' or tab == 'listening' or tab == 'video' ? 'multipart/form-data' : null}">
+                        <fieldset th:if="${tab == 'video'}" class="studio-audio">
+                            <legend>Video bài giảng</legend>
+                            <div class="studio-field">
+                                <label for="videoFile">Chọn video từ máy</label>
+                                <input type="file" id="videoFile" name="videoFile" accept=".mp4,.webm,video/mp4,video/webm">
+                                <small>Video được lưu trên Cloudinary. Chọn tệp MP4 hoặc WebM, tối đa 100 MB.</small>
+                            </div>
+                            <div class="studio-field" th:if="${lesson.lectureVideo != null}">
+                                <span>Video đã lưu</span>
+                                <video class="studio-video" controls playsinline preload="none"
+                                       th:src="@{/MainUI/courses/{courseId}/lessons/{lessonId}/video(courseId=${course.id},lessonId=${lessonId})}"
+                                       aria-label="Xem video đã lưu"></video>
+                                <label class="studio-checkbox">
+                                    <input type="checkbox" name="removeVideo" value="true"> Xóa video đã lưu khi áp dụng thay đổi
+                                </label>
+                            </div>
+                        </fieldset>
+                        <fieldset th:if="${tab == 'listening'}" class="studio-audio" id="studio-audio"
+                                  th:attr="data-max-bytes=${maxAudioBytes}">
+                            <legend>Âm thanh bài nghe</legend>
+                            <div class="studio-field">
+                                <label for="audioFile">Chọn tệp từ máy</label>
+                                <input type="file" id="audioFile" name="audioFile"
+                                       accept=".mp3,.wav,.m4a,.ogg,.webm,audio/mpeg,audio/wav,audio/mp4,audio/ogg,audio/webm">
+                                <small>MP3, WAV, M4A, OGG hoặc WebM, tối đa 10 MB.</small>
+                            </div>
+                            <div class="studio-form-actions">
+                                <button type="button" class="studio-button secondary" id="record-audio">Thu âm bằng mic</button>
+                                <button type="button" class="studio-button danger" id="stop-recording" hidden>Dừng thu</button>
+                                <button type="button" class="studio-button secondary" id="discard-audio" hidden>Bỏ tệp mới</button>
+                            </div>
+                            <p id="audio-status" class="studio-audio-status" role="status" hidden></p>
+                            <audio id="audio-preview" controls hidden aria-label="Nghe thử tệp mới"></audio>
+                            <div class="studio-field" th:if="${lesson.audioUploaded}">
+                                <span>Âm thanh đã lưu</span>
+                                <audio controls preload="none"
+                                       th:src="@{/MainUI/courses/{courseId}/lessons/{lessonId}/audio(courseId=${course.id},lessonId=${lessonId})}"
+                                       aria-label="Nghe âm thanh đã lưu"></audio>
+                                <label class="studio-checkbox">
+                                    <input type="checkbox" name="removeAudio" value="true"> Xóa tệp đã lưu khi áp dụng thay đổi
+                                </label>
+                            </div>
+                            <small>Tệp tải lên hoặc bản thu sẽ được phát trước. Khi không có tệp, bài nghe sẽ dùng liên kết bên dưới.</small>
+                        </fieldset>
+                        <div class="studio-field" th:each="field : ${section.fields()}"
+                             th:with="name=${field.name()}, kind=${field.kind()}, value=${values.get(name)}">
+                            <label th:for="${name}" th:text="${field.label()}"></label>
+                            <textarea th:if="${kind == 'textarea'}" th:id="${name}" th:name="${name}"
+                                      th:required="${field.required()}" th:maxlength="${field.maxLength()}"
+                                      th:text="${value}"></textarea>
+                            <select th:if="${kind == 'select'}" th:id="${name}" th:name="${name}" th:required="${field.required()}">
+                                <option value="" th:if="${value == null or value == ''}" selected disabled>Chọn một mục</option>
+                                <option th:each="option : ${field.options()}" th:value="${option}"
+                                        th:selected="${option == value}"
+                                        th:text="${option == 'easy' ? 'Dễ' : (option == 'medium' ? 'Trung bình' : (option == 'hard' ? 'Khó' : option))}"></option>
+                            </select>
+                            <input th:unless="${kind == 'textarea' or kind == 'select'}"
+                                   th:type="${kind}" th:id="${name}" th:name="${name}" th:value="${value}"
+                                   th:required="${field.required()}" th:maxlength="${kind == 'number' ? null : field.maxLength()}"
+                                   th:attr="min=${kind == 'number' ? 1 : null}, max=${kind == 'number' ? 2147483647 : null}">
+                            <small th:if="${name == 'audioUrl'}">Dùng liên kết trực tiếp tới tệp âm thanh, ví dụ MP3.</small>
+                        </div>
+                        <div class="studio-field" th:if="${tab == 'overview'}">
+                            <label for="courseImage">Ảnh bìa</label>
+                            <img th:if="${course?.coverUrl}" th:src="${course.coverUrl}" alt="Ảnh bìa hiện tại" class="studio-course-cover">
+                            <input type="file" id="courseImage" name="courseImage" accept="image/jpeg,image/png,image/webp,image/gif">
+                            <small>PNG, JPEG, WebP hoặc GIF, tối đa 10 MB.</small>
+                        </div>
+                        <div class="studio-form-actions">
+                            <button type="submit" class="studio-button primary">
+                                <i th:class="|fa-solid ${course == null ? 'fa-plus' : 'fa-check'}|" aria-hidden="true"></i>
+                                <span th:text="${course == null ? 'Tạo khóa học' : (section.hasList() and editId == null ? 'Thêm nội dung' : 'Lưu thay đổi')}"></span>
+                            </button>
+                            <a th:if="${editId != null}" class="studio-button secondary"
+                               th:href="@{${coursePath}(tab=${tab},lessonId=${lessonId},testId=${testId})}">Hủy chỉnh sửa</a>
+                        </div>
+                    </form>
+                </article>
+
+                <article class="studio-card studio-items" th:if="${section.hasList()}">
+                    <header>
+                        <h2 th:text="|Danh sách ${#strings.toLowerCase(section.label())}|"></h2>
+                        <span class="studio-badge" th:text="${#lists.size(rows)}"></span>
+                    </header>
+                    <p th:if="${#lists.isEmpty(rows)}" class="studio-empty"
+                       th:text="${tab == 'flashcards' ? 'Thêm từ vựng cho bài học để tạo bộ thẻ.' : 'Chưa có nội dung trong mục này.'}"></p>
+                    <ul class="studio-list" th:unless="${#lists.isEmpty(rows)}">
+                        <li th:each="row : ${rows}" th:classappend="${row.id() == editId ? 'is-editing' : ''}">
+                            <span th:if="${row.number() != null}" class="studio-mini-icon" th:text="${row.number()}"></span>
+                            <div class="studio-row-detail">
+                                <strong th:text="${row.title()}"></strong>
+                                <p th:if="${!#strings.isEmpty(row.detail())}" th:text="${row.detail()}"></p>
+                            </div>
+                            <div class="studio-row-actions">
+                                <a th:if="${tab == 'lessons' or tab == 'tests'}" class="studio-button secondary"
+                                   th:href="@{${coursePath}(tab=${tab == 'tests' ? 'questions' : 'vocabulary'},lessonId=${tab == 'lessons' ? row.id() : null},testId=${tab == 'tests' ? row.id() : null})}"
+                                   th:text="${tab == 'tests' ? 'Câu hỏi' : 'Nội dung'}"></a>
+                                <a class="studio-icon-button" title="Chỉnh sửa" aria-label="Chỉnh sửa"
+                                   th:href="@{${coursePath}(tab=${tab},lessonId=${lessonId},testId=${testId},editId=${row.id()})}">
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                </a>
+                                <form th:if="${tab != 'flashcards'}" method="post"
+                                      th:action="@{${coursePath}(tab=${tab},lessonId=${lessonId},testId=${testId},editId=${row.id()})}"
+                                      onsubmit="return confirm('Xóa nội dung này cùng dữ liệu con nếu có?')">
+                                    <button class="studio-icon-button danger" title="Xóa" aria-label="Xóa"
+                                            type="submit" name="action" value="delete"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                                </form>
+                            </div>
+                        </li>
+                    </ul>
+                </article>
+            </div>
+            <form class="studio-course-delete" th:if="${course != null and tab == 'overview'}" method="post"
+                  th:action="@{${coursePath}(tab='overview')}" onsubmit="return confirm('Xóa khóa học, bài học, bài kiểm tra và tiến độ học viên?')">
+                <button class="studio-button danger" type="submit" name="action" value="delete">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i> Xóa khóa học
+                </button>
+            </form>
+        </th:block>
+    </main>
+</div>
+<script th:if="${section.key() == 'listening' and lesson != null}"
+        th:src="@{/JS/CourseStudioAudio.js}" defer></script>
+</body>
+</html>

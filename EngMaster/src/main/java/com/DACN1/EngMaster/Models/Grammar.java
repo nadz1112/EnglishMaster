@@ -1,23 +1,26 @@
 package com.DACN1.EngMaster.Models;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
-@Entity
-@Table(name = "Grammar")
+@Document("grammar")
 public class Grammar {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "grammar_id", nullable = false)
     private Long id;
     private String grammarname;
     private String formula;
     private String example;
-    @Column(name = "`usage`")
     private String usage;
 
-    @ManyToOne
-    @JoinColumn(name = "session_id")
+    @Indexed
+    private Long sessionId;
+
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ '_id': ?#{#self['sessionId']} }")
     @JsonBackReference
     private Session session;
 
@@ -72,6 +75,7 @@ public class Grammar {
     }
 
     public void setSession(Session session) {
+        this.sessionId = session == null ? null : session.getId();
         this.session = session;
     }
 

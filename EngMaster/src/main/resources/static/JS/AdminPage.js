@@ -1,200 +1,99 @@
-function OpenPage(page) {
-    window.location.href = page; // Redirect to the specified page
-}
+(() => {
+    const panel = document.querySelector('[data-applications-url]');
+    if (!panel) return;
+    const rows = panel.querySelector('#applications-table');
+    const status = panel.querySelector('[data-application-status]');
+    const dialog = panel.querySelector('[data-application-dialog]');
+    const details = panel.querySelector('[data-application-details]');
+    const download = panel.querySelector('[data-download-cv]');
+    let selected;
 
-function toggleSidebar() {
-    const sidebar = document.getElementById('sidebar');
-    sidebar.classList.toggle('collapsed');
-}
-
-// Fetch data dynamically from the server and populate the HTML table
-function loadApplications() {
-    fetch('/GetRequest') // Replace with your server's API endpoint
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Network response was not ok ' + response.statusText);
-            }
-            return response.json();
-        })
-        .then(data => {
-            console.log("Lecturer Applications:", data);
-
-            // Get the table body element
-            const tableBody = document.getElementById('applications-table');
-
-            // Clear any existing rows
-            tableBody.innerHTML = '';
-
-            // Populate table rows with fetched data
-            data.forEach((application, index) => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${index + 1}</td>
-                    <td>${application.fullName}</td>
-                    <td>${application.email}</td>
-                    <td>${application.phone}</td>
-                    <td>${application.degree}</td>
-                    <td>${application.experience}</td>
-                    <td>${application.coverLetter}</td>                
-                    <td>
-                        <button title="View User" aria-label="View cv" data-id="${application.id}">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button title="Delete" aria-label="Deny request" data-id="${application.id}">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                        <button title="Accept User" aria-label="Accept request" data-id="${application.id}">
-                            <i class="fas fa-check"></i>
-                        </button>
-                    </td>
-                `;
-
-                // Add event listeners to buttons
-                const deleteBtn = row.querySelector('button[aria-label="Deny request"]');
-                deleteBtn.addEventListener('click', () => deleteItem(application.id));
-
-                const acceptBtn = row.querySelector('button[aria-label="Accept request"]');
-                acceptBtn.addEventListener('click', () => acceptItem(application.id));
-
-                const viewCvBtt = row.querySelector('button[aria-label="View cv"]');
-                viewCvBtt.addEventListener('click', () => viewCv(application));
-
-                // Append the row to the table
-                tableBody.appendChild(row);
-            });
-        })
-        .catch(error => {
-            console.error('There was a problem with the fetch operation:', error);
-
-            // Display an error message if data fetching fails
-            const errorMessage = document.getElementById('error-message');
-            if (errorMessage) {
-                errorMessage.textContent = "Failed to load applications. Please try again.";
-                errorMessage.style.display = 'block';
-            }
-        });
-}
-
-// Function to handle accept action
-// Accept application
-function acceptItem(applicationId) {
-    console.log("Accepting application with ID:", applicationId);
-
-    // Send a POST request to the server to accept the application
-    fetch(`/AcceptRequest/${applicationId}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json', // Ensure the server expects JSON data
-        },
-    })
-        .then(response => {
-            if (!response.ok) {
-                // If the response is not OK, throw an error with the response status text
-                return response.text().then(text => {
-                    throw new Error(text || 'Failed to delete application.');
-                });
-            }
-            return response.text(); // Handle plain text response
-        })
-        .then(data => {
-            console.log("Application deleted:", data);
-            loadApplications(); // Reload the applications list
-        })
-        .catch(error => {
-            console.error('Error deleting the application:', error);
-            alert(error.message); // Show error message from server
-        });
-}
-
-// Delete application
-function deleteItem(applicationId) {
-    console.log("Deleting application with ID:", applicationId);
-
-    // Send a DELETE request to the server to delete the application
-    fetch(`/DeleteRequest/${applicationId}`, {
-        method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json', // Ensure the server expects JSON data
-        },
-    })
-        .then(response => {
-            if (!response.ok) {
-                // If the response is not OK, throw an error with the response status text
-                return response.text().then(text => {
-                    throw new Error(text || 'Failed to delete application.');
-                });
-            }
-            return response.text(); // Handle plain text response
-        })
-        .then(data => {
-            console.log("Application deleted:", data);
-            loadApplications(); // Reload the applications list
-        })
-        .catch(error => {
-            console.error('Error deleting the application:', error);
-            alert(error.message); // Show error message from server
-        });
-}
-
-// Function to handle view CV action
-
-function viewCv(application) {
-    console.log("View application details for:", application);
-
-    // Check if there's a CV in the application data
-    if (application.cvFile) {
-        let cvFile = application.cvFile;
-
-        // Check if the cvFile is a Base64 encoded string and if it includes the proper prefix
-        if (!cvFile.startsWith('data:application/pdf;base64,')) {
-            // If the prefix is missing, add it
-            cvFile = 'data:application/pdf;base64,' + cvFile;
+    function showDetails(application) {
+        selected = application;
+        details.replaceChildren();
+        for (const [label, value] of [
+            ['Name', application.fullName], ['Email', application.email], ['Phone', application.phone],
+            ['Education', application.degree], ['Experience', application.experience + ' years'],
+            ['Specialization', application.specialization], ['Certifications', application.certifications],
+            ['Cover Letter', application.coverLetter]
+        ]) {
+            const term = document.createElement('dt');
+            const description = document.createElement('dd');
+            term.textContent = label;
+            description.textContent = value || '—';
+            details.append(term, description);
         }
-
-        // Now, we should have a valid Base64-encoded string with the proper prefix
-        downloadCv(application.fullName, cvFile);  // Pass the applicant's full name along with the Base64 data
-    } else {
-        alert("No CV found for this application.");
-    }
-}
-
-function downloadCv(applicantName, base64Data) {
-    // Create a Blob from the Base64 data (convert it to a byte array first)
-    const byteCharacters = atob(base64Data.split(',')[1]);  // Decode Base64
-    const byteArrays = [];
-
-    for (let offset = 0; offset < byteCharacters.length; offset += 1024) {
-        const slice = byteCharacters.slice(offset, offset + 1024);
-        const byteNumbers = new Array(slice.length);
-        for (let i = 0; i < slice.length; i++) {
-            byteNumbers[i] = slice.charCodeAt(i);
-        }
-        const byteArray = new Uint8Array(byteNumbers);
-        byteArrays.push(byteArray);
+        download.hidden = !application.cvFile;
+        dialog.showModal();
     }
 
-    // Create a Blob from the byte array
-    const blob = new Blob(byteArrays, { type: 'application/pdf' });
+    download.addEventListener('click', () => {
+        if (!selected?.cvFile) return;
+        const base64 = selected.cvFile.replace(/^data:application\/pdf;base64,/, '');
+        const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'}));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = (selected.fullName?.replace(/[^\p{L}\p{N} _-]/gu, '') || 'Applicant') + '_CV.pdf';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
 
-    // Create a temporary download link
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    async function update(application, action, button) {
+        const approve = action === 'approve';
+        if (!approve && !confirm('Decline this instructor application?')) return;
+        button.disabled = true;
+        try {
+            const url = approve ? panel.dataset.acceptUrl : panel.dataset.declineUrl;
+            const result = await fetch(url + '/' + encodeURIComponent(application.id), {method: approve ? 'POST' : 'DELETE'});
+            if (!result.ok) throw new Error();
+            location.reload();
+        } catch {
+            status.hidden = false;
+            status.dataset.error = 'true';
+            status.textContent = 'Unable to update this application. Please try again.';
+            button.disabled = false;
+        }
+    }
 
-    // Use the applicant's name in the file name (sanitize the name to avoid issues with special characters)
-    const sanitizedFileName = applicantName.replace(/[^\w\s]/gi, '') + '_CV.pdf';
-    link.download = sanitizedFileName;  // The file will be named after the applicant's full name
+    function action(label, variant, icon, listener) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'admin-action ' + variant;
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        const symbol = document.createElement('i');
+        symbol.className = 'fa-solid ' + icon;
+        symbol.setAttribute('aria-hidden', 'true');
+        button.append(symbol);
+        button.addEventListener('click', () => listener(button));
+        return button;
+    }
 
-    document.body.appendChild(link);
-
-    // Trigger the download
-    link.click();
-
-    // Remove the link element from the DOM after the download
-    document.body.removeChild(link);
-}
-
-// Function to handle delete action
-
-
-// Load applications when the page loads
-window.onload = loadApplications;
+    async function loadApplications() {
+        try {
+            const result = await fetch(panel.dataset.applicationsUrl, {cache: 'no-store'});
+            if (!result.ok) throw new Error();
+            const applications = await result.json();
+            for (const application of applications) {
+                const row = rows.insertRow();
+                for (const value of [application.fullName, [application.email, application.phone].filter(Boolean).join(' / '),
+                    application.degree, application.experience + ' years', application.specialization]) {
+                    row.insertCell().textContent = value || '—';
+                }
+                const actions = document.createElement('div');
+                actions.className = 'admin-actions';
+                actions.append(action('View details', '', 'fa-eye', () => showDetails(application)),
+                    action('Approve request', 'edit', 'fa-check', button => update(application, 'approve', button)),
+                    action('Decline request', 'danger', 'fa-trash', button => update(application, 'decline', button)));
+                row.insertCell().append(actions);
+            }
+            status.hidden = applications.length > 0;
+            status.textContent = 'No pending instructor applications.';
+        } catch {
+            status.dataset.error = 'true';
+            status.textContent = 'Unable to load applications. Please try again.';
+        }
+    }
+    loadApplications();
+})();

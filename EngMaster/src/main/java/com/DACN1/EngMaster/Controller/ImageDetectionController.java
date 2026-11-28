@@ -3,6 +3,7 @@ package com.DACN1.EngMaster.Controller;
 import com.DACN1.EngMaster.Models.User;
 import com.DACN1.EngMaster.Services.PersonalVocabService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Controller;
@@ -17,13 +18,14 @@ import java.util.*;
 @RequestMapping("/MainUI")
 public class ImageDetectionController {
 
-    private static final String FLASK_URL = "http://localhost:5000";
-
+    private final String flaskUrl;
     private final RestTemplate restTemplate;
     private final PersonalVocabService personalVocabService;
 
-    public ImageDetectionController(PersonalVocabService personalVocabService) {
+    public ImageDetectionController(PersonalVocabService personalVocabService,
+                                    @Value("${ai.service.url}") String flaskUrl) {
         this.personalVocabService = personalVocabService;
+        this.flaskUrl = flaskUrl.replaceAll("/+$", "");
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(5000);
         factory.setReadTimeout(60000);
@@ -31,7 +33,7 @@ public class ImageDetectionController {
     }
 
     private boolean isLearner(User user) {
-        return user != null && "learner".equalsIgnoreCase(user.getRole());
+        return user != null && user.getId() != null && "learner".equalsIgnoreCase(user.getRole());
     }
 
     @GetMapping("/ImageDetection")
@@ -61,7 +63,7 @@ public class ImageDetectionController {
         }
 
         try {
-            ResponseEntity<Map> flaskResponse = restTemplate.getForEntity(FLASK_URL + "/api/topics", Map.class);
+            ResponseEntity<Map> flaskResponse = restTemplate.getForEntity(flaskUrl + "/api/topics", Map.class);
             return ResponseEntity.ok(flaskResponse.getBody());
         } catch (ResourceAccessException e) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
@@ -95,7 +97,7 @@ public class ImageDetectionController {
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
             ResponseEntity<Map> flaskResponse = restTemplate.postForEntity(
-                    FLASK_URL + "/api/detect",
+                    flaskUrl + "/api/detect",
                     entity,
                     Map.class
             );
@@ -140,7 +142,7 @@ public class ImageDetectionController {
             if (itemObj instanceof Map<?, ?> rawMap) {
                 Map<String, Object> item = (Map<String, Object>) rawMap;
                 Object w = item.get("word");
-                String key = w == null ? "" : w.toString().trim().toLowerCase();
+                String key = w == null ? "" : w.toString().trim().toLowerCase(Locale.ROOT);
                 item.put("saved", savedWords.contains(key));
             }
         }

@@ -1,68 +1,163 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Search Course</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
-  <link  rel="stylesheet" th:href="@{/css/MainUiCss/ViewCourse.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${filters.saved() ? 'Saved Courses · MasterEnglish' : 'Explore Courses · MasterEnglish'}">Explore Courses · MasterEnglish</title>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/DashboardIcons.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/TeacherDashboard.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewCourse.css}">
+    <script th:src="@{/JS/ViewCourse.js}" defer></script>
 </head>
 <body>
-<div class="view-courses-container">
+<div class="teacher-layout explore-layout">
+    <aside class="teacher-sidebar" id="teacher-sidebar">
+        <a th:replace="~{MainUI/fragments/Dashboard :: brand}"></a>
+        <nav class="teacher-nav" aria-label="Learning navigation">
+            <a th:href="@{/MainUI}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Dashboard</a>
+            <a th:href="@{/MainUI/ViewEnrolledCourse}"><i class="fa-solid fa-book-open" aria-hidden="true"></i>My Courses</a>
+            <a th:href="@{/MainUI/ViewCourse}" th:classappend="${!filters.saved()} ? 'is-active'"
+               th:attr="aria-current=${!filters.saved() ? 'page' : null}"><i class="fa-solid fa-compass" aria-hidden="true"></i>Explore Courses</a>
+            <a th:href="@{/MainUI/ViewCourse(saved=true)}" th:classappend="${filters.saved()} ? 'is-active'"
+               th:attr="aria-current=${filters.saved() ? 'page' : null}"><i class="fa-solid fa-bookmark" aria-hidden="true"></i>Saved</a>
+            <button type="button" data-dialog="account-dialog"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</button>
+            <a class="teacher-logout" th:href="@{/MainUI/Logout}">
+                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>Log Out
+            </a>
+        </nav>
+    </aside>
 
-  <div class="top-buttons">
-    <button class="btn-back" id="btn-back" onclick="window.location.href='/MainUI'">
-      <i class="ri-arrow-left-line" aria-hidden="true"></i>
-      <span class="btn-text">Back to MainUI</span>
-    </button>
-    <h2>Available Courses</h2>
-    <button class="btn-logout" id="btn-logout" onclick="logout()">
-      <span class="btn-text">Logout</span>
-      <i class="ri-logout-box-line" aria-hidden="true"></i> <!-- Hoặc dùng Font Awesome -->
-    </button>
-  </div>
+    <div class="teacher-workspace">
+        <header class="teacher-header">
+            <button class="icon-button menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="teacher-sidebar">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+            <div class="teacher-search explore-search">
+                <button class="explore-search-submit" type="submit" form="explore-filters" aria-label="Search courses">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+                <input type="search" name="q" form="explore-filters" th:value="${filters.q()}" maxlength="120"
+                       placeholder="Search courses, lecturers, or topics…" aria-label="Search courses, lecturers, or topics">
+            </div>
+            <div class="toolbar-actions"><details th:replace="~{MainUI/fragments/Dashboard :: profile}"></details></div>
+        </header>
 
-  <!-- Search and Filter Section (Optional) -->
-  <div class="course-filters">
-    <input type="text" id="searchCourse" placeholder="Search courses...">
-    <select id="levelFilter">
-      <option value="">All level</option>
-      <option value="A1">A1</option>
-      <option value="A2">A2</option>
-      <option value="B1">B1</option>
-      <option value="B2">B2</option>
-      <option value="C1">C1</option>
-      <option value="C2">C2</option>
-    </select>
-  </div>
+        <main class="teacher-main explore-main">
+            <section class="teacher-hero explore-hero" aria-labelledby="explore-title">
+                <div class="hero-copy">
+                    <h1 id="explore-title" th:text="${filters.saved() ? 'Saved Courses' : 'Find Your Next English Course'}"></h1>
+                    <p th:text="${filters.saved() ? 'Find courses you bookmarked.' : 'Discover English courses by level, topic, and lecturer.'}"></p>
+                </div>
+                <img class="hero-books" th:src="@{/Img/teacher-dashboard-books.webp}" width="576" height="384" alt="">
+            </section>
 
-  <!-- Course Grid -->
-  <div class="course-grid" id="courseGrid">
-    <!-- Dynamic course cards will be injected here -->
-  </div>
+            <section class="explore-featured" th:if="${catalog.featured() != null}" th:with="course=${catalog.featured()}" aria-labelledby="featured-title">
+                <div class="explore-featured-media">
+                    <img th:replace="~{:: cover(${course})}">
+                    <span class="explore-featured-label">★ Featured Course</span>
+                </div>
+                <div class="explore-featured-copy">
+                    <h2 id="featured-title" th:text="${course.name()}"></h2>
+                    <span class="explore-author"><i class="fa-solid fa-user" aria-hidden="true"></i> <span th:text="|By ${course.author()}|"></span></span>
+                    <p th:if="${!course.description().isEmpty()}" th:text="${course.description()}"></p>
+                    <div class="explore-featured-footer">
+                        <th:block th:replace="~{:: metadata(${course})}"></th:block>
+                        <a class="explore-action explore-join" th:href="@{/MainUI/ViewCourseDetails(courseId=${course.id()})}">
+                            Join Course <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            </section>
 
-  <!-- Pagination Controls -->
-  <div id="pagination"></div>
+            <form method="get" th:action="@{/MainUI/ViewCourse}" id="explore-filters" class="explore-filters" aria-label="Filter courses">
+                <input th:if="${filters.saved()}" type="hidden" name="saved" value="true">
+                <label class="explore-filter"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                    <select name="level" aria-label="Level">
+                        <option value="">Level: All</option>
+                        <option th:each="level : ${catalog.levels()}" th:value="${level}" th:text="${level}" th:selected="${filters.level() == level}"></option>
+                    </select>
+                </label>
+                <label class="explore-filter"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
+                    <select name="difficulty" aria-label="Difficulty">
+                        <option value="">Difficulty: All</option>
+                        <option th:each="difficulty : ${catalog.difficulties()}" th:value="${difficulty}"
+                                th:text="${#strings.capitalize(difficulty)}" th:selected="${filters.difficulty() == difficulty}"></option>
+                    </select>
+                </label>
+                <label class="explore-filter"><i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    <select name="lessons" aria-label="Number of lessons">
+                        <option value="">Lessons: All</option>
+                        <option value="short" th:selected="${filters.lessons() == 'short'}">Up to 5 lessons</option>
+                        <option value="extended" th:selected="${filters.lessons() == 'extended'}">6+ lessons</option>
+                    </select>
+                </label>
+                <label class="explore-filter"><i class="fa-solid fa-user" aria-hidden="true"></i>
+                    <select name="lecturer" aria-label="Lecturer">
+                        <option value="">Lecturer: All</option>
+                        <option th:each="lecturer : ${catalog.authors()}" th:value="${lecturer}"
+                                th:text="${lecturer}" th:selected="${filters.lecturer() == lecturer}"></option>
+                    </select>
+                </label>
+                <label class="explore-filter explore-sort"><i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                    <select name="sort" aria-label="Sort courses">
+                        <option value="popular" th:selected="${filters.sort() == 'popular'}">Most Popular</option>
+                        <option value="newest" th:selected="${filters.sort() == 'newest'}">Newest</option>
+                        <option value="title" th:selected="${filters.sort() == 'title'}">Title: A–Z</option>
+                    </select>
+                </label>
+                <noscript><button class="explore-action" type="submit">Apply</button></noscript>
+            </form>
 
+            <p class="explore-empty" th:if="${catalog.courses().isEmpty()}"
+               th:text="${filters.saved() and filters.q().isEmpty() and filters.level().isEmpty() and filters.difficulty().isEmpty() and filters.lessons().isEmpty() and filters.lecturer().isEmpty() ? 'Bookmark a course to find it here later.' : 'No courses match your search.'}"></p>
+
+            <section class="explore-grid" aria-label="Available courses" th:unless="${catalog.courses().isEmpty()}">
+                <article class="explore-card" th:each="course : ${catalog.courses()}">
+                    <div class="explore-card-media">
+                        <img th:replace="~{:: cover(${course})}">
+                        <form class="explore-bookmark" method="post"
+                              th:action="@{/MainUI/ViewCourse/saved(q=${filters.q()},level=${filters.level()},difficulty=${filters.difficulty()},lessons=${filters.lessons()},lecturer=${filters.lecturer()},sort=${filters.sort()},saved=${filters.saved()},page=${catalog.page()})}">
+                            <input type="hidden" name="courseId" th:value="${course.id()}">
+                            <input type="hidden" name="save" th:value="${!course.saved()}">
+                            <button class="icon-button" type="submit" th:attr="aria-pressed=${course.saved()}"
+                                    th:title="${course.saved() ? 'Remove from Saved' : 'Save course'}"
+                                    th:attrappend="aria-label=${(course.saved() ? 'Remove from Saved: ' : 'Save course: ') + course.name()}">
+                                <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </div>
+                    <h2 th:text="${course.name()}" th:title="${course.name()}"></h2>
+                    <span class="explore-author"><i class="fa-solid fa-user" aria-hidden="true"></i> <span th:text="|By ${course.author()}|"></span></span>
+                    <p class="explore-description" th:text="${course.description()}"></p>
+                    <th:block th:replace="~{:: metadata(${course})}"></th:block>
+                    <a class="explore-action" th:href="@{/MainUI/ViewCourseDetails(courseId=${course.id()})}">
+                        View Course <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </article>
+            </section>
+
+            <nav class="explore-pagination" aria-label="Course pages" th:if="${catalog.pages() > 1}">
+                <th:block th:if="${catalog.page() > 0}"><a th:replace="~{:: pageLink(${catalog.page() - 1}, 'Previous')}"></a></th:block>
+                <span th:text="|${catalog.page() + 1} / ${catalog.pages()}|"></span>
+                <th:block th:if="${catalog.page() + 1 < catalog.pages()}"><a th:replace="~{:: pageLink(${catalog.page() + 1}, 'Next')}"></a></th:block>
+            </nav>
+        </main>
+    </div>
 </div>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script th:src="@{/JS/ViewCourse.js}"></script>
-<script>
-  function logout() {
-      if (confirm("Are you sure you want to logout?")) {
-          fetch("/MainUI/Logout", {
-              method: "GET"
-          })
-          .then(response => {
-              if (response.redirected) {
-                  window.location.href = response.url;
-              } else {
-                  window.location.href = "/HomePage"; // fallback
-              }
-          })
-          .catch(() => alert("Logout failed!"));
-      }
-  }
-</script>
+
+<dialog th:replace="~{MainUI/fragments/Dashboard :: account(${user.role == 'learner' ? 'Learner' : user.role})}"></dialog>
+<th:block th:remove="all">
+    <img th:fragment="cover(course)" th:src="${course.coverUrl() != null} ? ${course.coverUrl()} : @{/MainUI/ViewCourse/{id}/cover(id=${course.id()})}"
+         th:attr="data-fallback=@{/Img/teacher-dashboard-books.webp}" alt="" loading="lazy">
+    <div th:fragment="metadata(course)" class="explore-meta">
+        <span class="explore-level" th:if="${!course.level().isEmpty()}" th:text="${course.level()}"></span>
+        <span><i class="fa-solid fa-book-open" aria-hidden="true"></i> <span th:text="${course.lessons() + (course.lessons() == 1 ? ' Lesson' : ' Lessons')}"></span></span>
+        <span><i class="fa-solid fa-users" aria-hidden="true"></i> <span th:text="|${course.enrollments()} Enrolled|"></span></span>
+    </div>
+    <a th:fragment="pageLink(page, label)" class="explore-action"
+       th:href="@{/MainUI/ViewCourse(q=${filters.q()},level=${filters.level()},difficulty=${filters.difficulty()},lessons=${filters.lessons()},lecturer=${filters.lecturer()},sort=${filters.sort()},saved=${filters.saved()},page=${page})}"
+       th:text="${label}"></a>
+</th:block>
 </body>
 </html>

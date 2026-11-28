@@ -3,12 +3,16 @@ package com.DACN1.EngMaster.Controller;
 import com.DACN1.EngMaster.Models.Course;
 import com.DACN1.EngMaster.Models.User;
 import com.DACN1.EngMaster.Services.CourseServiceImp;
+import com.DACN1.EngMaster.Services.ExploreCourseService;
+import com.DACN1.EngMaster.Services.LearnerDashboardService;
+import com.DACN1.EngMaster.Services.LearnerDashboardService.LibraryFilters;
 import com.DACN1.EngMaster.Services.ProgressServiceImp;
-import com.DACN1.EngMaster.Services.UserServiceImp;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,26 +21,56 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
-// Your project-specific imports
-
-
 @Controller
 public class ViewEnrolledCourseUiController {
-    public final CourseServiceImp courseServiceImp;
-    public final ProgressServiceImp progressServiceImp;
-    public final UserServiceImp userServiceImp;
-    private final Map<String, String> response = new HashMap<>();
+    private final CourseServiceImp courseServiceImp;
+    private final LearnerDashboardService learnerDashboard;
+    private final ExploreCourseService explore;
+    private final ProgressServiceImp progress;
 
-
-    @Autowired
-    public ViewEnrolledCourseUiController(CourseServiceImp courseServiceImp, ProgressServiceImp progressServiceImp, UserServiceImp userServiceImp) {
+    public ViewEnrolledCourseUiController(CourseServiceImp courseServiceImp, LearnerDashboardService learnerDashboard,
+                                          ExploreCourseService explore, ProgressServiceImp progress) {
         this.courseServiceImp = courseServiceImp;
-        this.progressServiceImp = progressServiceImp;
-        this.userServiceImp = userServiceImp;
+        this.learnerDashboard = learnerDashboard;
+        this.explore = explore;
+        this.progress = progress;
+    }
+
+    @GetMapping("/MainUI/ViewEnrolledCourse")
+    public String show(@ModelAttribute("filters") LibraryFilters filters, HttpSession session,
+                       HttpServletResponse response, Model model) {
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
+            return "redirect:/User/LogIn";
+        }
+        response.setHeader("Cache-Control", "no-store");
+        model.addAttribute("user", user);
+        model.addAttribute("library", learnerDashboard.library(user.getId(), filters));
+        return "MainUI/ViewEnrolledCourse";
+    }
+
+    @PostMapping("/MainUI/ViewEnrolledCourse/saved")
+    public String bookmark(@RequestParam Long courseId, @RequestParam boolean save,
+                           @ModelAttribute("filters") LibraryFilters filters, HttpSession session,
+                           RedirectAttributes redirect) {
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
+            return "redirect:/User/LogIn";
+        }
+        if (!progress.isEnrolled(courseId, user.getId()) || !explore.setSaved(user.getId(), courseId, save)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        redirect.addAttribute("q", filters.q()).addAttribute("level", filters.level())
+                .addAttribute("status", filters.status()).addAttribute("sort", filters.sort())
+                .addAttribute("page", filters.page());
+        return "redirect:/MainUI/ViewEnrolledCourse";
     }
 
     @RequestMapping(value = "/LoadEnrolledCourse", method = RequestMethod.GET)
@@ -46,16 +80,12 @@ public class ViewEnrolledCourseUiController {
             @RequestParam(defaultValue = "10") int size,
             HttpSession session) {
 
-        User user = (User) session.getAttribute("User");
-
-        System.out.println("User in load enrolled course: " + user);
-        // Fetch enrolled courses with pagination
-        PageRequest pageRequest = PageRequest.of(page, size);
-        Page<Course> coursePage = courseServiceImp.LoadEnrolledCourse(user.getId(), pageRequest);
-        System.out.println("Load all course with userid "+coursePage);
-        if (coursePage.isEmpty()) {
-            return ResponseEntity.noContent().build(); // Return 204 if no courses are found
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
+        // Fetch enrolled courses with pagination
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Math.max(1, Math.min(size, 50)));
+        Page<Course> coursePage = courseServiceImp.LoadEnrolledCourse(user.getId(), pageRequest);
 
         // Prepare the response with paginated data
         Map<String, Object> response = new HashMap<>();
@@ -64,9 +94,7 @@ public class ViewEnrolledCourseUiController {
         response.put("totalPages", coursePage.getTotalPages());
         response.put("totalElements", coursePage.getTotalElements());
 
-        return ResponseEntity.ok(response); // Return 200 with the paginated data
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(response);
     }
-
-
 
 }

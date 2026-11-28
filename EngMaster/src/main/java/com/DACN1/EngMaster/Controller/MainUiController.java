@@ -2,147 +2,100 @@ package com.DACN1.EngMaster.Controller;
 
 import com.DACN1.EngMaster.Models.Course;
 import com.DACN1.EngMaster.Models.User;
-import com.DACN1.EngMaster.Repository.UserRepository;
+import com.DACN1.EngMaster.Services.LearnerDashboardService;
+import com.DACN1.EngMaster.Services.TeacherDashboardService;
+import com.DACN1.EngMaster.Services.VietnameseDictionary;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import java.io.IOException;
 
 @Controller
 @RequestMapping("/MainUI")
 public class MainUiController {
 
-    @Autowired
-    private UserRepository repo;
-    private String role;
+    private final TeacherDashboardService teacherDashboard;
+    private final LearnerDashboardService learnerDashboard;
+    private final VietnameseDictionary vietnameseDictionary;
+
+    public MainUiController(TeacherDashboardService teacherDashboard, LearnerDashboardService learnerDashboard,
+                            VietnameseDictionary vietnameseDictionary) {
+        this.teacherDashboard = teacherDashboard;
+        this.learnerDashboard = learnerDashboard;
+        this.vietnameseDictionary = vietnameseDictionary;
+    }
 
     @GetMapping("/FormLec")
-    public String openForm(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        session.setAttribute("User",user);
-        System.out.println("User in main ui /FormLec "+ user);
-        return "MainUI/FormLec" ;
+    public String openForm(Model model, HttpSession session, HttpServletResponse response) {
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
+            return "redirect:/User/LogIn";
+        }
+        if (!"learner".equals(user.getRole())) return "redirect:/MainUI";
+        response.setHeader("Cache-Control", "no-store");
+        model.addAttribute("user", user);
+        return "MainUI/FormLec";
     }
     @GetMapping("/MakeCourse")
-    public String openMakeCourse(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        Course course = new Course();
-
-        model.addAttribute("Course",course);
-        model.addAttribute("User",user);
-
-        session.setAttribute("Course",course);
-        session.setAttribute("User",user);
-
-        System.out.println("User in main ui /MakeCourse "+ user);
-
-
-        return "MainUI/MakeCourse" ;
+    public String openMakeCourse() {
+        return "redirect:/MainUI/CourseStudio";
     }
 
     @GetMapping("/ManageCourse")
-    public String openManageCourse(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-
-        session.setAttribute("User",user);
-
-        System.out.println("User in main ui /ManageCourse "+ user);
-
-
-        return "MainUI/ManageCourse" ;
+    public String openManageCourse() {
+        return "redirect:/MainUI/CourseStudio?tab=courses";
     }
 
 
 
     @GetMapping
-    public String mainUI(Model model, HttpSession session)
-    {
-        User User = (User) session.getAttribute("User");
-        System.out.println("User in main ui "+ User);
-        System.out.println("model in main ui "+model);
-        if (model == null)
-        {
-            return "User/LogIn";
+    public String mainUI(Model model, HttpSession session,
+                         @RequestParam(defaultValue = "all") String period) {
+        User user = (User) session.getAttribute("User");
+        if (user == null) {
+            return "redirect:/User/LogIn";
         }
-        else {
-            model.addAttribute(User);
-            return "MainUI/MainUI";
+        model.addAttribute("user", user);
+        if ("lecturer".equals(user.getRole())) {
+            boolean thisMonth = "month".equals(period);
+            model.addAttribute("thisMonth", thisMonth);
+            model.addAttribute("overview", teacherDashboard.load(user.getId(), thisMonth));
+            return "MainUI/TeacherDashboard";
         }
+        if ("admin".equals(user.getRole())) {
+            return "redirect:/MainUI/ManageAccount";
+        }
+        boolean learner = "learner".equals(user.getRole());
+        model.addAttribute("learner", learner);
+        model.addAttribute("learningOverview", learner ? learnerDashboard.load(user.getId())
+                : LearnerDashboardService.Overview.empty());
+        return "MainUI/MainUI";
     }
 
-    @GetMapping("/ViewCourse")
-    public String openViewCourse(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-
-        session.setAttribute("User",user);
-
-        System.out.println("User in main ui /ManageCourse "+ user);
-
-
-        return "MainUI/ViewCourse" ;
-    }
-
-    @GetMapping("/ViewCourseDetails")
-    public String openViewCourseDetail(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        Course course =  (Course) session.getAttribute("Course");
-
-        session.setAttribute("User",user);
-        session.setAttribute("Course",course);
-
-
-        System.out.println("User in main ui /ViewCourseDetails "+ user);
-        System.out.println("User in main ui /ViewCourseDetails "+ course);
-
-        return "MainUI/ViewCourseDetails" ;
-    }
-
-
-    @GetMapping("/ViewEnrolledCourse")
-    public String openViewEnrolledCourse(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-
-        session.setAttribute("User",user);
-
-        System.out.println("User in main ui /ManageCourse "+ user);
-
-        return "MainUI/ViewEnrolledCourse" ;
-    }
-
-    @GetMapping("/ViewEnrolledCourseDetails")
-    public String openViewEnrolledCourseDetails(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-
-        session.setAttribute("User",user);
-
-        System.out.println("User in main ui /ManageCourse "+ user);
-
-        return "MainUI/ViewEnrolledCourseDetails" ;
-    }
 
     @GetMapping("/CheckVocab")
-    public String openCheckVocab(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        session.setAttribute("User",user);
+    public String openCheckVocab() {
+        return "redirect:/MainUI?lookup=vocab";
+    }
 
-        return "MainUI/CheckVocab" ;
+    @GetMapping("/CheckVocab/translation")
+    @ResponseBody
+    public ResponseEntity<VietnameseDictionary.Entry> translateVocabulary(
+            @RequestParam String word, HttpSession session) throws IOException {
+        if (!(session.getAttribute("User") instanceof User)) {
+            return ResponseEntity.status(401).build();
+        }
+        String term = word.strip();
+        if (term.isEmpty() || term.length() > 80 || term.codePoints().anyMatch(Character::isISOControl)) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.of(vietnameseDictionary.find(term));
     }
 
     @GetMapping("/CheckGrammar")
@@ -155,54 +108,14 @@ public class MainUiController {
         return "MainUI/CheckGrammar" ;
     }
     @GetMapping("/ChatAI")
-    public String openChatWithAi(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        session.setAttribute("User",user);
-
-        return "MainUI/ChatAI" ;
+    public String openChatWithAi(Model model, HttpSession session) {
+        if (!(session.getAttribute("User") instanceof User user)) {
+            return "redirect:/User/LogIn";
+        }
+        model.addAttribute("user", user);
+        return "MainUI/ChatAI";
     }
 
-    @GetMapping("/TextToVoice")
-    public String OpenTextToVoice(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        session.setAttribute("User",user);
-
-        return "MainUI/TextToVoice" ;
-    }
-
-    @GetMapping("/VoiceToText")
-    public String OpenVoiceToText(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        session.setAttribute("User",user);
-
-        return "MainUI/VoiceToText" ;
-    }
-
-    @GetMapping("/AdminPage")
-    public String OpenAdminPage(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        session.setAttribute("User",user);
-
-        return "MainUI/AdminPage" ;
-    }
-
-    @GetMapping("/ManageAccount")
-    public String OpenManageAccount(Model model, HttpSession session)
-    {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        session.setAttribute("User",user);
-
-        return "MainUI/ManageAccount" ;
-    }
     @GetMapping("/ViewScore")
     public String OpenViewScore(Model model, HttpSession session)
     {

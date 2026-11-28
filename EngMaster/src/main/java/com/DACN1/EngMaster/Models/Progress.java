@@ -1,59 +1,76 @@
 package com.DACN1.EngMaster.Models;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
-@Entity
-@Table(name = "Progress")
+@Document("progress")
 public class Progress {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "progress_id", nullable = false)
     private Long id;
 
-    @Temporal(TemporalType.TIMESTAMP)
+    @Indexed(unique = true, sparse = true)
+    private String enrollmentKey;
+
+    public void setEnrollmentKey(String enrollmentKey) {
+        this.enrollmentKey = enrollmentKey;
+    }
+
     private Date dateStarted; // When progress began
 
-    @Temporal(TemporalType.TIMESTAMP)
     private Date lastAccessed; // Last time the progress was updated
 
-    @Temporal(TemporalType.TIMESTAMP)
     private Date dateCompleted; // When progress was completed (optional)
 
-    @Column()
     private String notes; // Allow users to add custom notes
 
-    @Column(nullable = true)
     private String status; // Progress status
 
-    @ElementCollection
-    @CollectionTable(name = "progress_completed_sessions", joinColumns = @JoinColumn(name = "progress_id"))
-    @Column(name = "session_id")
     private List<Long> completedSessionIds = new ArrayList<>(); // IDs of completed sessions
+    private Map<String, List<String>> completedLessonSkills = new HashMap<>();
 
-    @ElementCollection
-    @CollectionTable(name = "progress_completed_tests", joinColumns = @JoinColumn(name = "progress_id"))
-    @Column(name = "test_id")
+    public List<String> completedSkills(Long lessonId) {
+        return completedLessonSkills == null ? List.of()
+                : completedLessonSkills.getOrDefault(lessonId.toString(), List.of());
+    }
+
     private List<Long> completedTestIds = new ArrayList<>(); // IDs of completed tests
 
-    @Embedded
     private CurrentSessionDetails currentSession;
 
-    @Embedded
     private CurrentTestDetails currentTest;
+    private Map<String, TestResult> testResults = new HashMap<>();
 
-    @ManyToOne
-    @JoinColumn(name = "course_id", nullable = false)
+    public Map<String, TestResult> getTestResults() {
+        return testResults;
+    }
+
+    public record TestResult(int correct, int total) {}
+
+    @Indexed
+    private Long courseId;
+
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ '_id': ?#{#self['courseId']} }")
     @JsonBackReference(value = "course-progresses") // Matches with @JsonManagedReference in Course
     private Course course;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @Indexed
+    private Long userId;
+
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ '_id': ?#{#self['userId']} }")
     @JsonBackReference(value = "user-progresses") // Matches with @JsonManagedReference in User
     private User user;
 
@@ -148,7 +165,17 @@ public class Progress {
     }
 
     public void setUser(User user) {
+        this.userId = user == null ? null : user.getId();
         this.user = user;
+    }
+
+    public Long getCourseId() {
+        return courseId;
+    }
+
+    @JsonIgnore
+    public Long getUserId() {
+        return userId;
     }
 
     public Course getCourse() {
@@ -156,6 +183,7 @@ public class Progress {
     }
 
     public void setCourse(Course course) {
+        this.courseId = course == null ? null : course.getId();
         this.course = course;
     }
 

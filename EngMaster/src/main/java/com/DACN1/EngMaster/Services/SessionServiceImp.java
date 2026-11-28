@@ -3,6 +3,7 @@ package com.DACN1.EngMaster.Services;
 import com.DACN1.EngMaster.Models.Course;
 import com.DACN1.EngMaster.Models.Session;
 import com.DACN1.EngMaster.Repository.SessionRepository;
+import com.DACN1.EngMaster.Repository.MongoCascadeDelete;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -10,13 +11,13 @@ import java.util.Optional;
 
 @Service
 public class SessionServiceImp implements SessionService {
+    private final MongoCascadeDelete cascadeDelete;
     private final SessionRepository repo;
-    private final CourseServiceImp courseServiceImp;
 
     @Autowired
-    public SessionServiceImp(SessionRepository repo,CourseServiceImp courseServiceImp) {
+    public SessionServiceImp(SessionRepository repo, MongoCascadeDelete cascadeDelete) {
+        this.cascadeDelete = cascadeDelete;
         this.repo = repo;
-        this.courseServiceImp = courseServiceImp;
     }
 
 
@@ -26,8 +27,8 @@ public class SessionServiceImp implements SessionService {
         System.out.println("Course before saved: "+course);
         System.out.println("Session before saved: "+session);
         try {
+            session.setCourse(course);
             repo.save(session);
-            courseServiceImp.UpdateSessionCourse(course.getId(),session);
             System.out.println("Saved session: " + session);
             System.out.println("Updated course: " + course);
             return true;
@@ -87,7 +88,7 @@ public class SessionServiceImp implements SessionService {
         try
         {
             if (repo.existsById(id)) {
-                repo.deleteById(id);
+                cascadeDelete.session(id);
                 return true;
             }
             else return false;

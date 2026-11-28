@@ -5,26 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>View Score</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
-    <link  rel="stylesheet" th:href="@{/css/MainUiCss/ViewScore.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewScore.css}">
 </head>
 <body>
 <div class="score-card">
     <div class="trophy">
         <i class="ri-trophy-fill"></i>
     </div>
-    <h1>Congratulations!</h1>
-    <div class="points">You've scored <strong>+80 points</strong></div>
+    <h1>Test results</h1>
+    <div class="points" role="status">No test result in this tab.</div>
     <div class="score-details">
         <div class="total">
-            <span>10</span>
+            <span>—</span>
             Total Questions
         </div>
         <div class="correct">
-            <span>08</span>
+            <span>—</span>
             Correct
         </div>
         <div class="wrong">
-            <span>02</span>
+            <span>—</span>
             Wrong
         </div>
     </div>
@@ -33,9 +33,9 @@
             <i class="ri-restart-line"></i>
             <span>Retry</span>
         </button>
-        <button class="back-button" onclick="window.location.href='/MainUI'">
+        <button class="back-button" type="button">
             <i class="ri-arrow-go-back-line"></i>
-            <span>Back To MainUI</span>
+            <span th:text="${param.courseId != null ? 'Về khóa học' : 'Back to Dashboard'}">Back to Dashboard</span>
         </button>
     </div>
 

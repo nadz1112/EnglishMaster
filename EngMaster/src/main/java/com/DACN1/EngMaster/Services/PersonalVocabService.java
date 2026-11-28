@@ -3,18 +3,28 @@ package com.DACN1.EngMaster.Services;
 import com.DACN1.EngMaster.Models.PersonalVocab;
 import com.DACN1.EngMaster.Models.User;
 import com.DACN1.EngMaster.Repository.PersonalVocabRepository;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.aggregation.AggregationUpdate;
+import org.springframework.data.mongodb.core.aggregation.BooleanOperators;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 @Service
 public class PersonalVocabService {
 
     private final PersonalVocabRepository repo;
+    private final MongoTemplate mongo;
 
-    public PersonalVocabService(PersonalVocabRepository repo) {
+    public PersonalVocabService(PersonalVocabRepository repo, MongoTemplate mongo) {
         this.repo = repo;
+        this.mongo = mongo;
     }
 
     public List<PersonalVocab> getNotebook(Long userId, String topic, String query, String status) {
@@ -34,9 +44,9 @@ public class PersonalVocabService {
                 }
             }
             if (query != null && !query.isBlank()) {
-                String q = query.trim().toLowerCase();
-                String w = item.getWord() != null ? item.getWord().toLowerCase() : "";
-                String m = item.getMeaningVi() != null ? item.getMeaningVi().toLowerCase() : "";
+                String q = query.trim().toLowerCase(Locale.ROOT);
+                String w = item.getWord() != null ? item.getWord().toLowerCase(Locale.ROOT) : "";
+                String m = item.getMeaningVi() != null ? item.getMeaningVi().toLowerCase(Locale.ROOT) : "";
                 if (!w.contains(q) && !m.contains(q)) {
                     return false;
                 }
@@ -47,7 +57,7 @@ public class PersonalVocabService {
 
     public Set<String> getSavedWordsLowercase(Long userId) {
         return repo.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(v -> v.getWord() == null ? "" : v.getWord().trim().toLowerCase())
+                .map(v -> v.getWord() == null ? "" : v.getWord().trim().toLowerCase(Locale.ROOT))
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toSet());
     }
@@ -57,12 +67,10 @@ public class PersonalVocabService {
         if (rawWord.isBlank()) {
             throw new IllegalArgumentException("Thiếu từ vựng tiếng Anh (word)");
         }
-        String word = rawWord.trim().toLowerCase();
+        String word = rawWord.toLowerCase(Locale.ROOT);
 
-        PersonalVocab entity = repo.findByUserIdAndWordIgnoreCase(user.getId(), word)
-                .orElseGet(PersonalVocab::new);
-
-        entity.setUser(user);
+        var entity = new PersonalVocab();
+        entity.setUserId(user.getId());
         entity.setWord(word);
         entity.setIpa(defaultIfBlank(strVal(payload.get("ipa")), "N/A"));
         entity.setPartOfSpeech(defaultIfBlank(strVal(payload.get("part_of_speech")), "noun"));
@@ -103,7 +111,21 @@ public class PersonalVocabService {
             }
         }
 
-        return repo.save(entity);
+        var query = Query.query(where("userId").is(user.getId()).and("word").is(word));
+        var update = new Update().set("ipa", entity.getIpa()).set("partOfSpeech", entity.getPartOfSpeech())
+                .set("meaningVi", entity.getMeaningVi()).set("exampleEn", entity.getExampleEn())
+                .set("exampleVi", entity.getExampleVi()).set("topic", entity.getTopic())
+                .set("topicLabel", entity.getTopicLabel()).set("confidence", entity.getConfidence());
+        var options = FindAndModifyOptions.options().returnNew(true);
+        var existing = mongo.findAndModify(query, update, options, PersonalVocab.class);
+        if (existing != null) return existing;
+        try {
+            return repo.insert(entity);
+        } catch (DuplicateKeyException race) {
+            var updated = mongo.findAndModify(query, update, options, PersonalVocab.class);
+            if (updated == null) throw race;
+            return updated;
+        }
     }
 
     public List<PersonalVocab> saveBatch(User user, List<Map<String, Object>> items) {
@@ -120,22 +142,14 @@ public class PersonalVocabService {
     }
 
     public Optional<PersonalVocab> toggleMastered(Long id, Long userId) {
-        Optional<PersonalVocab> found = repo.findByIdAndUserId(id, userId);
-        if (found.isPresent()) {
-            PersonalVocab vocab = found.get();
-            vocab.setMastered(!vocab.isMastered());
-            return Optional.of(repo.save(vocab));
-        }
-        return Optional.empty();
+        var query = Query.query(where("_id").is(id).and("userId").is(userId));
+        var update = AggregationUpdate.update().set("mastered").toValue(BooleanOperators.Not.not("mastered"));
+        return Optional.ofNullable(mongo.findAndModify(query, update,
+                FindAndModifyOptions.options().returnNew(true), PersonalVocab.class));
     }
 
     public boolean deleteWord(Long id, Long userId) {
-        Optional<PersonalVocab> found = repo.findByIdAndUserId(id, userId);
-        if (found.isPresent()) {
-            repo.delete(found.get());
-            return true;
-        }
-        return false;
+        return repo.deleteByIdAndUserId(id, userId) > 0;
     }
 
     private String strVal(Object val) {

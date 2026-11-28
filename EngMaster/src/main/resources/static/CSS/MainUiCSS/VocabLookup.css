@@ -1,0 +1,51 @@
+.vocab-launch {
+    display: grid; gap: 10px; padding: 0; background: transparent;
+    color: #000; border: 0; text-align: left; cursor: pointer;
+}
+.vocab-launch strong { font-size: 1.17rem; }
+.vocab-launch span { font-size: .9rem; }
+
+.vocab-dialog {
+    box-sizing: border-box; width: min(690px, calc(100% - 30px)); max-height: calc(100% - 28px);
+    padding: 22px; color: #12214b; background: #fff; border: 1px solid #d9e4fa;
+    border-radius: 18px; font: 14px/1.55 "Segoe UI", system-ui, sans-serif;
+    box-shadow: 0 20px 55px #152a5e42;
+}
+.vocab-dialog::backdrop { background: #12235070; }
+.vocab-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.vocab-heading h2 { margin: 0; font-size: 20px; }
+.vocab-close {
+    width: 34px; height: 34px; padding: 0; color: #12214b; background: #edf2fe;
+    border: 0; border-radius: 50%; font-size: 22px; cursor: pointer;
+}
+.vocab-form { display: flex; gap: 9px; margin: 15px 0 10px; }
+.vocab-form input {
+    min-width: 0; flex: 1; padding: 9px 11px; color: #12214b; background: #fff;
+    border: 1px solid #bdcdef; border-radius: 8px; font: inherit;
+}
+.vocab-form button, .vocab-audio {
+    padding: 8px 13px; border: 0; border-radius: 8px;
+    color: #fff; background: #174cd3; font: inherit; font-weight: 650; cursor: pointer;
+}
+.vocab-audio { color: #17409c; background: #e6efff; }
+.vocab-form button:hover { background: #143cad; }
+.vocab-close:hover, .vocab-audio:hover { background: #dce8fe; }
+.vocab-dialog :focus-visible { outline: 2px solid #3066ed; outline-offset: 2px; }
+#vocab-status { margin: 10px 0 0; color: #425481; }
+#vocab-status:empty, .vocab-result:empty, .vocab-pronunciation:empty { display: none; }
+.vocab-result { margin-top: 14px; padding: 14px 16px; background: #f6f8fe; border: 1px solid #e1e9fa; border-radius: 11px; }
+.vocab-result h3, .vocab-result h4 { margin: 0; }
+.vocab-result h3 { font-size: 23px; overflow-wrap: anywhere; }
+.vocab-result h4 { font-size: 16px; }
+.vocab-muted, .vocab-playback-status, .vocab-example { color: #4d5e84; }
+.vocab-muted { margin: 4px 0; }
+.vocab-pronunciation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+.vocab-ipa { color: #2253b3; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.vocab-section { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e1e9fa; }
+.vocab-part { margin: 7px 0 2px; color: #254181; font-weight: 650; }
+.vocab-section :is(ul, ol) { margin: 2px 0 7px; padding-inline-start: 25px; }
+.vocab-section li { margin-bottom: 3px; overflow-wrap: anywhere; }
+.vocab-english summary { font-weight: 650; cursor: pointer; }
+.vocab-example { display: block; font-style: italic; }
+.vocab-credit { margin: 9px 0 0; color: #4d5e84; font-size: 12px; }
+.vocab-credit a { color: #17409c; text-decoration: underline; }

@@ -1,119 +1,65 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const courseId = localStorage.getItem("CourseId")
-    fetch(`/LoadSelectedCourse/${courseId}`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json"
-        },
-    })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
+(() => {
+    const tabs = [...document.querySelectorAll('[data-preview-tab]')];
+    const skills = [...document.querySelectorAll('[data-skill]')];
+    const units = [...document.querySelectorAll('.preview-unit')];
+    const expand = document.getElementById('preview-expand');
+    const noUnits = document.getElementById('preview-no-units');
+    const unitHeading = document.getElementById('preview-unit-heading');
+    const headingLabel = document.getElementById('unit-heading-label');
+    const unitList = document.getElementById('preview-units');
+    const tests = document.getElementById('preview-tests');
+    const toggle = document.querySelector('.menu-toggle');
+
+    function showPanel(panel) {
+        for (const tab of tabs) {
+            const active = tab.dataset.previewTab === panel;
+            tab.classList.toggle('is-active', active);
+            tab.setAttribute('aria-pressed', String(active));
+            document.getElementById('preview-' + tab.dataset.previewTab).hidden = !active;
+        }
+    }
+
+    function visibleUnits() {
+        return units.filter(unit => !unit.hidden);
+    }
+
+    function updateExpand() {
+        if (!expand) return;
+        const shown = visibleUnits();
+        expand.hidden = shown.length === 0;
+        expand.textContent = shown.every(unit => unit.open) ? 'Thu gọn tất cả' : 'Mở rộng tất cả';
+    }
+
+    for (const tab of tabs) tab.addEventListener('click', () => showPanel(tab.dataset.previewTab));
+    for (const button of skills) {
+        button.addEventListener('click', () => {
+            const skill = button.dataset.skill;
+            for (const item of skills) {
+                const active = item === button;
+                item.classList.toggle('is-active', active);
+                item.setAttribute('aria-pressed', String(active));
             }
-            return response.json();  // Parse JSON response
-        })
-        .then(data => {
-            console.log("Fetched courses data:", data);
-            localStorage.clear();
-           // displayCourses(courses); // Display all courses initially
-            initializeCoursePage(data);
-        })
-        .catch(error => console.error('Error fetching data:', error));
-
-});
-
-
-
-// Function to initialize the page
-function initializeCoursePage(courseDetails) {
-    if (!courseDetails.description) {
-        courseDetails.description = "Short description of course";
+            const showTests = skill === 'tests';
+            unitHeading.hidden = unitList.hidden = showTests;
+            tests.hidden = !showTests;
+            for (const unit of units) {
+                unit.hidden = skill !== 'all' && !(unit.dataset.skills || '').split(' ').includes(skill);
+            }
+            headingLabel.textContent = skill === 'all' ? 'Danh sách Unit' : 'Unit có phần ' + button.textContent.trim();
+            noUnits.hidden = showTests || visibleUnits().length > 0;
+            updateExpand();
+            showPanel('content');
+            if (toggle.getAttribute('aria-expanded') === 'true') {
+                toggle.click();
+                toggle.focus();
+            }
+        });
     }
-
-    // Set basic course info
-    document.getElementById('courseName').textContent = courseDetails.courseName;
-    document.getElementById('author').textContent = courseDetails.author;
-    document.getElementById('dateCreated').textContent = new Date(courseDetails.dateCreated).toLocaleDateString();
-    document.getElementById('difficulty').textContent = courseDetails.difficulty;
-    document.getElementById('level').textContent = courseDetails.level;
-    document.getElementById('status').textContent = courseDetails.status ? 'Enrolled' : 'Not yet enroll';
-    document.getElementById('description').textContent = courseDetails.description;
-
-    const statusElement = document.getElementById('status');
-    const enrollButton = document.getElementById('enrollButton');
-
-    if (courseDetails.status) {
-        statusElement.textContent = 'Enrolled';
-        enrollButton.style.display = 'none';
-    } else {
-        statusElement.textContent = 'Not yet enroll';
-        enrollButton.style.display = 'block';
-    }
-
-    // Add click handler for activate button
-    enrollButton.addEventListener('click', function() {
-        courseDetails.status = true;
-        statusElement.textContent = 'Enrolled';
-        enrollButton.style.display = 'none';
-        console.log("Enrolled in",courseDetails.id,courseDetails.courseName);
-        enrollInCourse(courseDetails.id);
-
+    for (const unit of units) unit.addEventListener('toggle', updateExpand);
+    expand?.addEventListener('click', () => {
+        const shown = visibleUnits();
+        const open = shown.some(unit => !unit.open);
+        for (const unit of shown) unit.open = open;
+        updateExpand();
     });
-    // Render sessions
-    const sessionsList = document.getElementById('sessionsList');
-    sessionsList.innerHTML = courseDetails.session.map(session => `
-                <div class="session-item" onclick="">
-                    <span class="session-number">${session.ordinalNumbers}</span>
-                    <span class="session-name">${session.sessionName}</span>
-                </div>
-            `).join('');
-
-    // Render tests
-    const testsList = document.getElementById('testsList');
-    testsList.innerHTML = courseDetails.tests.map(test => `
-                <div class="test-item">
-                    <div class="test-header">
-                        <span class="test-name">${test.testName}</span>
-                        <span class="test-number">Test ${test.testNumber}</span>
-                    </div>
-                    <div class="test-details">
-                        Number of Questions: ${test.quizz.length}
-                    </div>
-                </div>
-            `).join('');
-}
-
-function enrollInCourse(CourseId)
-{
-    const statusElement = document.getElementById('status');
-    const enrollButton = document.getElementById('enrollButton');
-
-    fetch(`/EnrollInCourse/${CourseId}`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-    }).then(response =>
-    {
-       if(response.ok)
-       {
-           return response.json()
-       }
-       else
-       {
-
-           statusElement.textContent = 'Not yet enroll';
-           enrollButton.style.display = 'block';
-
-           throw new Error(`HTTP error! Status: ${response.status}`);
-       }
-    }).then(data=>
-    {
-            statusElement.textContent = 'Enrolled';
-            enrollButton.style.display = 'none';
-
-            console.log("Enrolled")
-    })
-
-}
-
+})();

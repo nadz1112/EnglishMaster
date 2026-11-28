@@ -1,49 +1,48 @@
 package com.DACN1.EngMaster.Models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
-@Entity
-@Table(name = "BecomeLecRequest")
+@Document("become_lec_request")
 public class BecomeLecRequest {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "request_id", nullable = false)
     private Long id;
 
-    @Column(name = "full_name", nullable = false)
     private String fullName;
 
-    @Column(name = "email", nullable = false)
     private String email;
 
-    @Column(name = "phone", nullable = false)
     private String phone;
 
-    @Column(name = "degree", nullable = false)
     private String degree;
 
-    @Column(name = "experience", nullable = false)
     private int experience;
 
-    @Lob
-    @Column(name = "cv_file", columnDefinition = "LONGBLOB")
     private byte[] cvFile; // Stores the CV as a binary file
 
-    @Column(name = "cover_letter", columnDefinition = "TEXT")
     private String coverLetter;
+    private String specialization;
+    private String certifications;
 
 
-    @ManyToOne(fetch = FetchType.LAZY) // This indicates a foreign key to User in BecomeLecRequest
-    @JoinColumn(name = "user_id", referencedColumnName = "user_id") // This is the foreign key column in BecomeLecRequest
+    @Indexed
+    private Long userId;
+
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ '_id': ?#{#self['userId']} }")
     private User user;
 
     @JsonProperty("userId") // This will expose only the user ID in the JSON output
     public Long getUserId() {
-        return user != null ? user.getId() : null;
+        return userId;
     }
 
     public void setUser(User user) {
+        this.userId = user == null ? null : user.getId();
         this.user = user;
     }
 
@@ -110,5 +109,21 @@ public class BecomeLecRequest {
 
     public void setCoverLetter(String coverLetter) {
         this.coverLetter = coverLetter;
+    }
+
+    public String getSpecialization() {
+        return specialization;
+    }
+
+    public void setSpecialization(String specialization) {
+        this.specialization = specialization;
+    }
+
+    public String getCertifications() {
+        return certifications;
+    }
+
+    public void setCertifications(String certifications) {
+        this.certifications = certifications;
     }
 }

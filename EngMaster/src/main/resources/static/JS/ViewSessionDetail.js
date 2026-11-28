@@ -1,24 +1,22 @@
-const courseId = localStorage.getItem("courseId");
+const courseId = window.activeCourseId ?? localStorage.getItem("courseId");
 let sessionData;
 const FlCard = document.getElementById("FlashCardButton");
 FlCard.addEventListener('click', () => {
-    window.location.href="/MainUI/FlashCard";
+    const query = new URLSearchParams({ courseId, lessonId: sessionData.id });
+    window.location.href = FlCard.dataset.deckUrl + '?' + query;
 });
 function initializePage() {
     // Retrieve session data from local storage
-    const sessionDataJSON = localStorage.getItem('Session');
-    if (!sessionDataJSON) {
-        console.error("Session data not found in local storage.");
-        return;
-    }
-
     try {
-        sessionData = JSON.parse(sessionDataJSON);
-        console.log(sessionData);
-        console.log(courseId);
+        sessionData = window.activeLesson ?? JSON.parse(localStorage.getItem('Session'));
+        if (!sessionData) {
+            return;
+        }
         // Populate session details
         document.getElementById('sessionName').querySelector('span').textContent = sessionData.sessionName || 'N/A';
         document.getElementById('sessionNumber').querySelector('span').textContent = sessionData.ordinalNumbers || 'N/A';
+        renderLessonMaterial(sessionData);
+        const exercises = loadLessonExercises(courseId, sessionData.id);
 
         // Populate vocabulary list
         const vocabularyList = document.getElementById('vocabularyList');
@@ -31,13 +29,14 @@ function initializePage() {
                 li.className = 'vocab-item item';
                 li.innerHTML = `
                     <div class="cover">Click to Reveal</div>
-                    <div class="hidden-content">
-                        <strong>${vocab.vocabulary}</strong> (${vocab.phonetic || 'N/A'}): 
-                        <span>${vocab.meaning || 'N/A'}</span>
-                    </div>`;
+                    <div class="hidden-content"><strong></strong> <span></span></div>`;
+                li.querySelector('strong').textContent = vocab.vocabulary;
+                li.querySelector('span').textContent = `(${vocab.phonetic || 'N/A'}): ${vocab.meaning || 'N/A'}`;
                 vocabularyList.appendChild(li);
             });
-            localStorage.setItem("Vocab", JSON.stringify(sessionData.vocab));
+            if (courseId && sessionData.id) {
+                FlCard.style.display = 'block';
+            }
         } else {
             vocabularyList.innerHTML = '<li>No vocabulary available.</li>';
         }
@@ -52,11 +51,15 @@ function initializePage() {
                 li.innerHTML = `
                     <div class="cover">Click to Reveal</div>
                     <div class="hidden-content">
-                        <strong>${grammar.grammarname}</strong>: 
-                        <span>${grammar.formula || 'N/A'}</span><br>
-                        <em>Example:</em> <span>${grammar.example || 'N/A'}</span><br>
-                        <em>Usage:</em> <span>${grammar.usage || 'N/A'}</span>
+                        <strong></strong>: <span></span><br>
+                        <em>Example:</em> <span></span><br>
+                        <em>Usage:</em> <span></span>
                     </div>`;
+                li.querySelector('strong').textContent = grammar.grammarname;
+                const [formula, example, usage] = li.querySelectorAll('span');
+                formula.textContent = grammar.formula || 'N/A';
+                example.textContent = grammar.example || 'N/A';
+                usage.textContent = grammar.usage || 'N/A';
                 grammarList.appendChild(li);
             });
         } else {
@@ -65,11 +68,53 @@ function initializePage() {
 
         // Add reveal effect to items
         addRevealEffect();
-
-
+        checkAllRevealed();
+        const skill = new URLSearchParams(location.search).get('skill');
+        if (['listening', 'reading', 'vocabulary', 'grammar'].includes(skill)) {
+            const section = document.getElementById(skill + 'Material');
+            const reveal = () => {
+                section.hidden = false;
+                section.scrollIntoView({block: 'start'});
+            };
+            if (section.hidden && exercises) exercises.then(reveal);
+            else reveal();
+        }
     } catch (error) {
         console.error("Error parsing session data:", error);
     }
+}
+
+function renderLessonMaterial(lesson) {
+    const audio = document.getElementById('lessonAudio');
+    const listening = document.getElementById('listeningMaterial');
+    const externalLink = /^https:\/\//i.test(lesson.audioUrl || '') ? lesson.audioUrl : '';
+    const uploadedLink = lesson.audioUploaded && courseId && lesson.id
+        ? `${listening.dataset.courseRoot}/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lesson.id)}/audio`
+        : '';
+    if (uploadedLink || externalLink) {
+        audio.src = uploadedLink || externalLink;
+        audio.hidden = false;
+    }
+
+    document.getElementById('lessonTranscript').textContent = lesson.transcript || '';
+    listening.hidden = audio.hidden && !lesson.transcript;
+    if (audio.hidden && lesson.transcript && 'speechSynthesis' in window) {
+        const button = document.getElementById('readTranscript');
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            const utterance = new SpeechSynthesisUtterance(lesson.transcript);
+            utterance.lang = 'en-US';
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utterance);
+        });
+    }
+
+    document.getElementById('lessonPassage').textContent = lesson.passage || '';
+    document.getElementById('lessonReadingTranslation').textContent = lesson.readingTranslation || '';
+    document.getElementById('readingTranslation').hidden = !lesson.readingTranslation;
+    document.getElementById('lessonReadingPrompt').textContent = lesson.readingPrompt || '';
+    document.getElementById('readingMaterial').hidden =
+        !lesson.passage && !lesson.readingTranslation && !lesson.readingPrompt;
 }
 
 function addRevealEffect() {
@@ -93,8 +138,6 @@ function checkAllRevealed() {
 
     if (allRevealed) {
 
-        document.getElementById("FlashCardButton").style.display= "block";
-
         document.getElementById("completeSessionBtn").style.display= "block";
         document.getElementById("completeSessionBtn").addEventListener("click", completeSession);
 
@@ -114,10 +157,8 @@ function completeSession()
         }
         return response.text();
     })
-        .then((data) => {
-        console.log(courseId)
-        localStorage.setItem("CourseId",courseId);
-        window.location.href = "/MainUI/ViewEnrolledCourseDetails";
+        .then(() => {
+            window.location.href = "/MainUI/ViewEnrolledCourseDetails?" + new URLSearchParams({courseId});
         })
         .catch((error) => console.error("Error:", error));
 
