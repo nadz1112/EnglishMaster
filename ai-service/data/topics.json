@@ -1,0 +1,100 @@
+{
+  "topics": [
+    {
+      "id": "classroom",
+      "label": "Phòng học",
+      "icon": "🏫",
+      "color_bgr": [235, 130, 50],
+      "description": "Đồ dùng học tập, thiết bị lớp học & văn phòng phẩm",
+      "words": [
+        "pen", "pencil", "notebook", "book", "backpack",
+        "whiteboard", "blackboard", "desk", "chair", "table",
+        "ruler", "eraser", "scissors", "laptop", "computer monitor",
+        "keyboard", "mouse", "calculator", "marker", "clock",
+        "glasses", "bottle", "paper", "folder", "projector"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "label": "Nhà bếp",
+      "icon": "🍳",
+      "color_bgr": [60, 175, 75],
+      "description": "Dụng cụ nấu ăn, đồ uống, thiết bị bếp & thực phẩm",
+      "words": [
+        "cup", "mug", "bottle", "bowl", "plate",
+        "spoon", "fork", "knife", "frying pan", "pot",
+        "kettle", "microwave", "refrigerator", "oven", "toaster",
+        "stove", "sink", "cutting board", "blender", "apple",
+        "banana", "orange", "bread", "egg", "coffee",
+        "glass", "wine glass", "teapot"
+      ]
+    },
+    {
+      "id": "bedroom",
+      "label": "Phòng ngủ",
+      "icon": "🛏️",
+      "color_bgr": [190, 90, 155],
+      "description": "Nội thất phòng ngủ, đồ dùng nghỉ ngơi & sinh hoạt cá nhân",
+      "words": [
+        "bed", "pillow", "blanket", "lamp", "wardrobe",
+        "closet", "mirror", "curtain", "alarm clock", "slippers",
+        "fan", "air conditioner", "nightstand", "bookshelf", "dresser",
+        "rug", "mattress", "towel", "hanger", "teddy bear",
+        "chair", "desk"
+      ]
+    },
+    {
+      "id": "vehicles",
+      "label": "Phương tiện",
+      "icon": "🚗",
+      "color_bgr": [45, 120, 240],
+      "description": "Phương tiện giao thông đường bộ, đường thủy, hàng không & an toàn",
+      "words": [
+        "car", "motorcycle", "bicycle", "bus", "truck",
+        "train", "airplane", "boat", "ship", "helicopter",
+        "taxi", "van", "scooter", "helmet", "traffic light",
+        "stop sign", "wheel", "tire", "ambulance", "fire truck"
+      ]
+    }
+  ],
+  "general_topic": {
+    "id": "general",
+    "label": "Đời sống & Khác",
+    "icon": "🌍",
+    "color_bgr": [120, 120, 120],
+    "description": "Con người, trang phục, động vật, thiên nhiên & đồ vật thường ngày"
+  },
+  "aliases": {
+    "mobile phone": "cell phone",
+    "telephone": "cell phone",
+    "television": "tv",
+    "coffee cup": "cup",
+    "kitchen knife": "knife",
+    "computer keyboard": "keyboard",
+    "computer mouse": "mouse",
+    "houseplant": "potted plant",
+    "couch": "sofa",
+    "footwear": "shoe",
+    "trousers": "pants",
+    "tableware": "plate",
+    "office supplies": "pen",
+    "bookcase": "bookshelf",
+    "wall clock": "clock",
+    "ceiling fan": "fan",
+    "mechanical fan": "fan",
+    "microwave oven": "microwave",
+    "gas stove": "stove",
+    "kitchen appliance": "blender",
+    "drinking straw": "glass",
+    "human face": "face",
+    "man": "person",
+    "woman": "person",
+    "boy": "person",
+    "girl": "person",
+    "automobile": "car",
+    "motorbike": "motorcycle",
+    "aeroplane": "airplane",
+    "bicycle helmet": "helmet",
+    "sunglasses": "glasses"
+  }
+}

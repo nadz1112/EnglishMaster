@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sổ tay từ vựng – EngMaster</title>
+    <link th:href="@{/CSS/MainUiCSS/Notebook.css}" rel="stylesheet"/>
+</head>
+<body>
+<header>
+    <div class="logo">
+        <a href="/MainUI" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:white;">
+            <img th:src="@{/img/logo.png}" alt="Logo"/>
+            <span style="font-weight:700;font-size:1.1rem;">MasterEnglish Notebook</span>
+        </a>
+    </div>
+    <div class="header-actions">
+        <a href="/MainUI/ImageDetection" class="nav-pill">Nhận diện ảnh AI</a>
+        <button type="button" id="flashcard-btn" class="nav-pill flashcard">Ôn tập Flashcard</button>
+        <button type="button" onclick="window.location.href='/MainUI'" class="nav-pill back">← Trang chủ</button>
+    </div>
+</header>
+
+<main class="notebook-main">
+    <div class="hero-row">
+        <div>
+            <h1>Sổ tay từ vựng cá nhân</h1>
+            <p class="subtitle">Quản lý từ vựng thu thập từ nhận diện hình ảnh theo ngữ cảnh & ôn tập nhanh với Flashcard</p>
+        </div>
+        <div class="stats-row">
+            <div class="stat-box"><strong id="stat-total">0</strong><span>Tổng từ</span></div>
+            <div class="stat-box learning"><strong id="stat-learning">0</strong><span>Đang học</span></div>
+            <div class="stat-box mastered"><strong id="stat-mastered">0</strong><span>Đã thuộc</span></div>
+        </div>
+    </div>
+
+    <section class="filter-bar">
+        <input type="search" id="search-input" placeholder="Tìm kiếm từ tiếng Anh hoặc nghĩa tiếng Việt..."/>
+        <select id="topic-filter">
+            <option value="all">Tất cả chủ đề</option>
+            <option value="classroom">Phòng học</option>
+            <option value="kitchen">Nhà bếp</option>
+            <option value="bedroom">Phòng ngủ</option>
+            <option value="vehicles">Phương tiện</option>
+            <option value="general">Đời sống & Khác</option>
+        </select>
+        <select id="status-filter">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="learning">Đang học</option>
+            <option value="mastered">Đã thuộc</option>
+        </select>
+    </section>
+
+    <div id="notebook-grid" class="notebook-grid"></div>
+</main>
+
+<script th:src="@{/JS/Notebook.js}"></script>
+</body>
+</html>

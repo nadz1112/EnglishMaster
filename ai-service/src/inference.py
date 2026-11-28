@@ -1,178 +1,246 @@
 # ============================================================
 # FILE: src/inference.py
-# MỤC ĐÍCH: Nhận diện đồ vật trong ảnh bằng model đã train
-#           Trả về kết quả dưới dạng JSON cho web frontend
+# MỤC ĐÍCH: Nhận diện đồ vật đa lớp bằng Hybrid YOLOv8 OIV7
+#           (601 classes) + YOLO-World (Open-Vocabulary theo
+#           chủ đề & từ khóa tùy chọn), quản lý VRAM RTX 3050,
+#           làm giàu từ vựng và phân nhóm theo chủ đề.
 # ============================================================
+
+import base64
+import gc
+import threading
+import time
+from pathlib import Path
 
 import cv2
 import numpy as np
-import base64
-import json
-import time
-from pathlib import Path
-from ultralytics import YOLO
+import torch
+from ultralytics import YOLO, YOLOWorld
 
-# ---- LOAD MODEL MỘT LẦN KHI KHỞI ĐỘNG (tránh load lại mỗi request) ----
-_model = None
+from vocab_enricher import enrich_word, get_topic_meta, get_world_classes
 
-def get_model(model_path="./ai-service/models/best.pt"):
+BASE_DIR = Path(__file__).resolve().parent.parent
+MODELS_DIR = BASE_DIR / "models"
+
+OIV7_WEIGHTS = MODELS_DIR / "yolov8s-oiv7.pt"
+WORLD_WEIGHTS = MODELS_DIR / "yolov8s-worldv2.pt"
+
+_model_lock = threading.Lock()
+_active_key = None
+_active_model = None
+_world_classes_sig = None
+
+
+def get_device():
+    return 0 if torch.cuda.is_available() else "cpu"
+
+
+def get_active_model(mode="oiv7", topic="all", custom_words=None):
     """
-    Singleton pattern: chỉ load model một lần, tái sử dụng cho mọi request.
-    Nếu chưa có best.pt (chưa train xong), dùng model mặc định của Ultralytics.
+    Chỉ giữ 1 model active trên GPU tại một thời điểm để bảo vệ VRAM 4GB.
     """
-    global _model
-    if _model is None:
-        if Path(model_path).exists():
-            print(f"[MODEL] Đang load: {model_path}")
-            _model = YOLO(model_path)
+    global _active_key, _active_model, _world_classes_sig
+
+    normalized_mode = "world" if str(mode).lower() == "world" else "oiv7"
+    target_classes = get_world_classes(topic=topic, custom_words=custom_words) if normalized_mode == "world" else None
+    classes_sig = tuple(target_classes) if target_classes is not None else None
+
+    if _active_key != normalized_mode or _active_model is None:
+        if _active_model is not None:
+            del _active_model
+            _active_model = None
+            _world_classes_sig = None
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
+        if normalized_mode == "world":
+            weight_path = str(WORLD_WEIGHTS) if WORLD_WEIGHTS.exists() else "yolov8s-worldv2.pt"
+            print(f"[MODEL] Loading YOLO-World: {weight_path}")
+            _active_model = YOLOWorld(weight_path)
+            _active_key = "world"
         else:
-            # Fallback: dùng model pre-trained của Ultralytics
-            print("[MODEL] Không tìm thấy best.pt, dùng yolov8n.pt mặc định")
-            _model = YOLO("yolov8n.pt")
-    return _model
+            weight_path = str(OIV7_WEIGHTS) if OIV7_WEIGHTS.exists() else "yolov8s-oiv7.pt"
+            print(f"[MODEL] Loading YOLOv8-OIV7 (601 classes): {weight_path}")
+            _active_model = YOLO(weight_path)
+            _active_key = "oiv7"
+
+    if normalized_mode == "world" and classes_sig and _world_classes_sig != classes_sig:
+        _active_model.set_classes(list(classes_sig))
+        _world_classes_sig = classes_sig
+
+    model_used = "yolov8s-worldv2.pt" if normalized_mode == "world" else "yolov8s-oiv7.pt"
+    return _active_model, model_used, normalized_mode
 
 
 def decode_base64_image(base64_str):
-    """
-    Chuyển ảnh từ chuỗi base64 (gửi từ browser) về numpy array (OpenCV).
-    """
-    # Xóa phần header "data:image/jpeg;base64," nếu có
     if "," in base64_str:
-        base64_str = base64_str.split(",")[1]
-
+        base64_str = base64_str.split(",", 1)[1]
     img_bytes = base64.b64decode(base64_str)
     img_array = np.frombuffer(img_bytes, np.uint8)
-    img       = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
-
-    return img
+    return cv2.imdecode(img_array, cv2.IMREAD_COLOR)
 
 
 def encode_image_to_base64(img):
-    """
-    Chuyển ảnh numpy array (đã vẽ bounding box) về base64 để gửi về browser.
-    """
-    _, buffer  = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    _, buffer = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 85])
     b64_string = base64.b64encode(buffer).decode("utf-8")
     return f"data:image/jpeg;base64,{b64_string}"
 
 
 def draw_detections(img, detections):
-    """
-    Vẽ bounding box, tên class và confidence score lên ảnh.
-    """
+    """Vẽ bounding box với màu sắc theo chủ đề học tập."""
     for det in detections:
         x1, y1, x2, y2 = det["bbox"]
-        label      = det["class_name"]
+        label = det["word"]
         confidence = det["confidence"]
-        class_id   = det["class_id"]
+        raw_color = det.get("color_bgr") or [52, 152, 219]
+        color = (int(raw_color[0]), int(raw_color[1]), int(raw_color[2]))
 
-        # Màu khác nhau cho mỗi class (dựa vào class_id)
-        color = (
-            int((class_id * 50) % 255),
-            int((class_id * 100) % 255),
-            int((class_id * 150) % 255),
-        )
-
-        # Vẽ bounding box
         cv2.rectangle(img, (x1, y1), (x2, y2), color, 2)
 
-        # Vẽ nền cho text
-        label_text   = f"{label} {confidence:.0%}"
-        (tw, th), _  = cv2.getTextSize(label_text, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
-        cv2.rectangle(img, (x1, y1 - th - 8), (x1 + tw + 4, y1), color, -1)
-
-        # Vẽ text
+        label_text = f"{label} {confidence:.0%}"
+        (tw, th), _ = cv2.getTextSize(label_text, cv2.FONT_HERSHEY_SIMPLEX, 0.58, 2)
+        top_y = max(0, y1 - th - 10)
+        cv2.rectangle(img, (x1, top_y), (x1 + tw + 8, top_y + th + 10), color, -1)
         cv2.putText(
-            img, label_text,
-            (x1 + 2, y1 - 4),
-            cv2.FONT_HERSHEY_SIMPLEX, 0.6,
-            (255, 255, 255), 2
+            img,
+            label_text,
+            (x1 + 4, top_y + th + 4),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.58,
+            (255, 255, 255),
+            2,
         )
-
     return img
 
 
-def predict(image_input, confidence_threshold=0.4, model_path="./models/best.pt"):
+def predict(image_input, confidence_threshold=0.6, mode="oiv7", topic="all", custom_words=None):
     """
-    Hàm chính: nhận ảnh → chạy model → trả về kết quả JSON.
-
-    Tham số:
-        image_input: base64 string HOẶC đường dẫn file ảnh
-        confidence_threshold: chỉ lấy detection có độ tin cậy >= ngưỡng này
-
-    Trả về: dict chứa danh sách detected objects + ảnh có bounding box
+    Nhận ảnh → chạy model (OIV7 hoặc YOLO-World) → làm giàu từ vựng → phân nhóm chủ đề.
     """
     start_time = time.time()
 
-    # ---- Đọc ảnh ----
-    if isinstance(image_input, str) and image_input.startswith("data:"):
+    if isinstance(image_input, str) and (image_input.startswith("data:") or len(image_input) > 260):
         img = decode_base64_image(image_input)
     elif isinstance(image_input, str):
         img = cv2.imread(image_input)
     else:
-        img = image_input  # Nhận trực tiếp numpy array
+        img = image_input
 
     if img is None:
         return {"error": "Không thể đọc ảnh", "detections": []}
 
-    # ---- Chạy model ----
-    model   = get_model(model_path)
-    results = model.predict(
-        source    = img,
-        conf      = confidence_threshold,
-        iou       = 0.45,   # Non-Maximum Suppression threshold
-        imgsz     = 640,
-        verbose   = False
-    )
+    device = get_device()
+    selected_topic = (topic or "all").strip().lower()
 
-    # ---- Xử lý kết quả ----
+    with _model_lock:
+        model, model_used, active_mode = get_active_model(
+            mode=mode, topic=selected_topic, custom_words=custom_words
+        )
+        results = model.predict(
+            source=img,
+            conf=confidence_threshold,
+            iou=0.45,
+            imgsz=640,
+            device=device,
+            verbose=False,
+        )
+
     detections = []
-    result     = results[0]  # Chỉ có 1 ảnh
+    result = results[0]
 
     if result.boxes is not None:
         for box in result.boxes:
-            # Tọa độ bounding box (pixel)
             x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
+            cls_id = int(box.cls[0])
+            raw_name = model.names[cls_id]
+            conf = float(box.conf[0])
+
+            vocab_info = enrich_word(raw_name, selected_topic=selected_topic)
+
+            # Nếu người dùng lọc chủ đề cụ thể ở chế độ OIV7, chỉ giữ nếu khớp hoặc ở topic=all
+            if active_mode == "oiv7" and selected_topic != "all" and vocab_info["topic"] != selected_topic:
+                continue
 
             detections.append({
-                "class_id":   int(box.cls[0]),
-                "class_name": model.names[int(box.cls[0])],
-                "confidence": float(box.conf[0]),
-                "bbox":       [x1, y1, x2, y2]
+                "class_id": cls_id,
+                "class_name": vocab_info["word"],
+                "raw_label": raw_name,
+                "word": vocab_info["word"],
+                "confidence": conf,
+                "bbox": [x1, y1, x2, y2],
+                "topic": vocab_info["topic"],
+                "topic_label": vocab_info["topic_label"],
+                "topic_icon": vocab_info["topic_icon"],
+                "color_bgr": vocab_info["color_bgr"],
+                "ipa": vocab_info["ipa"],
+                "part_of_speech": vocab_info["part_of_speech"],
+                "meaning_vi": vocab_info["meaning_vi"],
+                "example_en": vocab_info["example_en"],
+                "example_vi": vocab_info["example_vi"],
+                "source": vocab_info["source"],
             })
 
-    # Sắp xếp theo độ tin cậy giảm dần
     detections.sort(key=lambda x: x["confidence"], reverse=True)
 
-    # ---- Vẽ kết quả lên ảnh ----
-    img_with_boxes    = draw_detections(img.copy(), detections)
-    result_image_b64  = encode_image_to_base64(img_with_boxes)
+    # Khử trùng từ vựng (giữ độ tin cậy cao nhất)
+    vocab_map = {}
+    for det in detections:
+        w = det["word"]
+        if w not in vocab_map:
+            vocab_map[w] = {
+                "word": w,
+                "confidence": det["confidence"],
+                "topic": det["topic"],
+                "topic_label": det["topic_label"],
+                "topic_icon": det["topic_icon"],
+                "ipa": det["ipa"],
+                "part_of_speech": det["part_of_speech"],
+                "meaning_vi": det["meaning_vi"],
+                "example_en": det["example_en"],
+                "example_vi": det["example_vi"],
+                "source": det["source"],
+                "count": 1,
+            }
+        else:
+            vocab_map[w]["count"] += 1
 
+    vocabulary = list(vocab_map.values())
+
+    # Phân nhóm theo chủ đề học tập
+    topic_groups = {}
+    for item in vocabulary:
+        tid = item["topic"]
+        if tid not in topic_groups:
+            meta = get_topic_meta(tid)
+            topic_groups[tid] = {
+                "topic": tid,
+                "topic_label": meta.get("label", item["topic_label"]),
+                "topic_icon": meta.get("icon", item["topic_icon"]),
+                "items": [],
+            }
+        topic_groups[tid]["items"].append(item)
+
+    grouped_by_topic = []
+    for g in topic_groups.values():
+        g["count"] = len(g["items"])
+        grouped_by_topic.append(g)
+    grouped_by_topic.sort(key=lambda x: x["count"], reverse=True)
+
+    img_with_boxes = draw_detections(img.copy(), detections)
+    result_image_b64 = encode_image_to_base64(img_with_boxes)
     inference_time_ms = (time.time() - start_time) * 1000
 
     return {
-        "detections":     detections,
-        "result_image":   result_image_b64,
-        "inference_ms":   round(inference_time_ms, 1),
-        "total_objects":  len(detections)
+        "detections": detections,
+        "vocabulary": vocabulary,
+        "grouped_by_topic": grouped_by_topic,
+        "result_image": result_image_b64,
+        "inference_ms": round(inference_time_ms, 1),
+        "total_objects": len(detections),
+        "unique_words": len(vocabulary),
+        "mode": active_mode,
+        "topic": selected_topic,
+        "model_used": model_used,
+        "device": "cuda" if device == 0 else "cpu",
     }
-
-
-# =====================================
-# TEST NHANH KHI CHẠY TRỰC TIẾP
-# =====================================
-if __name__ == "__main__":
-    import sys
-
-    test_image = sys.argv[1] if len(sys.argv) > 1 else None
-
-    if test_image and Path(test_image).exists():
-        print(f"[TEST] Nhận diện ảnh: {test_image}")
-        result = predict(test_image)
-        print(f"  Tìm thấy {result['total_objects']} vật thể")
-        print(f"  Thời gian: {result['inference_ms']}ms")
-        for det in result["detections"]:
-            print(f"  - {det['class_name']}: {det['confidence']:.1%}")
-    else:
-        print("Cách dùng: python src/inference.py <đường_dẫn_ảnh>")
-        print("Ví dụ:     python src/inference.py ./test.jpg")

@@ -1,55 +1,92 @@
-// ============================================================
-// FILE: Controller/ImageDetectionController.java
-// MỤC ĐÍCH: Nhận request từ browser → proxy sang Flask 5000
-//           → trả kết quả về browser
-// KHÔNG để browser gọi thẳng Flask (khác port = CORS phức tạp)
-// ============================================================
 package com.DACN1.EngMaster.Controller;
 
+import com.DACN1.EngMaster.Models.User;
+import com.DACN1.EngMaster.Services.PersonalVocabService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.*;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
 
-import jakarta.servlet.http.HttpSession;
-import java.util.Map;
+import java.util.*;
 
 @Controller
 @RequestMapping("/MainUI")
 public class ImageDetectionController {
 
-    // Flask chạy local cùng máy, port 5000
     private static final String FLASK_URL = "http://localhost:5000";
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
+    private final PersonalVocabService personalVocabService;
 
-    // -------------------------------------------------------
-    // GET /MainUI/ImageDetection → trả về trang HTML
-    // -------------------------------------------------------
+    public ImageDetectionController(PersonalVocabService personalVocabService) {
+        this.personalVocabService = personalVocabService;
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(60000);
+        this.restTemplate = new RestTemplate(factory);
+    }
+
+    private boolean isLearner(User user) {
+        return user != null && "learner".equalsIgnoreCase(user.getRole());
+    }
+
     @GetMapping("/ImageDetection")
     public String imageDetectionPage(HttpSession session, Model model) {
-        Object user = session.getAttribute("User");
+        User user = (User) session.getAttribute("User");
         if (user == null) {
-            return "redirect:/";  // chưa đăng nhập → về trang login
+            return "redirect:/User/LogIn";
+        }
+        if (!isLearner(user)) {
+            return "redirect:/MainUI";
         }
         model.addAttribute("User", user);
         return "MainUI/ImageDetection";
     }
 
-    // -------------------------------------------------------
-    // POST /MainUI/api/detect → gọi Flask → trả JSON
-    // -------------------------------------------------------
+    @GetMapping("/api/topics")
+    @ResponseBody
+    public ResponseEntity<Map> getTopics(HttpSession session) {
+        User user = (User) session.getAttribute("User");
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("success", false, "error", "Chưa đăng nhập"));
+        }
+        if (!isLearner(user)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("success", false, "error", "Chức năng chỉ dành cho Học viên"));
+        }
+
+        try {
+            ResponseEntity<Map> flaskResponse = restTemplate.getForEntity(FLASK_URL + "/api/topics", Map.class);
+            return ResponseEntity.ok(flaskResponse.getBody());
+        } catch (ResourceAccessException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("success", false, "error", "AI service chưa khởi động. Hãy chạy Flask server."));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("success", false, "error", e.getMessage()));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
     @PostMapping("/api/detect")
     @ResponseBody
-    public ResponseEntity<Map> detectImage(
+    public ResponseEntity<Map<String, Object>> detectImage(
             @RequestBody Map<String, Object> requestBody,
             HttpSession session) {
 
-        if (session.getAttribute("User") == null) {
+        User user = (User) session.getAttribute("User");
+        if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("success", false, "error", "Chưa đăng nhập"));
+        }
+        if (!isLearner(user)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("success", false, "error", "Chức năng chỉ dành cho Học viên"));
         }
 
         try {
@@ -63,18 +100,49 @@ public class ImageDetectionController {
                     Map.class
             );
 
-            return ResponseEntity.ok(flaskResponse.getBody());
+            Map<String, Object> body = new LinkedHashMap<>();
+            if (flaskResponse.getBody() != null) {
+                body.putAll(flaskResponse.getBody());
+            }
+
+            Set<String> savedWords = personalVocabService.getSavedWordsLowercase(user.getId());
+            annotateSavedFlag(body.get("vocabulary"), savedWords);
+            annotateSavedFlag(body.get("detections"), savedWords);
+            if (body.get("grouped_by_topic") instanceof List<?> groups) {
+                for (Object gObj : groups) {
+                    if (gObj instanceof Map<?, ?> groupMap) {
+                        annotateSavedFlag(groupMap.get("items"), savedWords);
+                    }
+                }
+            }
+            body.put("notebookCount", savedWords.size());
+
+            return ResponseEntity.ok(body);
 
         } catch (ResourceAccessException e) {
-            // Flask chưa chạy
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                     .body(Map.of(
                             "success", false,
-                            "error",   "AI service chưa khởi động. Hãy chạy Flask server."
+                            "error", "AI service chưa khởi động. Hãy chạy Flask server."
                     ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("success", false, "error", e.getMessage()));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void annotateSavedFlag(Object listObj, Set<String> savedWords) {
+        if (!(listObj instanceof List<?> items)) {
+            return;
+        }
+        for (Object itemObj : items) {
+            if (itemObj instanceof Map<?, ?> rawMap) {
+                Map<String, Object> item = (Map<String, Object>) rawMap;
+                Object w = item.get("word");
+                String key = w == null ? "" : w.toString().trim().toLowerCase();
+                item.put("saved", savedWords.contains(key));
+            }
         }
     }
 }
