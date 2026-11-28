@@ -6,7 +6,6 @@ import com.DACN1.EngMaster.Services.TestServiceImp;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -51,11 +50,12 @@ public class AddTestUiController {
     }
 
     @RequestMapping("/MainUI/AddTestDetails")
-    public String addTestDetails(Model model, HttpSession httpSession) {
-
-        Test test = (Test) httpSession.getAttribute("Test");
-        model.addAttribute("Test",test);
-        return "MainUI/AddTestDetails"; // Thymeleaf template
+    public String addTestDetails(HttpSession httpSession) {
+        if (httpSession.getAttribute("Course") instanceof Course course && course.getId() != null
+                && httpSession.getAttribute("Test") instanceof Test test && test.getId() != null) {
+            return "redirect:/MainUI/CourseStudio/" + course.getId() + "?tab=questions&testId=" + test.getId();
+        }
+        return "redirect:/MainUI/CourseStudio?tab=courses";
     }
 
 }

@@ -1,21 +1,22 @@
 package com.DACN1.EngMaster.Models;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
-import java.sql.Date;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
 
-@Entity
-@Table(name = "Course")
+@Document("course")
 public class Course {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "course_id", nullable = false)
-
     private Long id;
     private String courseName;
     private String author;
@@ -24,25 +25,31 @@ public class Course {
     private String level;
     private boolean status;
     private String description;
-// dùng lob để lưu
-    @Lob
     private byte[] imageAvatar;
+    private String coverUrl;
+    private String coverPublicId;
 
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "creator_id", referencedColumnName = "user_id") // foreign key in the Course table referencing User
+    @Indexed
+    private Long creatorId;
+
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ '_id': ?#{#self['creatorId']} }")
     @JsonBackReference(value = "user-createdCourses")
     private User creator;
 
-    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference(value = "course-progresses")  // Breaks the circular reference with Progress
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ 'courseId': ?#{#self._id} }", sort = "{ '_id': 1 }")
+    @JsonIgnore
     private List<Progress> progress;
 
-    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL)
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ 'courseId': ?#{#self._id} }", sort = "{ '_id': 1 }")
     @JsonManagedReference(value = "Course-Tests")
     private List<Test> tests;
 
-    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL)
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ 'courseId': ?#{#self._id} }", sort = "{ '_id': 1 }")
     @JsonManagedReference(value = "Course-Sessions")
     private List<Session> session;
 
@@ -71,6 +78,23 @@ public class Course {
         this.imageAvatar = imageAvatar;
     }
 
+    public String getCoverUrl() {
+        return coverUrl;
+    }
+
+    public void setCoverUrl(String coverUrl) {
+        this.coverUrl = coverUrl;
+    }
+
+    @JsonIgnore
+    public String getCoverPublicId() {
+        return coverPublicId;
+    }
+
+    public void setCoverPublicId(String coverPublicId) {
+        this.coverPublicId = coverPublicId;
+    }
+
     public String getDescription() {
         return description;
     }
@@ -84,9 +108,11 @@ public class Course {
     }
 
     public void setCreator(User creator) {
+        this.creatorId = creator == null ? null : creator.getId();
         this.creator = creator;
     }
 
+    @JsonIgnore
     public List<Progress> getProgress() {
         return progress;
     }

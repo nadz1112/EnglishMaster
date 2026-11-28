@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
         courseGrid.innerHTML = ''; // Clear existing courses
         if (courseList && courseList.length) {
             courseList.forEach(course => {
-                const courseImage = course.imageAvatar
+                const courseImage = course.coverUrl ? encodeURI(course.coverUrl) : course.imageAvatar
                     ? `data:image/png;base64,${course.imageAvatar}`
                     : "https://via.placeholder.com/300x160"; // Default placeholder if no image
                 const courseCard = `

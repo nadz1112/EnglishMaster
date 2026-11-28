@@ -1,33 +1,34 @@
 package com.DACN1.EngMaster.Services;
 
-import com.DACN1.EngMaster.Models.*;
 import com.DACN1.EngMaster.Models.Course;
-import com.DACN1.EngMaster.Models.Session;
-import com.DACN1.EngMaster.Models.Test;
+import com.DACN1.EngMaster.Models.Progress;
 import com.DACN1.EngMaster.Models.User;
 import com.DACN1.EngMaster.Repository.CourseRepository;
-import com.DACN1.EngMaster.Repository.ProgressRepository;
+import com.DACN1.EngMaster.Repository.MongoCascadeDelete;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
+
+import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 @Service
 public class CourseServiceImp implements CourseService{
-    private final UserServiceImp userServiceImp;
+    private final MongoCascadeDelete cascadeDelete;
     private final CourseRepository CourseRepo;
-    private final ProgressRepository progressRepository;
+    private final MongoTemplate mongo;
 
     @Autowired
-    public CourseServiceImp(UserServiceImp userServiceImp, CourseRepository courseRepo, ProgressRepository progressRepository) {
-        this.userServiceImp = userServiceImp;
+    public CourseServiceImp(CourseRepository courseRepo, MongoTemplate mongo, MongoCascadeDelete cascadeDelete) {
+        this.cascadeDelete = cascadeDelete;
         CourseRepo = courseRepo;
-        this.progressRepository = progressRepository;
+        this.mongo = mongo;
     }
 
     @Override
@@ -38,8 +39,8 @@ public class CourseServiceImp implements CourseService{
 
         try {
 
+            course.setCreator(user);
             CourseRepo.save(course);
-            userServiceImp.UpdateCourseUser( user.getId(), course);
             System.out.println("Saved course: " + course);
 
             return true;
@@ -50,59 +51,6 @@ public class CourseServiceImp implements CourseService{
             e.printStackTrace();
             return false;
         }
-    }
-    @Override
-    public Boolean UpdateSessionCourse(Long CourseId, Session session)
-    {
-        Optional<Course> existingCourse = CourseRepo.findById(CourseId);
-        try
-        {
-        if(existingCourse.isPresent())
-        {
-            Course course = existingCourse.get();
-            List<Session> SessionList = new ArrayList<>();
-            SessionList.add(session);
-            course.setSession(SessionList);
-            CourseRepo.save(course);
-            System.out.println("Course updated in CourseSessionServiceImp: " + course);
-            return true;
-        }else {
-            // User not found
-            System.out.println("Course not found with ID: " + CourseId);
-            return false;
-        }
-    } catch (Exception e) {
-        e.printStackTrace();
-        return false;
-    }
-
-    }
-
-    @Override
-    public Boolean UpdateTestCourse(Long CourseId, Test test)
-    {
-        Optional<Course> existingCourse = CourseRepo.findById(CourseId);
-        try
-        {
-            if(existingCourse.isPresent())
-            {
-                Course course = existingCourse.get();
-                List<Test> Testlist = new ArrayList<>();
-                Testlist.add(test);
-                course.setTests(Testlist);
-                CourseRepo.save(course);
-                System.out.println("Course updated in CourseTestServiceImp: " + course);
-                return true;
-            }else {
-                // User not found
-                System.out.println("Course not found with ID: " + CourseId);
-                return false;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
-
     }
 
     //Lấy danh sách Course của một user (CreatorId) với phân trang.
@@ -162,33 +110,10 @@ public class CourseServiceImp implements CourseService{
     }
     @Override
     public Page<Course> LoadEnrolledCourse(Long userId, PageRequest pageRequest) {
-        try {
-            return progressRepository.findCoursesByUserId(userId, pageRequest);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return Page.empty(); // Return an empty page if an error occurs
-        }
-    }
-
-    @Override
-    public Boolean UpdateCourse(Long courseId) {
-        try{
-            Optional<Course> founCourse = CourseRepo.findById(courseId);
-            if (founCourse.isPresent()) {
-                Course course = founCourse.get();
-                course.setStatus(true);
-                CourseRepo.save(course);
-                return true;
-            }
-            else {
-                return false;
-            }
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-            return false;
-        }
+        Query enrollmentQuery = Query.query(where("userId").is(userId).and("courseId").ne(null));
+        var courseIds = mongo.findDistinct(enrollmentQuery, "courseId", Progress.class, Long.class);
+        return courseIds.isEmpty() ? Page.empty(pageRequest)
+                : CourseRepo.findByIdIn(courseIds, pageRequest.withSort(Sort.by("_id")));
     }
 
     public boolean DeleteCourse(Long courseId, Long userId) {
@@ -197,7 +122,7 @@ public class CourseServiceImp implements CourseService{
             Course course = courseOpt.get();
             // chỉ cho phép xóa nếu thuộc về user hiện tại
             if (course.getCreator() != null && course.getCreator().getId().equals(userId)) {
-                CourseRepo.delete(course);
+                cascadeDelete.course(courseId);
                 return true;
             }
         }

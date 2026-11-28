@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="teacher-sidebar lesson-sidebar" id="teacher-sidebar" th:fragment="sidebar(courseId, lessonId, active)">
+    <a th:replace="~{MainUI/fragments/Dashboard :: brand}"></a>
+    <nav class="teacher-nav" aria-label="Điều hướng bài học">
+        <a th:href="@{/MainUI}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Dashboard</a>
+        <th:block th:replace="~{:: item('all', 'Bài học', 'fa-clipboard-check', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('video', 'Video bài giảng', 'fa-circle-play', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('listening', 'Nghe', 'fa-headphones', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('reading', 'Đọc', 'fa-file-lines', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('vocabulary', 'Từ vựng', 'fa-book-open', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('flashcards', 'Flashcards', 'fa-clone', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('grammar', 'Ngữ pháp', 'fa-book-open', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('tests', 'Bài kiểm tra', 'fa-list-check', ${courseId}, ${lessonId}, ${active})}"></th:block>
+    </nav>
+</aside>
+<template th:if="${false}">
+    <th:block th:fragment="item(key, label, icon, courseId, lessonId, active)">
+        <button th:if="${lessonId == null}" type="button" th:classappend="${active == key} ? 'is-active'"
+                th:attr="data-skill=${key},data-lesson-nav=${key},aria-pressed=${active == key}">
+            <i th:class="|fa-solid ${icon}|" aria-hidden="true"></i><span th:text="${label}"></span>
+        </button>
+        <a th:unless="${lessonId == null}" th:classappend="${active == key} ? 'is-active'"
+           th:attr="data-lesson-nav=${key},aria-current=${active == key} ? 'page' : null"
+           th:href="${key == 'all'} ? @{/MainUI/ViewEnrolledCourseDetails(courseId=${courseId})} :
+                    (${key == 'tests'} ? (@{/MainUI/ViewEnrolledCourseDetails(courseId=${courseId})} + '#study-tests') :
+                    (${key == 'flashcards'} ? @{/MainUI/FlashCard(courseId=${courseId},lessonId=${lessonId})} :
+                    @{/MainUI/ViewSessionDetail(courseId=${courseId},lessonId=${lessonId},skill=${key})}))">
+            <i th:class="|fa-solid ${icon}|" aria-hidden="true"></i><span th:text="${label}"></span>
+        </a>
+    </th:block>
+</template>
+</body>
+</html>

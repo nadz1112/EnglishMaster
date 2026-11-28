@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teacher Dashboard | MasterEnglish</title>
+    <th:block th:replace="~{MainUI/fragments/Dashboard :: assets}"></th:block>
+</head>
+<body>
+<div class="teacher-layout">
+    <aside class="teacher-sidebar" id="teacher-sidebar">
+        <a th:replace="~{MainUI/fragments/Dashboard :: brand}"></a>
+        <nav class="teacher-nav" aria-label="Teacher navigation">
+            <a class="is-active" th:href="@{/MainUI}" aria-current="page">
+                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Dashboard
+            </a>
+            <a th:href="@{/MainUI/ManageCourse}">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>My Courses
+            </a>
+            <button type="button" data-dialog="students-dialog">
+                <i class="fa-solid fa-users" aria-hidden="true"></i>Students
+            </button>
+            <a href="#overview">
+                <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Analytics
+            </a>
+            <button type="button" data-dialog="account-dialog">
+                <i class="fa-solid fa-gear" aria-hidden="true"></i>Settings
+            </button>
+            <a class="teacher-logout" th:href="@{/MainUI/Logout}">
+                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>Log Out
+            </a>
+        </nav>
+    </aside>
+
+    <div class="teacher-workspace">
+        <header th:replace="~{MainUI/fragments/Dashboard :: toolbar(${!overview.activity.isEmpty()})}"></header>
+        <main class="teacher-main">
+            <section th:replace="~{MainUI/fragments/Dashboard :: welcome('Let’s make your teaching journey even better.')}"></section>
+            <section class="teacher-features" aria-label="Teaching tools">
+                <th:block th:replace="~{MainUI/fragments/Dashboard :: tools}"></th:block>
+                <a class="feature-card" th:href="@{/MainUI/MakeCourse}">
+                    <span class="feature-icon tone-orange"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+                    <span class="feature-copy"><strong>Make a Course</strong><span>Create a new course for your students.</span></span>
+                    <span class="feature-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </a>
+                <a class="feature-card" th:href="@{/MainUI/ManageCourse}">
+                    <span class="feature-icon tone-teal"><i class="fa-solid fa-circle-play" aria-hidden="true"></i></span>
+                    <span class="feature-copy"><strong>View Your Courses</strong><span>Open and manage the courses you’ve created.</span></span>
+                    <span class="feature-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </a>
+                <a class="feature-card" th:href="@{/MainUI/ChatAI}">
+                    <span class="feature-icon tone-indigo"><i class="fa-solid fa-comments" aria-hidden="true"></i></span>
+                    <span class="feature-copy"><strong>Chat With AI</strong><span>Ask questions and get help preparing lessons.</span></span>
+                    <span class="feature-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </a>
+                <p class="feature-empty" id="feature-empty" role="status" hidden>No features match your search.</p>
+            </section>
+
+            <div class="teacher-insights">
+                <section class="teacher-panel" id="overview" aria-labelledby="overview-title">
+                    <div class="panel-heading">
+                        <h2 id="overview-title"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Quick Overview</h2>
+                        <form class="period-form" method="get" th:action="@{/MainUI}">
+                            <label>
+                                <select name="period" aria-label="Overview period">
+                                    <option value="all" th:selected="${!thisMonth}">All Time</option>
+                                    <option value="month" th:selected="${thisMonth}">This Month</option>
+                                </select>
+                            </label>
+                            <noscript><button type="submit">Apply</button></noscript>
+                        </form>
+                    </div>
+                    <div class="overview-metrics">
+                        <a class="metric" th:href="@{/MainUI/ManageCourse}">
+                            <span class="metric-icon tone-blue"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+                            <span><strong th:text="${overview.courseCount}">0</strong><span>My Courses</span></span>
+                        </a>
+                        <button class="metric" type="button" data-dialog="students-dialog">
+                            <span class="metric-icon tone-purple"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+                            <span><strong th:text="${overview.studentCount}">0</strong><span>Students</span></span>
+                        </button>
+                        <div class="metric">
+                            <span class="metric-icon tone-green"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+                            <span><strong th:text="${overview.completionRate == null ? '—' : overview.completionRate + '%'}">—</strong><span>Completion Rate</span></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-icon tone-orange"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></span>
+                            <span><strong th:text="${overview.lessonCount}">0</strong><span>Lessons</span></span>
+                        </div>
+                    </div>
+                </section>
+                <section class="teacher-panel activity-panel" aria-labelledby="activity-title">
+                    <div class="panel-heading">
+                        <h2 id="activity-title"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i>Recent Activity</h2>
+                        <button class="text-button" type="button" data-dialog="activity-dialog" th:if="${!overview.activity.isEmpty()}">
+                            View All <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <p class="empty-message" th:if="${overview.activity.isEmpty()}">Course launches and student enrollments will appear here.</p>
+                    <ul class="activity-list" th:unless="${overview.activity.isEmpty()}">
+                        <th:block th:each="entry,item : ${overview.activity}">
+                            <li th:if="${item.index < 3}" th:insert="~{:: activity-entry(entry=${entry})}"></li>
+                        </th:block>
+                    </ul>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<dialog class="teacher-dialog students-dialog" id="students-dialog" aria-labelledby="students-title">
+    <div class="dialog-heading">
+        <div><h2 id="students-title">Students</h2>
+            <p class="students-total" th:unless="${overview.students.isEmpty()}"
+               th:text="${overview.students.size() + (overview.students.size() == 1 ? ' student' : ' students') + ' across your courses'}"></p>
+        </div>
+        <form method="dialog"><button class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form>
+    </div>
+    <p class="empty-message" th:if="${overview.students.isEmpty()}">No students have enrolled in your courses yet.</p>
+    <ul class="student-list" th:unless="${overview.students.isEmpty()}">
+        <li th:each="student : ${overview.students}">
+            <details class="student-record" th:open="${studentStat.first}">
+                <summary>
+                    <span class="student-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+                    <strong th:text="${student.name}">Student</strong>
+                    <span class="student-count" th:text="${student.courseCount() + (student.courseCount() == 1 ? ' course' : ' courses')}">1 course</span>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <ul class="student-courses">
+                    <li th:each="course : ${student.courses()}">
+                        <div class="student-course-heading">
+                            <a th:href="@{/MainUI/CourseStudio/{id}(id=${course.id()},tab='results')}"
+                               th:text="${course.name()}">Course name</a>
+                            <strong th:text="|${course.percent()}%|">0%</strong>
+                        </div>
+                        <progress max="100" th:value="${course.percent()}"
+                                  th:attr="aria-label=|${student.name()} progress in ${course.name()}|">0%</progress>
+                        <div class="student-course-counts">
+                            <span th:text="|${course.lessons()}/${course.totalLessons()} lessons completed|"></span>
+                            <span th:text="|${course.tests()}/${course.totalTests()} tests submitted|"></span>
+                        </div>
+                    </li>
+                </ul>
+            </details>
+        </li>
+    </ul>
+</dialog>
+
+<dialog class="teacher-dialog" id="activity-dialog" aria-labelledby="recent-activity-title">
+    <div class="dialog-heading"><h2 id="recent-activity-title">Recent Activity</h2><form method="dialog"><button class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form></div>
+    <p class="empty-message" th:if="${overview.activity.isEmpty()}">Course launches and student enrollments will appear here.</p>
+    <ul class="activity-list" th:unless="${overview.activity.isEmpty()}">
+        <li th:each="entry : ${overview.activity}" th:insert="~{:: activity-entry(entry=${entry})}"></li>
+    </ul>
+</dialog>
+
+<dialog th:replace="~{MainUI/fragments/Dashboard :: account('Teacher')}"></dialog>
+<th:block th:replace="~{MainUI/fragments/Vocabulary :: lookup}"></th:block>
+
+<th:block th:remove="all">
+    <th:block th:fragment="activity-entry(entry)">
+        <span th:text="${entry.title}">Course created</span>
+        <time th:attr="datetime=${entry.date.toInstant()}" th:text="${#dates.format(entry.date, 'dd MMM yyyy')}">28 Nov 2026</time>
+    </th:block>
+</th:block>
+</body>
+</html>

@@ -51,6 +51,8 @@ public class UserController {
             return "User/SignUp";
         }
 
+        user.setId(null);
+        user.setRole("learner");
         boolean ok = userServiceImp.SaveUser(user);
 
         if (ok) {
@@ -65,7 +67,6 @@ public class UserController {
     @PostMapping(value = "/LogInUser")
     @ResponseBody
     public ResponseEntity<Map<String, String>> logInUser(@RequestBody  User user, HttpSession session,Model model) {
-        System.out.println("Received login request for user: " + user);
         Map<String, String> response = new HashMap<>();
         try {
             User loggedInUser = userServiceImp.LogInUser(user);

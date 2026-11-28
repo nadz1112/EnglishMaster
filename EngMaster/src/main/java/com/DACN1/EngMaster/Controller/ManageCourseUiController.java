@@ -72,8 +72,11 @@ public class ManageCourseUiController {
     }
 
     @GetMapping("/MainUI/EditCourse")
-    public String OpenCourseDetails() {
-        return "MainUI/EditCourse" ;
+    public String OpenCourseDetails(HttpSession session) {
+        if (session.getAttribute("Course") instanceof Course course && course.getId() != null) {
+            return "redirect:/MainUI/CourseStudio/" + course.getId();
+        }
+        return "redirect:/MainUI/CourseStudio?tab=courses";
     }
 
     @DeleteMapping("/DeleteCourse/{id}")

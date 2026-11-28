@@ -6,7 +6,6 @@ import com.DACN1.EngMaster.Services.SessionServiceImp;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -57,11 +56,12 @@ public class AddSessionUiController {
     }
 
     @RequestMapping("/MainUI/AddSessionDetails")
-    public String OpenAddSessionDetails( Model model,HttpSession httpSession)
-    {
-        Session session = (Session) httpSession.getAttribute("Session");
-        model.addAttribute("Session",session);
-         return "/MainUI/AddSessionDetails";
+    public String OpenAddSessionDetails(HttpSession httpSession) {
+        if (httpSession.getAttribute("Course") instanceof Course course && course.getId() != null
+                && httpSession.getAttribute("Session") instanceof Session lesson && lesson.getId() != null) {
+            return "redirect:/MainUI/CourseStudio/" + course.getId() + "?tab=vocabulary&lessonId=" + lesson.getId();
+        }
+        return "redirect:/MainUI/CourseStudio?tab=courses";
     }
 
 }

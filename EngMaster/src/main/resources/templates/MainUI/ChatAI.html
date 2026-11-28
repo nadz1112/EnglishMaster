@@ -1,132 +1,109 @@
 <!DOCTYPE html>
-<html lang="en"xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <title>MasterEnglish AI Chat</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <!-- <link rel="stylesheet" href="ChatAI.css"> -->
-    <link th:href="@{/css/MainUiCss/ChatAI.css}" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Tutor · MasterEnglish</title>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ChatAI.css}">
+    <script th:src="@{/JS/ChatAI.js}" defer></script>
 </head>
 <body>
-
-<div class="chat-layout">
-
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <i class='bx bxl-audible logo-icon'></i>
-            <span class="logo-text">MasterEnglish</span>
-        </div>
-
-        <div class="new-chat-container">
-            <button class="btn-new-chat">
-                <i class='bx bx-plus'></i> New Chat
+<div class="tutor" id="tutor" th:attr="data-account=${user.id},data-chat-url=@{/api/chat}">
+    <aside class="tutor-sidebar" id="chat-sidebar" aria-label="Chat history">
+        <a class="tutor-brand" th:href="@{/MainUI}">
+            <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+            <strong>MasterEnglish</strong>
+        </a>
+        <button class="tutor-new" id="chat-new" type="button">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> New Chat
+        </button>
+        <div class="tutor-history-heading">
+            <h2>Chat History</h2>
+            <button class="tutor-icon" id="chat-saved" type="button" aria-label="Show bookmarked replies" title="Bookmarked replies" aria-pressed="false">
+                <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
             </button>
         </div>
-
-        <div class="history-list">
-            <div class="date-label">Today</div>
-            <div class="history-item active">
-                <i class='bx bx-message-square-detail'></i>
-                <span>Present Perfect Tense...</span>
-            </div>
-            <div class="history-item">
-                <i class='bx bx-message-square-detail'></i>
-                <span>Vocab for Airport</span>
-            </div>
-
-            <div class="date-label">Yesterday</div>
-            <div class="history-item">
-                <i class='bx bx-message-square-detail'></i>
-                <span>Correct my essay</span>
-            </div>
-            <div class="history-item">
-                <i class='bx bx-message-square-detail'></i>
-                <span>IELTS Speaking Part 1</span>
-            </div>
-            <div class="history-item">
-                <i class='bx bx-message-square-detail'></i>
-                <span>Difference make vs do</span>
-            </div>
-            <div class="history-item">
-                <i class='bx bx-message-square-detail'></i>
-                <span>Fix grammar error</span>
-            </div>
-        </div>
-
-        <div class="sidebar-footer">
-            <a href="/MainUI" class="footer-btn back-btn">
-                <i class='bx bx-arrow-back'></i> Back to Main UI
-            </a>
-            <button class="footer-btn logout-btn" onclick="logout()">
-                <i class='bx bx-log-out'></i> Logout
-            </button>
-        </div>
+        <nav id="chat-history" class="tutor-history" aria-label="Conversations"></nav>
+        <a class="tutor-back" th:href="@{/MainUI}">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Dashboard
+        </a>
     </aside>
-
-    <main class="main-chat">
-
-        <div class="messages-container">
-            <div class="message ai">
-                <div class="avatar"><i class='bx bx-bot'></i></div>
-                <div class="bubble">
-                    Hello! I'm your AI Tutor. How can I help you with your English today?
+    <button type="button" class="tutor-overlay" id="chat-overlay" aria-label="Close chat history" hidden></button>
+    <main class="tutor-main">
+        <header class="tutor-header">
+            <div class="tutor-heading">
+                <button class="tutor-icon tutor-history-toggle" id="chat-history-toggle" type="button"
+                        aria-label="Open chat history" aria-controls="chat-sidebar" aria-expanded="false">
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                </button>
+                <span class="tutor-emblem"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+                <div>
+                    <h1>AI Tutor</h1>
+                    <p>Your personal English learning assistant</p>
                 </div>
             </div>
-
-            <div class="message user">
-                <div class="bubble">
-                    Can you explain the difference between "look", "see" and "watch"?
-                </div>
+            <div class="tutor-toolbar">
+                <details class="tutor-popover" id="chat-activity">
+                    <summary class="tutor-icon" aria-label="Tutor activity" title="Tutor activity">
+                        <i class="fa-solid fa-bell" aria-hidden="true"></i><span class="tutor-dot" hidden></span>
+                    </summary>
+                    <div class="tutor-menu tutor-activity-text">
+                        <strong>Tutor activity</strong>
+                        <p id="chat-activity-text">No new replies yet.</p>
+                    </div>
+                </details>
+                <details class="tutor-popover">
+                    <summary class="tutor-profile" aria-label="Profile menu">
+                        <span class="tutor-profile-avatar"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+                        <span class="tutor-profile-name" th:text="${user.userName}">Account</span>
+                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                    </summary>
+                    <nav class="tutor-menu" aria-label="Account">
+                        <a th:href="@{/MainUI}">Back to Dashboard</a>
+                        <a th:href="@{/MainUI/Logout}">Log Out</a>
+                    </nav>
+                </details>
             </div>
+        </header>
 
-            <div class="message ai">
-                <div class="avatar"><i class='bx bx-bot'></i></div>
-                <div class="bubble">
-                    Certainly! Here is the difference:
-                    <br><br>
-                    <b>1. See:</b> To notice something with your eyes (often unintentional).<br>
-                    <i>Example: "I saw a bird in the sky."</i>
-                    <br><br>
-                    <b>2. Look:</b> To direct your eyes at something intentionally.<br>
-                    <i>Example: "Look at that picture!"</i>
-                    <br><br>
-                    <b>3. Watch:</b> To look at something for a period of time, usually moving.<br>
-                    <i>Example: "I am watching a movie."</i>
-                </div>
+        <div id="chat-scroll" class="tutor-scroll" tabindex="0" aria-label="Conversation">
+            <div id="chat-messages" class="tutor-messages" role="log" aria-label="Chat messages"></div>
+            <div id="chat-starters" class="tutor-starters" aria-label="Suggested questions">
+                <button type="button">Explain look, see and watch</button>
+                <button type="button">Help me practise speaking</button>
+                <button type="button">Explain the present perfect</button>
             </div>
         </div>
 
-        <div class="input-area">
-            <div class="input-wrapper">
-                <button class="attach-btn"><i class='bx bx-paperclip'></i></button>
-                <input type="text" placeholder="Type a message to MasterEnglish AI...">
-                <button class="send-btn"><i class='bx bxs-send'></i></button>
-            </div>
-            <p class="disclaimer">AI can make mistakes. Please check important info.</p>
-        </div>
-
+        <footer class="tutor-composer">
+            <form id="chat-form">
+                <div id="chat-attachment" class="tutor-attachment" hidden>
+                    <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+                    <span id="chat-file-name"></span>
+                    <button class="tutor-icon" id="chat-remove-file" type="button" aria-label="Remove attachment">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="tutor-input-row">
+                    <input id="chat-file" type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" hidden>
+                    <button class="tutor-icon" id="chat-attach" type="button" aria-label="Attach a text file" title="Attach a text file">
+                        <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+                    </button>
+                    <textarea id="chat-input" rows="1" maxlength="8000" aria-label="Your message"
+                              placeholder="Message the AI Tutor…"></textarea>
+                    <button class="tutor-icon" id="chat-mic" type="button" aria-pressed="false"
+                            aria-label="Dictate a message" title="Dictate a message">
+                        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                    </button>
+                    <button class="tutor-send" id="chat-send" type="submit" aria-label="Send message" title="Send message" disabled>
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <p class="tutor-status" id="chat-status" role="status" hidden></p>
+            </form>
+        </footer>
     </main>
 </div>
-<script>
-    function logout() {
-        if (confirm("Are you sure you want to logout?")) {
-            fetch("/MainUI/Logout", {
-                method: "GET"
-            })
-            .then(response => {
-                if (response.redirected) {
-                    window.location.href = response.url;
-                } else {
-                    window.location.href = "/HomePage"; // fallback
-                }
-            })
-            .catch(() => alert("Logout failed!"));
-        }
-    }
-</script>
-<script th:src="@{/js/ChatAI.js}"></script>
 </body>
 </html>

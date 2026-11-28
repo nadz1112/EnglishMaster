@@ -3,6 +3,7 @@ package com.DACN1.EngMaster.Services;
 import com.DACN1.EngMaster.Models.Course;
 import com.DACN1.EngMaster.Models.Test;
 import com.DACN1.EngMaster.Repository.TestRepository;
+import com.DACN1.EngMaster.Repository.MongoCascadeDelete;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -10,13 +11,13 @@ import java.util.Optional;
 
 @Service
 public class TestServiceImp implements TestService {
+    private final MongoCascadeDelete cascadeDelete;
     private final TestRepository repo;
-    private final CourseServiceImp courseServiceImp;
 
     @Autowired
-    public TestServiceImp(TestRepository repo,CourseServiceImp courseServiceImp) {
+    public TestServiceImp(TestRepository repo, MongoCascadeDelete cascadeDelete) {
+        this.cascadeDelete = cascadeDelete;
         this.repo = repo;
-        this.courseServiceImp = courseServiceImp;
     }
 
 
@@ -26,8 +27,8 @@ public class TestServiceImp implements TestService {
 
         System.out.println("Test before saved: "+test);
         try {
+            test.setCourse(course);
             repo.save(test);
-            courseServiceImp.UpdateTestCourse(course.getId(),test);
 
             return true;
         }
@@ -65,7 +66,7 @@ public class TestServiceImp implements TestService {
         try
         {
             if (repo.existsById(id)) {
-                repo.deleteById(id);
+                cascadeDelete.test(id);
                 return true;
             }
             else return false;

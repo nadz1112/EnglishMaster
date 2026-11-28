@@ -2,171 +2,106 @@ package com.DACN1.EngMaster.Services;
 
 import com.DACN1.EngMaster.Models.*;
 import com.DACN1.EngMaster.Repository.*;
-import com.DACN1.EngMaster.Models.*;
-import com.DACN1.EngMaster.Repository.*;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
-import java.sql.Date;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.List;
-import java.util.Optional;
+
+import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 @Service
 public class ProgressServiceImp implements ProgressService {
     private final ProgressRepository progressRepository;
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
-    private final SessionRepository sessionRepository;
-    private final TestRepository testRepository;
+    private final MongoTemplate mongo;
 
     @Autowired
-    public ProgressServiceImp(ProgressRepository progressRepository, UserRepository userRepository, CourseRepository courseRepository, SessionRepository sessionRepository, TestRepository testRepository) {
+    public ProgressServiceImp(ProgressRepository progressRepository, UserRepository userRepository,
+                              CourseRepository courseRepository, MongoTemplate mongo) {
         this.progressRepository = progressRepository;
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
-        this.sessionRepository = sessionRepository;
-        this.testRepository = testRepository;
+        this.mongo = mongo;
     }
 
     @Override
     public Boolean AddProgress(Long courseId, Long userId) {
-        LocalDate today = LocalDate.now();
-
-        java.sql.Date sqlDate = java.sql.Date.valueOf(today);
-
-        Course course = new Course();
-        User user = new User();
-        Progress progress = new Progress();
-
-        try
-        {
-            Optional<User> needToFindUser =  userRepository.findById(userId);
-            Optional<Course> needToFindCourse =  courseRepository.findById(courseId);
-            if (needToFindUser.isPresent())
-            {
-                user = needToFindUser.get();
+        try {
+            if (courseId == null || userId == null) return false;
+            var user = userRepository.findById(userId);
+            var course = courseRepository.findById(courseId);
+            if (user.isEmpty() || course.isEmpty()) {
+                return false;
             }
-            if (needToFindCourse.isPresent())
-            {
-                course = needToFindCourse.get();
-            }
+            if (isEnrolled(courseId, userId)) return true;
 
-
-
-            progress.setDateStarted(sqlDate);
-            progress.setLastAccessed(sqlDate);
-            progress.setCourse(course);
-            progress.setUser(user);
-
-            progressRepository.save(progress);
-
-            System.out.println("Progress saved: "+progress);
-
-
+            Date now = new Date();
+            Progress progress = new Progress();
+            progress.setDateStarted(now);
+            progress.setLastAccessed(now);
+            progress.setCourse(course.get());
+            progress.setUser(user.get());
+            progress.setEnrollmentKey(courseId + ":" + userId);
+            progressRepository.insert(progress);
             return true;
-
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
+        } catch (DuplicateKeyException retry) {
+            return isEnrolled(courseId, userId);
+        } catch (RuntimeException error) {
+            org.slf4j.LoggerFactory.getLogger(ProgressServiceImp.class)
+                    .warn("Enrollment failed ({})", error.getClass().getSimpleName());
             return false;
         }
+    }
 
-
-
+    public boolean isEnrolled(Long courseId, Long userId) {
+        return mongo.exists(enrollment(courseId, userId), Progress.class);
     }
 
     @Override
     public Progress getProgress(Long userId, Long courseId) {
-        Progress progress = progressRepository.findByUserIdAndCourseId(userId, courseId).get();
-
-        LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        String formattedDateTime = now.format(formatter);
-        progress.setLastAccessed(Date.valueOf(formattedDateTime));
-        progressRepository.save(progress);
-        return progressRepository.findByUserIdAndCourseId(userId, courseId)
-
-                .orElseThrow(() -> new EntityNotFoundException("Progress not found for user ID: " + userId + " and course ID: " + courseId));
-    }
-    public Boolean updateSessionProgress(Long courseId, Long userId, Long sessionId)
-    {
-    try {
-        Optional<Progress> foundProgress = progressRepository.findByUserIdAndCourseId(userId, courseId);
-        if (foundProgress.isPresent()) {
-            Progress progress = foundProgress.get();
-
-            CurrentSessionDetails currentSessionDetails = new CurrentSessionDetails();
-            Optional<Session> foundSession = sessionRepository.findById(sessionId);
-            if (foundSession.isPresent()) {
-                Session session = foundSession.get();
-                currentSessionDetails.setSessionId(session.getId());
-                currentSessionDetails.setSessionName(session.getSessionName());
-                currentSessionDetails.setOrdinalNumber(session.getOrdinalNumbers());
-            }
-
-            List<Long> CompletedSessionIds = progress.getCompletedSessionIds();
-            CompletedSessionIds.add(sessionId);
-
-            progress.setCompletedSessionIds(CompletedSessionIds);
-            progress.setCurrentSession(currentSessionDetails);
-
-            progressRepository.save(progress);
-
+        Progress progress = mongo.findAndModify(enrollment(courseId, userId),
+                new Update().set("lastAccessed", new Date()),
+                FindAndModifyOptions.options().returnNew(true), Progress.class);
+        if (progress == null) {
+            throw new java.util.NoSuchElementException("Progress not found for this course");
         }
-
-       
-
-        return true;
-    }
-    catch (Exception e) {
-        e.printStackTrace();
-
-        return false;
+        return progress;
     }
 
-
-
-    }
-    public Boolean updateTestProgress(Long courseId, Long userId,Long testId, Long score)
-    {
-        try {
-         //   Optional<Progress> foundProgress = progressRepository.findByUserIdAndCourseId(courseId, userId);
-            Optional<Progress> foundProgress = progressRepository.findByUserIdAndCourseId(userId, courseId);
-            if (foundProgress.isPresent()) {
-                Progress progress = foundProgress.get();
-                CurrentTestDetails currentTestDetails = new CurrentTestDetails();
-                Optional<Test> foundTest = testRepository.findById(testId);
-                if (foundTest.isPresent()) {
-                    Test test = foundTest.get();
-
-                    currentTestDetails.setTestTitle(test.getTestName());
-                    currentTestDetails.setTestId(test.getId());
-                    currentTestDetails.setCurrentScore(Math.toIntExact(score));
-
-                }
-                List<Long> CompletedTestIds = progress.getCompletedTestIds();
-                CompletedTestIds.add(testId);
-
-                progress.setCompletedTestIds(CompletedTestIds);
-                progress.setCurrentTest(currentTestDetails);
-
-                progressRepository.save(progress);
-
-            }
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
+    public Boolean updateSessionProgress(Long courseId, Long userId, Long sessionId) {
+        Session lesson = mongo.findOne(Query.query(where("_id").is(sessionId).and("courseId").is(courseId)), Session.class);
+        if (lesson == null) {
             return false;
         }
-
-
-                return true;
+        var current = new CurrentSessionDetails();
+        current.setSessionId(lesson.getId());
+        current.setSessionName(lesson.getSessionName());
+        current.setOrdinalNumber(lesson.getOrdinalNumbers());
+        var update = new Update().addToSet("completedSessionIds", sessionId).set("currentSession", current)
+                .set("lastAccessed", new Date());
+        return mongo.findAndModify(enrollment(courseId, userId), update, Progress.class) != null;
     }
 
+    public boolean completeLessonSkill(Long courseId, Long userId, Long lessonId, String skill, List<String> required) {
+        Progress progress = mongo.findAndModify(enrollment(courseId, userId),
+                new Update().addToSet("completedLessonSkills." + lessonId, skill).set("lastAccessed", new Date()),
+                FindAndModifyOptions.options().returnNew(true), Progress.class);
+        if (progress == null) return false;
+        if (progress.completedSkills(lessonId).containsAll(required)) {
+            updateSessionProgress(courseId, userId, lessonId);
+        }
+        return true;
+    }
+
+    private static Query enrollment(Long courseId, Long userId) {
+        return Query.query(where("courseId").is(courseId).and("userId").is(userId)).with(Sort.by("_id"));
+    }
 }

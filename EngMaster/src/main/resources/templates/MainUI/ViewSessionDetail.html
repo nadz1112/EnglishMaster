@@ -5,16 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Session Detail</title>
 
-    <link rel="stylesheet" th:href="@{/css/MainUiCss/ViewSessionDetail.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewSessionDetail.css}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
 </head>
 
 <body>
 <div class="container">
     <div class="header">
-        <button id="backToMainUiBtn" class="header-btn" onclick="window.location.href='/MainUI'">
-            <i class="ri-arrow-left-line"></i> <span>Back to MainUI</span>
-        </button>
+        <a id="backToMainUiBtn" class="header-btn"
+           th:href="${activeCourseId != null} ? @{/MainUI/ViewEnrolledCourseDetails(courseId=${activeCourseId})} : @{/MainUI}">
+            <i class="ri-arrow-left-line" aria-hidden="true"></i> <span>Về khóa học</span>
+        </a>
         <h1>Session Details</h1>
         <button id="logoutBtn" class="header-btn" onclick="logout()">
             <i class="ri-logout-box-line"></i> <span>Logout</span>
@@ -26,14 +27,33 @@
         <p id="sessionNumber">Session Number: <span>N/A</span></p>
     </div>
 
-    <div class="vocabulary-section">
+    <section id="listeningMaterial" class="lesson-material" th:attr="data-course-root=@{/MainUI/courses}" hidden>
+        <h3>Listening</h3>
+        <audio id="lessonAudio" controls preload="none" hidden></audio>
+        <button id="readTranscript" class="header-btn" type="button" hidden>Listen to transcript</button>
+        <p id="lessonTranscript"></p>
+        <div id="listeningExercise"></div>
+    </section>
+
+    <section id="readingMaterial" class="lesson-material" hidden>
+        <h3>Reading</h3>
+        <p id="lessonPassage"></p>
+        <details id="readingTranslation" class="reading-translation" hidden>
+            <summary>Bản dịch tiếng Việt</summary>
+            <p id="lessonReadingTranslation"></p>
+        </details>
+        <p id="lessonReadingPrompt"></p>
+        <div id="readingExercise"></div>
+    </section>
+
+    <div class="vocabulary-section" id="vocabularyMaterial">
         <h3>Vocabulary</h3>
         <ul id="vocabularyList">
             <!-- Vocabulary items will be dynamically added here -->
         </ul>
     </div>
 
-    <div class="grammar-section">
+    <div class="grammar-section" id="grammarMaterial">
         <h3>Grammar</h3>
         <ul id="grammarList">
             <!-- Grammar items will be dynamically added here -->
@@ -41,7 +61,8 @@
     </div>
 
     <div class="action-buttons">
-        <button id="FlashCardButton" class="flashcard-btn" style="display: none">
+        <button id="FlashCardButton" class="flashcard-btn" style="display: none"
+                th:attr="data-deck-url=@{/MainUI/FlashCard}">
             <i class="ri-flashlight-line"></i> <span>Flashcards</span>
         </button>
         <button id="completeSessionBtn" class="complete-session-btn" style="display: none;">
@@ -51,6 +72,11 @@
 </div>
 
 <!-- JS Script -->
+<script th:src="@{/JS/LessonExercises.js}"></script>
+<script th:inline="javascript">
+    window.activeCourseId = /*[[${activeCourseId}]]*/ null;
+    window.activeLesson = /*[[${activeLesson}]]*/ null;
+</script>
 <script th:src="@{/JS/ViewSessionDetail.js}"></script>
 
 <script>

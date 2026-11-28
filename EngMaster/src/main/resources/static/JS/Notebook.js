@@ -15,12 +15,10 @@ document.addEventListener("DOMContentLoaded", () => {
             alert("Sổ tay chưa có từ vựng nào để ôn tập Flashcard!");
             return;
         }
-        const payload = currentItems.map(item => ({
-            vocabulary: item.word,
-            meaning: `${item.meaningVi}${item.ipa && item.ipa !== "N/A" ? " (" + item.ipa + ")" : ""}`
-        }));
-        localStorage.setItem("Vocab", JSON.stringify(payload));
-        window.location.href = "/MainUI/FlashCard";
+        const filters = new URLSearchParams({
+            q: searchInput.value.trim(), topic: topicFilter.value, status: statusFilter.value
+        });
+        window.location.href = flashcardBtn.dataset.url + "?" + filters;
     });
 
     loadNotebook();

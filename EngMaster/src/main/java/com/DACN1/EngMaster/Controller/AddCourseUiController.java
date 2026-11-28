@@ -3,6 +3,7 @@ package com.DACN1.EngMaster.Controller;
 import com.DACN1.EngMaster.Models.Course;
 import com.DACN1.EngMaster.Models.User;
 import com.DACN1.EngMaster.Services.CourseServiceImp;
+import com.DACN1.EngMaster.Services.CourseCoverStorage;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -10,23 +11,22 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.sql.Date;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.io.IOException;
 
 @Controller
 public class AddCourseUiController {
 
 
     public final CourseServiceImp courseServiceImp;
+    private final CourseCoverStorage covers;
 
     @Autowired
-    public AddCourseUiController(CourseServiceImp courseServiceImp) {
+    public AddCourseUiController(CourseServiceImp courseServiceImp, CourseCoverStorage covers) {
 
         this.courseServiceImp=courseServiceImp;
+        this.covers = covers;
     }
 
 
@@ -56,6 +56,10 @@ public class AddCourseUiController {
             response.put("redirectUrl", "/User/LogIn");
             return response;
         }
+        if (user.getId() == null || !"lecturer".equals(user.getRole())) {
+            response.put("error", "Chỉ giảng viên có thể tạo khóa học.");
+            return response;
+        }
 
         // Create and populate Course object
         Course course = new Course();
@@ -66,19 +70,16 @@ public class AddCourseUiController {
         course.setAuthor(user.getUserName());
         course.setCreator(user);
 
-        LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        String formattedDateTime = now.format(formatter);
-        course.setDateCreated(Date.valueOf(formattedDateTime));
+        course.setDateCreated(new Date());
 
         // Handle file upload if a file is provided
         if (courseImage != null && !courseImage.isEmpty()) {
             try {
-                byte[] imageBytes = courseImage.getBytes(); // Get binary data of the image
-                course.setImageAvatar(imageBytes); // Set binary data to the entity
-            } catch (IOException e) {
-                e.printStackTrace();
-                response.put("error", "File upload failed: " + e.getMessage());
+                var cover = covers.upload(courseImage);
+                course.setCoverUrl(cover.url());
+                course.setCoverPublicId(cover.publicId());
+            } catch (CourseCoverStorage.UploadFailure error) {
+                response.put("error", error.getMessage());
                 return response;
             }
         } else {
@@ -96,6 +97,7 @@ public class AddCourseUiController {
                 model.addAttribute("CreatedCourse", course);
                 session.setAttribute("Course", course);
             } else {
+                covers.delete(course.getCoverPublicId());
                 System.out.println("Something went wrong while saving the course.");
                 response.put("error", "Failed to save the course.");
             }

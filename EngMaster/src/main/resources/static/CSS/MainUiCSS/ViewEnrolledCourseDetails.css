@@ -1,248 +1,100 @@
-:root{
-    --color-default:#004f83;
-    --color-second:#0067ac;
-    --color-white:#fff;
-    --color-body:#e4e9f7;
-    --color-light:#e0e0e0;
-    --color-form: #fff;
-    --color-hover: #398CBF;
+.course-study .teacher-header {
+    --header: 60px;
+    padding-inline: calc(var(--gutter) + 7px);
 }
-
-body {
-    font-family: Arial, sans-serif;
-    line-height: 1.6;
-    margin: 0;
-    /* padding: 20px; */
-    background-color: var(--color-body);
+.study-breadcrumb { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.study-breadcrumb a { flex: none; font-weight: 700; }
+.study-breadcrumb a:hover { color: #067e85; }
+.study-breadcrumb > i { color: #8799af; font-size: 10px; }
+.study-breadcrumb > span { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.course-study .preview-layout { grid-template-columns: minmax(0, 1.95fr) minmax(250px, 1fr); gap: 14px; }
+.course-study .preview-hero {
+    grid-template-columns: clamp(118px, 15vw, 201px) minmax(0, 1fr);
+    background: var(--surface);
 }
+.course-study .preview-badges > span:nth-child(1) { background: #f1ebfe; color: #593491; }
+.course-study .preview-badges > span:nth-child(2) { background: #e5f5ff; }
+.course-study .preview-cover { box-shadow: 0 5px 12px #2b64801c; }
+.study-tabs { margin: 11px 0 15px; }
+.study-tabs button { padding: 13px clamp(7px, 1.45vw, 23px); }
+.study-tabs i { margin-right: 5px; }
 
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    background-color: var(--color-body);
-    /* padding: 20px; */
-    border-radius: 8px;
-
+#study-units { display: grid; gap: 8px; min-width: 0; }
+.study-unit { padding: 8px; background: var(--surface); }
+.study-unit summary {
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid #dfe9f5;
+    border-radius: 13px;
+    background: #f0f5fc;
 }
-
-/* .course-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-    padding-bottom: 20px;
-    border-bottom: 2px solid #eee;
-    color: #000;
-} */
-
-.course-title {
-    font-size: 2em;
-    color: #333;
-    text-align: center;
+.study-unit summary:hover, .study-unit[open] summary { background: linear-gradient(110deg, #ebf8f2, #d8efeb); }
+.study-unit summary strong { font-size: clamp(14px, 1.22vw, 18px); }
+.study-unit .preview-unit-count { font-size: 12px; }
+.study-unit-body { padding: 8px 8px 2px; }
+.study-unit-body > p { margin: 3px 8px 8px; color: var(--muted); overflow-wrap: anywhere; }
+.study-rows { list-style: none; margin: 0; padding: 0; }
+.study-rows li + li { border-top: 1px solid #e2edf1; }
+.study-rows :is(a, .study-assessment) { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 42px; padding: 5px 9px; }
+.study-rows a:hover { color: #075d66; background: #e6f7f8; }
+.study-rows strong { min-width: 0; overflow-wrap: anywhere; }
+.study-rows small { display: block; margin-top: 3px; color: var(--muted); }
+.study-rows .study-overview { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 6px; }
+.study-overview > i { justify-self: center; }
+.study-overview a, .study-skill-link { border-radius: 10px; }
+.study-overview.is-current a { background: #e3f7f7; }
+.study-overview.is-current .study-status, .study-rows .study-small-action {
+    border-radius: 9px; padding: 5px 8px; background: #067e85; color: white; font-weight: 650;
 }
-
-.course-status {
-    padding: 8px 15px;
-    border-radius: 20px;
-    font-weight: bold;
+.study-rows .study-small-action { min-height: 32px; margin-left: auto; white-space: nowrap; }
+.study-rows .study-small-action:hover { background: #076973; }
+.study-status { margin-left: auto; color: var(--muted); font-size: 12px; text-align: right; }
+.study-done { color: #067b71 !important; }
+.study-pending { width: 15px; height: 15px; border: 1.5px solid #9caec2; border-radius: 50%; }
+.study-unit [data-section] { margin-left: 32px; }
+.study-chevron { margin-left: auto; font-size: 10px; color: #506487; }
+.study-status + .study-chevron { margin-left: 3px; }
+.study-symbol {
+    display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px;
+    border-radius: 9px; background: #dff4f0; color: #087a73;
 }
+.study-symbol[data-tone="listening"] { background: #e6f0ff; color: #1d60c3; }
+.study-symbol[data-tone="reading"] { background: #dff3ff; color: #1478ae; }
+.study-symbol:is([data-tone="vocabulary"], [data-tone="flashcards"], [data-tone="grammar"]) { background: #f0e8fb; color: #8545ac; }
+.study-symbol[data-tone="tests"] { background: #fff1d9; color: #935f07; }
+#study-tests .study-rows, .study-resource-group .study-rows { margin-top: 6px; }
+.study-resource-group > h3 { margin: 14px 0 3px; font-size: 14px; }
+.study-resource-group + .study-resource-group { border-top: 1px solid var(--line); margin-top: 10px; }
 
-.status-active {
-    background-color: #e3f2fd;
-    color: #1976d2;
+.course-study .preview-side > section { padding: 18px; }
+.study-progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.study-progress-heading h2 { margin: 0; font-size: 17px; }
+.study-progress-heading i { color: #087a73; margin-right: 4px; }
+.study-progress-heading > strong { font-size: 24px; }
+.study-progress progress {
+    display: block; width: 100%; height: 13px; margin-top: 11px;
+    appearance: none; border: 0; border-radius: 999px; background: #e0f0f7; accent-color: #067e85;
 }
+.study-progress progress::-webkit-progress-bar { background: #e0f0f7; border-radius: 999px; }
+.study-progress progress::-webkit-progress-value { background: #067e85; border-radius: 999px; }
+.study-progress progress::-moz-progress-bar { background: #067e85; border-radius: 999px; }
+.study-progress > p { margin: 11px 0 0; color: var(--muted); }
+.study-progress .preview-action { margin-top: 15px; }
+.study-progress .study-next { margin-top: 8px; text-align: center; font-size: 12px; overflow-wrap: anywhere; }
 
-.grid-container {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 20px;
+@media (max-width: 1060px) {
+    .course-study .preview-layout { grid-template-columns: minmax(0, 1fr); }
+    .study-progress { order: 1; }
+    .course-study .preview-tabs { order: 2; }
+    .study-content { order: 3; }
 }
-
-.info-card {
-    background-color: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
-
-.progress-section {
-    background-color: #f8f9fa;
-    padding: 20px;
-    border-radius: 8px;
-}
-
-
-
-.progress-bar {
-    width: 100%;
-    height: 20px;
-    background-color: #e9ecef;
-    border-radius: 10px;
-    margin: 10px 0;
-    overflow: hidden;
-}
-
-.progress-fill {
-    height: 100%;
-    background-color: #007bff;
-    transition: width 0.3s ease;
-}
-
-.session-list, .test-list {
-    list-style: none;
-    padding: 0;
-}
-
-.session-item, .test-item {
-    padding: 10px;
-    margin: 5px 0;
-    background-color: white;
-    border-radius: 4px;
-    border-left: 4px solid #007bff;
-}
-
-.completed {
-    border-left-color: #28a745;
-}
-
-.date-info {
-    color: #666;
-    font-size: 0.9em;
-}
-
-.notes-section {
-    margin-top: 20px;
-    background-color: var(--color-white);
-    padding: 10px; /* Thêm padding nếu cần */
-    box-sizing: border-box; /* Đảm bảo chiều rộng không bị tràn */
-}
-
-.notes-section textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    resize: vertical; /* Cho phép thay đổi kích thước theo chiều dọc */
-    box-sizing: border-box; /* Đảm bảo padding và border không làm textarea bị tràn */
-}
-
-
-
-/* ... existing styles ... */
-
-.session-item, .test-item {
-    padding: 10px;
-    margin: 5px 0;
-    background-color: white;
-    border-radius: 4px;
-    border-left: 4px solid var(--color-default);
-    transition: background-color 0.3s ease, transform 0.2s ease; /* Added transition for smooth effect */
-}
-
-.session-item:hover, .test-item:hover {
-    background-color: #f0f8ff; /* Light blue background on hover */
-    transform: scale(1.02); /* Slightly scale up the item */
-    cursor: pointer; /* Change cursor to pointer */
-}
-
-.completed {
-    border-left-color: #28a745; /* Green color for completed items */
-}
-
-/* ... existing styles ... */
-
-
-.action-buttons {
-    display: flex;
-    justify-content: space-between;  /* Align buttons to the left and right */
-    align-items: center;  /* Vertically align the content */
-    margin-top: 20px;
-}
-
-.action-buttons button {
-    background-color: var(--color-default);
-    color: var(--color-white);
-    padding: 10px 20px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    font-size: 15px;
-    font-weight: 400 ;
-}
-
-.action-buttons button:hover {
-    background-color: var(--color-hover);
-}
-
-.course-title {
-    flex-grow: 1;  /* This will push the logout button to the right */
-    text-align: center;
-    margin: 0;
-}
-
-@media (max-width: 768px) {
-    .course-title {
-        font-size: 1.2em;  /* Reduce font size of title */
-        text-align: center;
-    }
-
-    /* Hide text buttons and show icons */
-    .action-buttons .btn-text {
-        display: none;
-    }
-
-    /* .back-btn, .logout-btn {
-      width: 40px;
-      height: 40px;
-      padding: 0;
-    }
-
-    .back-btn i, .logout-btn i {
-      font-size: 35px;
-        
-      } */
-
-    .action-buttons button {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin: 20px 20px;
-    }
-
-    .action-buttons button i {
-        font-size: 1.5rem;  /* Increase icon size */
-    }
-
-    /* Sử dụng layout grid cho các phần tử chính */
-    .grid-container {
-        display: block; /* Đổi sang block để các phần tử hiển thị theo cột */
-    }
-
-    /* Điều chỉnh lại các phần tử trong grid-container */
-    .main-content {
-        display: block; /* Các phần tử trong main-content sẽ xếp chồng lên nhau */
-    }
-}
-
-/* For extra small screens */
-@media (max-width: 450px) {
-    .action-buttons {
-        flex-direction: row;
-        justify-content: space-between;
-        width: 100%;
-    }
-
-    .back-btn {
-        background-color: transparent;
-        border: none;
-        padding: 10px;
-    }
-
-    .logout-btn {
-        background-color: transparent;
-        border: none;
-        padding: 10px;
-    }
+@media (max-width: 550px) {
+    .course-study .preview-hero { grid-template-columns: 78px minmax(0, 1fr); align-items: start; }
+    .study-tabs { gap: 3px; }
+    .study-tabs button { font-size: 12px; }
+    .study-tabs i { margin-right: 1px; }
+    .study-unit summary { gap: 7px; }
+    .study-rows :is(a, .study-assessment) { gap: 6px; padding-inline: 5px; }
+    .study-overview.is-current .study-status { background: none; color: #075d66; padding: 0; }
+    .study-status { font-size: 11px; }
 }

@@ -1,287 +1,126 @@
-:root {
-
-    --color-second:#0067ac;
-    --color-white:#fff;
-    --color-body:#e4e9f7;
-    --color-light:#e0e0e0;
-    --color-form: #fff;
-    --color-hover: #398CBF;
+.library-layout .teacher-header { gap: 10px; }
+.library-layout .teacher-nav > :is(a, button) { padding-inline: 10px; gap: 9px; }
+.library-layout .library-settings { border-top: 1px solid var(--line); border-radius: 0; margin-top: 8px; }
+.library-main { padding-bottom: 25px; }
+.library-global-search { width: min(100%, 680px); }
+.library-global-search button, .library-search button {
+    display: grid; place-items: center; border: 0; border-radius: 50%; background: none;
+    color: inherit; width: 26px; height: 26px; flex: none; padding: 0;
 }
-/* Main Container */
-.view-courses-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
+.library-global-search button:hover, .library-search button:hover { background: #def3f4; }
+.library-intro {
+    padding: 0 13px 13px; border: 1px solid var(--line); border-radius: 24px;
+    background: var(--learning-gradient); overflow: hidden;
+    box-shadow: 0 6px 17px #436b7c0e;
 }
-
-.top-buttons {
-    display: flex;
-    justify-content: space-between; /* Đẩy hai nút sang hai bên */
-    align-items: center; /* Căn chỉnh dọc giữa */
-    margin-bottom: 20px;
+.library-hero {
+    min-height: clamp(102px, 13.5vw, 118px); padding: 13px 12px; margin-inline: -13px;
+    padding-inline: clamp(18px, 2vw, 29px); border: 0; border-radius: 0; box-shadow: none; background: transparent;
 }
-
-.top-buttons h2 {
-    flex: 1; /* Đẩy h2 vào giữa hai nút */
-    text-align: center;
-    color: #333;
-    font-size: 1.5rem;
-    margin: 0; /* Xóa khoảng cách mặc định */
+.library-hero .hero-copy h1 { font-size: clamp(24px, 2.3vw, 35px); }
+.library-hero .hero-books { height: 125%; bottom: 0; }
+.library-metrics {
+    position: relative; margin: 0; padding: 13px 5px;
+    border: 1px solid var(--line); border-radius: 19px; background: var(--surface); box-shadow: 0 4px 14px #436b7c0d;
 }
+.library-metrics .metric { gap: clamp(8px, 1.35vw, 21px); align-items: center; }
+.library-metrics .metric-icon { width: clamp(34px, 4vw, 61px); border-radius: 15px; font-size: clamp(16px, 2vw, 28px); }
+.library-metrics .metric > span:last-child { gap: 5px; }
+.library-metrics .metric strong { font-size: clamp(19px, 1.7vw, 27px); }
+.library-metrics .metric > span:last-child > span { font-size: clamp(11px, .94vw, 15px); }
 
-.btn-back, .btn-logout {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--color-second);
-    color: white;
-    border: none;
-    padding: 5px 10px;
-    border-radius: 5px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    height: 50px;
+.library-filters {
+    display: grid; grid-template-columns: minmax(0, 2.45fr) repeat(3, minmax(0, 1fr));
+    gap: 11px; margin: 17px 0 19px; align-items: stretch;
 }
-
-/* Hidden by default */
-.btn-back i, .btn-logout i {
-    display: none; /* Icons hidden by default */
+.library-filter, .library-search {
+    display: flex; align-items: center; gap: 9px; padding: 0 12px; min-width: 0; min-height: 41px;
+    border: 1px solid var(--line); border-radius: 25px; background: var(--surface); color: #44598a;
+    box-shadow: 0 4px 11px #436b7c0d;
 }
-
-.btn-text {
-    display: inline; /* Text visible by default */
+.library-search { gap: 6px; width: 100%; }
+.library-filter > i { font-size: 16px; }
+.library-filter select { flex: 1; min-width: 0; padding: 5px 0; color: var(--ink); border: 0; background: transparent; }
+.library-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 14px;
 }
-
-/* Hover effects */
-.btn-back:hover, .btn-logout:hover {
-    background-color: #286a90;
+.library-card, .library-empty {
+    min-width: 0; border: 1px solid var(--line); border-radius: var(--panel-radius);
+    background: var(--surface); box-shadow: 0 6px 17px #436b7c18;
 }
-
-/* Search and Filter Section */
-.course-filters {
-    display: flex;
-    gap: 15px;
-    margin-bottom: 30px;
+.library-card { display: flex; flex-direction: column; gap: 12px; padding: clamp(12px, 1vw, 16px); }
+.library-cover { position: relative; aspect-ratio: 2.65; isolation: isolate; border-radius: 13px; overflow: hidden; background: #dfecfb; }
+.library-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.library-level {
+    position: absolute; top: 9px; left: 9px; padding: 3px 12px; max-width: calc(100% - 64px);
+    border: 1px solid #fff9; border-radius: 999px; background: #eff5ff; overflow-wrap: anywhere; font-weight: 750;
 }
-
-.course-filters input,
-.course-filters select {
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    font-size: 16px;
+.library-bookmark { position: absolute; top: 7px; right: 7px; }
+.library-bookmark .icon-button { min-width: 34px; min-height: 34px; border-color: #fff9; background: #fffeff; color: #3c5b9a; }
+.library-bookmark [aria-pressed="true"] { background: #d7f5ed; color: #075e60; }
+.library-card-copy h2 { margin: 0; color: var(--ink); font-size: clamp(16px, 1.18vw, 21px); line-height: 1.25; overflow-wrap: anywhere; }
+.library-card-copy > p {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    margin: 5px 0 12px; min-height: 2.8em; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere;
 }
-
-.course-filters input {
-    flex: 1;
+.library-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.library-meta li { display: flex; align-items: baseline; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.library-meta li + li { padding-left: 9px; border-left: 1px solid var(--line); }
+.library-meta i, .library-last i { color: #49618d; }
+.library-card-progress { display: flex; align-items: center; gap: 9px; margin-top: auto; }
+.library-card-progress strong { min-width: 35px; text-align: right; font-variant-numeric: tabular-nums; }
+.library-card-progress progress {
+    appearance: none; width: 100%; height: 11px; border: 0; border-radius: 999px;
+    background: #dbe5ef; accent-color: #089499;
 }
-
-.course-filters select {
-    width: 200px;
+.library-card-progress progress::-webkit-progress-bar { background: #dbe5ef; border-radius: 999px; }
+.library-card-progress progress::-webkit-progress-value { background: #089499; border-radius: 999px; }
+.library-card-progress progress::-moz-progress-bar { background: #089499; border-radius: 999px; }
+[data-status="completed"] .library-card-progress progress::-webkit-progress-value { background: #14825e; }
+[data-status="completed"] .library-card-progress progress::-moz-progress-bar { background: #14825e; }
+.library-next {
+    display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 32px; padding: 5px 9px;
+    border-radius: 999px; background: #e3f4f6; color: #244474; font-size: 12px;
 }
-
-.course-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 25px;
-    align-items: stretch; /* Đảm bảo các card có chiều cao như nhau */
+.library-next > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.library-next strong { margin-right: 3px; }
+.library-next i { flex: none; color: #0c775f; }
+.library-next.is-complete { width: fit-content; background: #d9f6e9; color: #0c664c; }
+.library-last { margin: 0; display: flex; gap: 7px; align-items: baseline; color: var(--muted); font-size: 12px; }
+.library-card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
+.library-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 11px;
+    min-height: 39px; border-radius: 10px; border: 1px solid transparent; text-align: center; font-weight: 650;
 }
-
-.course-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%; /* Đảm bảo chiều cao card luôn đầy đủ */
+.library-card-actions .library-button { flex: 1 0 auto; }
+.library-button.primary { background: linear-gradient(180deg, #147b9d, #095170); color: white; }
+.library-button.primary:hover { background: #084e6b; }
+.library-button.secondary { border-color: #c8dce7; background: #f6fbfd; color: #243a63; }
+.library-button.secondary:hover { background: #e2f4f5; }
+.library-button.review { background: #d9f6e9; color: #075e43; }
+.library-button.review:hover { background: #c3efdd; }
+.library-empty { display: grid; justify-items: center; gap: 10px; padding: 30px 17px; text-align: center; }
+.library-empty h2, .library-empty p { margin: 0; }
+.library-empty h2 { font-size: 19px; }
+.library-empty p { color: var(--muted); }
+.library-pagination { display: flex; justify-content: center; align-items: center; gap: 13px; margin-top: 15px; }
+@media (max-width: 1200px) {
+    .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .library-filters { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
 }
-
-.course-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+@media (max-width: 940px) {
+    .library-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .library-search { grid-column: 1 / -1; }
 }
-.course-card img {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    flex-shrink: 0; /* Không co lại */
-}
-
-.course-content {
-    flex: 1; /* Lấp đầy không gian còn lại */
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between; /* Đẩy nội dung xuống đáy */
-}
-
-.course-content h3,
-.course-content p {
-    margin: 0 0 10px 0;
-}
-
-.course-meta {
-    margin-top: auto; /* Đẩy phần meta xuống cuối */
-    display: flex;
-    justify-content: space-between;
-    color: #777;
-    font-size: 0.9rem;
-    margin-bottom: 10px;
-}
-
-.card-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px;
-    background-color: var(--color-form);
-    border-top: 1px solid #eee;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-}
-
-.students-count {
-    font-size: 0.9rem;
-    color: #555;
-}
-
-.enroll-btn {
-    background-color: var(--color-second);
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-.enroll-btn:hover {
-    background-color: var(--color-hover);
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .course-filters {
-        flex-direction: column;
-    }
-
-    .course-filters select {
-        width: 100%;
-    }
-
-    .course-grid {
-        grid-template-columns: 1fr;
-    }
-
-    /* Show only icon and hide text on small screens */
-    .btn-text {
-        display: none; /* Ẩn text ở màn hình nhỏ */
-    }
-
-    .btn-back i, .btn-logout i {
-        display: inline; /* Hiển thị icon ở màn hình nhỏ */
-        font-size: 1.5rem; /* Điều chỉnh kích thước icon */
-    }
-
-    .btn-back, .btn-logout {
-        width: 50px; /* Set width cho nút */
-        height: 50px; /* Làm nút thành hình vuông */
-        padding: 0; /* Bỏ padding để chỉ còn icon */
-    }
-}
-
-
-/* Responsive Design */
-@media (max-width: 420px) {
-
-
-    .btn-back i, .btn-logout i {
-
-        font-size: 1rem; /* Điều chỉnh kích thước icon */
-    }
-
-    .btn-back, .btn-logout {
-        width: 40px; /* Set width cho nút */
-        height: 40px; /* Làm nút thành hình vuông */
-        padding: 0; /* Bỏ padding để chỉ còn icon */
-    }
-    .top-buttons h2 {
-        font-size: 15px;
-    }
-
-}
-
-@media (max-width: 200px) {
-    .top-buttons {
-        flex-direction: column; /* Đổi sang dạng cột */
-        align-items: center; /* Căn giữa các nút */
-    }
-
-    .btn-back, .btn-logout {
-        width: 20%; /* Đặt rộng đầy đủ cho các nút */
-        height: 50px; /* Giữ chiều cao cho các nút */
-        padding: 0; /* Bỏ padding */
-        margin: 5px 0; /* Tạo khoảng cách giữa các nút */
-        font-size: 1rem; /* Đảm bảo văn bản có thể đọc được */
-    }
-
-    .btn-back i, .btn-logout i {
-        font-size: 1.2rem; /* Điều chỉnh kích thước icon */
-    }
-
-    .top-buttons h2 {
-        font-size: 15px;
-    }
-}
-
-
-.delete-btn {
-    background-color: #e74c3c; /* Màu đỏ cho nút Delete */
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    margin-top: 10px;
-    transition: background-color 0.3s ease;
-}
-
-.delete-btn:hover {
-    background-color: #c0392b; /* Màu đỏ đậm khi hover */
-}
-
-
-.pagination-controls {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-    gap: 10px;
-}
-
-.pagination-controls button {
-    padding: 10px 15px;
-    font-size: 14px;
-    border: 1px solid #ddd;
-    background-color: #f9f9f9;
-    cursor: pointer;
-    border-radius: 5px;
-    transition: background-color 0.3s;
-}
-
-.pagination-controls button:disabled {
-    background-color: #eee;
-    cursor: not-allowed;
-}
-
-.pagination-controls button:hover:not(:disabled) {
-    background-color: #007bff;
-    color: #fff;
-}
-
-.course-card img {
-    width: 100%;
-    height: auto;
-    display: block;
-    object-fit: cover;
+@media (max-width: 600px) {
+    .library-grid { grid-template-columns: minmax(0, 1fr); }
+    .library-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 0; }
+    .library-metrics .metric:nth-child(3) { border-left: 0; }
+    .library-metrics .metric-icon { border-radius: 10px; }
+    .library-hero .hero-books { width: 128px; right: 6px; bottom: 2px; }
+    .library-filter { padding-inline: 8px; }
+    .library-filter > i { display: none; }
+    .library-filter select { font-size: 12px; }
+    .library-global-search { padding-inline: 6px; gap: 2px; }
+    .library-global-search input { font-size: 12px; }
 }

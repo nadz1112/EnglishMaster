@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flashcards cá nhân · MasterEnglish</title>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/FlashCard.css}">
+    <script th:src="@{/JS/FlashCard.js}" defer></script>
+</head>
+<body class="deck-preview">
+<main class="deck">
+    <a class="deck-back" th:href="@{/MainUI/Notebook}">← Sổ tay từ vựng</a>
+    <header class="deck-heading">
+        <h1>Flashcards cá nhân</h1>
+        <span class="deck-count" th:text="|${cards.size()} thẻ|"></span>
+    </header>
+    <p class="deck-empty" th:if="${cards.isEmpty()}">Chưa có từ vựng phù hợp để ôn tập.</p>
+    <ul th:replace="~{MainUI/FlashCard :: cards(${cards})}"></ul>
+</main>
+</body>
+</html>

@@ -5,20 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Make Test</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-    <link  rel="stylesheet" th:href="@{/css/MainUiCss/ViewTest.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewTest.css}">
 
 </head>
 <body>
 <header class="header">
-    <button class="back-btn" onclick="window.location.href='/MainUI'">
+    <a class="back-btn" th:href="${activeCourseId != null} ? @{/MainUI/ViewEnrolledCourseDetails(courseId=${activeCourseId})} : @{/MainUI}">
         <i class="fas fa-arrow-left"></i>
-        <span>Back To MainUI</span>
-    </button>
-    <h1>English Vocabulary Test</h1>
-    <button class="logout-btn" onclick="logout()">
+        <span>Về khóa học</span>
+    </a>
+    <h1 th:text="${activeTest != null ? activeTest.name() : 'English Vocabulary Test'}">English Vocabulary Test</h1>
+    <a class="logout-btn" th:href="@{/MainUI/Logout}">
         <span class="logout-text">Logout</span>
         <i class="fas fa-sign-out-alt logout-icon"></i>
-    </button>
+    </a>
 </header>
 
 <main class="main-content">
@@ -56,8 +56,11 @@
         <button class="submit-btn" id="submitTest">Submit Test</button>
     </section>
 </main>
-<script th:src="@{/JS/ViewTest.js}">
+<script th:inline="javascript">
+    window.activeCourseId = /*[[${activeCourseId}]]*/ null;
+    window.activeTest = /*[[${activeTest}]]*/ null;
 </script>
+<script th:src="@{/JS/ViewTest.js}"></script>
 
 </body>
 </html>

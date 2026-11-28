@@ -1,81 +1,251 @@
-async function checkWord() {
-    const wordInput = document.getElementById('wordInput').value.trim();
-    const resultDiv = document.getElementById('result');
+(() => {
+    const dialog = document.querySelector('#vocab-dialog');
+    const form = dialog.querySelector('#vocab-form');
+    const input = dialog.querySelector('#wordInput');
+    const status = dialog.querySelector('#vocab-status');
+    const result = dialog.querySelector('#result');
+    const partsOfSpeech = {n: 'Danh từ', v: 'Động từ', adj: 'Tính từ', adv: 'Trạng từ'};
+    let currentLookup;
+    let playingAudio;
+    let utterance;
 
-    // Clear previous results
-    resultDiv.style.display = 'none';
-    resultDiv.innerHTML = '';
-
-    if (!wordInput) {
-        alert('Please enter a word.');
-        return;
+    function add(parent, tag, text, cssClass) {
+        const element = document.createElement(tag);
+        if (text) element.textContent = text;
+        if (cssClass) element.className = cssClass;
+        parent.append(element);
+        return element;
     }
 
-    try {
-        // Fetch data from the dictionary API, sài API từ điển
-        const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${wordInput}`);
-
+    async function fetchEntry(url, signal) {
+        const response = await fetch(url, {signal});
+        if (response.status === 404) return null;
         if (!response.ok) {
-            throw new Error('Word not found. Please check the spelling and try again.');
+            const error = new Error('Lookup failed.');
+            error.status = response.status;
+            throw error;
+        }
+        return response.json();
+    }
+
+    function errorMessage(error) {
+        if (error?.status === 401) return 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.';
+        if (error?.status === 429) return 'Từ điển đang nhận nhiều yêu cầu. Hãy thử lại sau.';
+        if (error?.status === 400) return 'Từ hoặc cụm từ tìm kiếm không hợp lệ.';
+        return 'Không thể kết nối với từ điển lúc này. Hãy thử lại sau.';
+    }
+
+    function stopPronunciation() {
+        if (playingAudio) {
+            const audio = playingAudio;
+            playingAudio = null;
+            audio.pause();
+        }
+        if (utterance) {
+            utterance = null;
+            window.speechSynthesis.cancel();
+        }
+    }
+
+    function audioUrl(value) {
+        if (!value) return null;
+        try {
+            const url = new URL(value.startsWith('//') ? 'https:' + value : value);
+            return url.protocol === 'https:' ? url.href : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function canSpeak() {
+        return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    }
+
+    function speak(word, playbackStatus) {
+        if (!canSpeak()) {
+            playbackStatus.textContent = 'Không thể phát âm từ này trên trình duyệt hiện tại.';
+            return;
+        }
+        utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        const spoken = utterance;
+        spoken.onerror = () => {
+            if (utterance === spoken) {
+                utterance = null;
+                playbackStatus.textContent = 'Trình duyệt không phát được âm thanh.';
+            }
+        };
+        spoken.onend = () => {
+            if (utterance === spoken) utterance = null;
+        };
+        window.speechSynthesis.speak(spoken);
+    }
+
+    function addPronunciation(word, vietnamese, english) {
+        const pronunciations = new Set();
+        let audio;
+        for (const entry of english ?? []) {
+            if (entry.phonetic) pronunciations.add(entry.phonetic);
+            for (const phonetic of entry.phonetics ?? []) {
+                if (phonetic.text) pronunciations.add(phonetic.text);
+                audio ??= audioUrl(phonetic.audio);
+            }
+        }
+        if (!pronunciations.size) {
+            for (const phonetic of vietnamese?.phonetics ?? []) pronunciations.add(phonetic);
+        }
+        const row = add(result, 'div', '', 'vocab-pronunciation');
+        if (pronunciations.size) {
+            add(row, 'span', [...pronunciations].join(' · '), 'vocab-ipa');
+        }
+        if (audio || canSpeak()) {
+            const button = add(row, 'button', 'Nghe phát âm', 'vocab-audio');
+            button.type = 'button';
+            const playbackStatus = add(row, 'span', '', 'vocab-playback-status');
+            playbackStatus.setAttribute('role', 'status');
+            button.addEventListener('click', async () => {
+                stopPronunciation();
+                playbackStatus.textContent = '';
+                if (!audio) {
+                    speak(word, playbackStatus);
+                    return;
+                }
+                const recording = new Audio(audio);
+                playingAudio = recording;
+                try {
+                    await recording.play();
+                } catch {
+                    if (playingAudio === recording) {
+                        playingAudio = null;
+                        speak(word, playbackStatus);
+                    }
+                }
+            });
+        } else if (!pronunciations.size) {
+            add(row, 'span', 'Chưa có phát âm cho từ này.', 'vocab-muted');
+        }
+    }
+
+    function addVietnameseMeanings(entry, error) {
+        const section = add(result, 'section', '', 'vocab-section');
+        add(section, 'h4', 'Nghĩa tiếng Việt');
+        if (!entry) {
+            add(section, 'p', error ? errorMessage(error) : 'Chưa có nghĩa tiếng Việt cho từ này.', 'vocab-muted');
+            return;
+        }
+        const groups = new Map();
+        for (const {partOfSpeech, text} of entry.meanings) {
+            if (!groups.has(partOfSpeech)) groups.set(partOfSpeech, []);
+            groups.get(partOfSpeech).push(text);
+        }
+        for (const [partOfSpeech, meanings] of groups) {
+            add(section, 'p', partsOfSpeech[partOfSpeech] ?? partOfSpeech, 'vocab-part');
+            const list = add(section, 'ul');
+            for (const meaning of meanings) add(list, 'li', meaning);
+        }
+        const credit = add(section, 'p', '', 'vocab-credit');
+        const link = add(credit, 'a', 'Từ điển Anh–Việt thichhoc.com');
+        link.href = 'https://github.com/thichhoc-org/thichhoc-dict/tree/v0.9.0';
+        credit.append(' · ');
+        const license = add(credit, 'a', 'CC BY-SA 4.0');
+        license.href = 'https://creativecommons.org/licenses/by-sa/4.0/';
+        credit.append(' · Trích lọc và đóng gói lại. Nguồn gốc gồm WordNet 3.1, CMUdict và Wiktionary.');
+    }
+
+    function addEnglishMeanings(entries, error) {
+        const groups = new Map();
+        for (const entry of entries ?? []) {
+            for (const meaning of entry.meanings ?? []) {
+                const part = meaning.partOfSpeech || 'Other';
+                if (!groups.has(part)) groups.set(part, new Map());
+                const definitions = groups.get(part);
+                for (const {definition, example} of meaning.definitions ?? []) {
+                    if (definition && (!definitions.has(definition) || example)) {
+                        definitions.set(definition, example);
+                    }
+                }
+            }
+        }
+        const section = add(result, 'details', '', 'vocab-section vocab-english');
+        add(section, 'summary', 'Định nghĩa tiếng Anh');
+        if (!groups.size) {
+            add(section, 'p', error ? errorMessage(error) : 'Chưa có định nghĩa tiếng Anh.', 'vocab-muted');
+            return;
+        }
+        for (const [part, definitions] of groups) {
+            add(section, 'p', part, 'vocab-part');
+            const list = add(section, 'ol');
+            for (const [definition, example] of definitions) {
+                const item = add(list, 'li', definition);
+                if (example) add(item, 'span', example, 'vocab-example');
+            }
+        }
+    }
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        currentLookup?.abort();
+        currentLookup = null;
+        stopPronunciation();
+        result.replaceChildren();
+        const word = input.value.trim().toLowerCase();
+        if (!word) {
+            status.textContent = 'Hãy nhập một từ hoặc cụm từ tiếng Anh.';
+            input.focus();
+            return;
         }
 
-        const data = await response.json();
+        const request = new AbortController();
+        currentLookup = request;
+        status.textContent = 'Đang tra từ…';
+        const timeout = setTimeout(() => request.abort(), 8000);
+        const translation = new URL(form.dataset.translationUrl, document.baseURI);
+        translation.searchParams.set('word', word);
+        const english = 'https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word);
+        const [vi, en] = await Promise.allSettled([
+            fetchEntry(translation, request.signal),
+            fetchEntry(english, request.signal)
+        ]);
+        clearTimeout(timeout);
+        if (currentLookup !== request) return;
 
-        // Prepare results for display
-        let resultHTML = `
-            <table>
-                <thead>
-                    <tr>
-                        <th>Word</th>
-                        <th>Meaning</th>
-                        <th>Phonetic</th>
-                        <th>Usage</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
+        const viEntry = vi.value;
+        const enEntries = Array.isArray(en.value) ? en.value : null;
+        if (!viEntry && !enEntries?.length) {
+            status.textContent = vi.status === 'rejected' || en.status === 'rejected'
+                ? errorMessage(vi.reason?.status ? vi.reason : en.reason ?? vi.reason)
+                : 'Không tìm thấy từ này. Hãy kiểm tra lại cách viết.';
+            return;
+        }
 
-        data.forEach(entry => {
-            const phonetic = entry.phonetic || 'N/A';
-            const meanings = entry.meanings || [];
+        status.textContent = '';
+        add(result, 'h3', enEntries?.[0]?.word || word);
+        if (viEntry && viEntry.headword.toLowerCase() !== word) {
+            add(result, 'p', 'Dạng gốc: ' + viEntry.headword, 'vocab-muted');
+        }
+        addPronunciation(word, viEntry, enEntries);
+        addVietnameseMeanings(viEntry, vi.reason);
+        addEnglishMeanings(enEntries, en.reason);
+    });
 
-            if (meanings.length === 0) {
-                resultHTML += `
-                    <tr>
-                        <td>${wordInput}</td>
-                        <td>No definitions found</td>
-                        <td>${phonetic}</td>
-                        <td>N/A</td>
-                    </tr>
-                `;
-                return;
-            }
-
-            meanings.forEach(meaning => {
-                const definition = meaning.definitions[0]?.definition || 'No definition available.';
-                const example = meaning.definitions[0]?.example || 'No example available.';
-
-                resultHTML += `
-                    <tr>
-                        <td>${wordInput}</td>
-                        <td>${definition}</td>
-                        <td>${phonetic}</td>
-                        <td>${example}</td>
-                    </tr>
-                `;
-            });
-        });
-
-        resultHTML += `
-                </tbody>
-            </table>
-        `;
-
-        // Update the results display
-        resultDiv.innerHTML = resultHTML;
-        resultDiv.style.display = 'block';
-
-    } catch (error) {
-        alert(error.message);
+    for (const trigger of document.querySelectorAll('[data-open-vocab]')) {
+        trigger.addEventListener('click', () => dialog.showModal());
     }
-}
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right
+                || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+            dialog.close();
+        }
+    });
+    dialog.addEventListener('close', () => {
+        currentLookup?.abort();
+        currentLookup = null;
+        status.textContent = '';
+        stopPronunciation();
+    });
+    if (new URLSearchParams(window.location.search).get('lookup') === 'vocab') {
+        dialog.showModal();
+    }
+})();

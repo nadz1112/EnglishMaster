@@ -2,6 +2,7 @@ package com.DACN1.EngMaster.Controller;
 
 import com.DACN1.EngMaster.Models.PersonalVocab;
 import com.DACN1.EngMaster.Models.User;
+import com.DACN1.EngMaster.Models.Vocab;
 import com.DACN1.EngMaster.Services.PersonalVocabService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
@@ -25,7 +26,7 @@ public class PersonalVocabController {
     }
 
     private boolean isLearner(User user) {
-        return user != null && "learner".equalsIgnoreCase(user.getRole());
+        return user != null && user.getId() != null && "learner".equalsIgnoreCase(user.getRole());
     }
 
     @GetMapping("/Notebook")
@@ -39,6 +40,26 @@ public class PersonalVocabController {
         }
         model.addAttribute("User", user);
         return "MainUI/Notebook";
+    }
+
+    @GetMapping("/Notebook/Flashcards")
+    public String flashcards(@RequestParam(defaultValue = "all") String topic,
+                             @RequestParam(defaultValue = "") String q,
+                             @RequestParam(defaultValue = "all") String status,
+                             HttpSession session, Model model) {
+        User user = (User) session.getAttribute("User");
+        if (user == null) return "redirect:/User/LogIn";
+        if (!isLearner(user)) return "redirect:/MainUI";
+        var cards = personalVocabService.getNotebook(user.getId(), topic, q, status).stream().map(word -> {
+            var card = new Vocab();
+            card.setVocabulary(word.getWord());
+            card.setMeaning(word.getMeaningVi());
+            card.setPhonetic(word.getIpa());
+            card.setFlashcardExample(word.getExampleEn());
+            return card;
+        }).toList();
+        model.addAttribute("cards", cards);
+        return "MainUI/NotebookFlashcards";
     }
 
     @GetMapping("/api/notebook")

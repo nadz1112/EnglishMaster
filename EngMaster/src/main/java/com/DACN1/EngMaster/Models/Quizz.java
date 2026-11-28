@@ -1,14 +1,16 @@
 package com.DACN1.EngMaster.Models;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
-@Entity
-@Table(name = "Quizz")
+@Document("quizz")
 public class Quizz {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "quizz_id", nullable = false)
     private Long id;
 
     private String title;
@@ -18,8 +20,11 @@ public class Quizz {
     private String AnswerC;
     private String AnswerD;
     private String CorrectAnswer;
-    @ManyToOne
-    @JoinColumn(name = "test_id")
+    @Indexed
+    private Long testId;
+
+    @ReadOnlyProperty
+    @DocumentReference(lazy = true, lookup = "{ '_id': ?#{#self['testId']} }")
     @JsonBackReference(value = "Test-Quizzs")
     private Test test;
 
@@ -94,6 +99,7 @@ public class Quizz {
         AnswerD = answerD;
     }
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     public String getCorrectAnswer() {
         return CorrectAnswer;
     }
@@ -107,6 +113,7 @@ public class Quizz {
     }
 
     public void setTest(Test test) {
+        this.testId = test == null ? null : test.getId();
         this.test = test;
     }
 }

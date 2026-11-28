@@ -1,218 +1,100 @@
-:root {
-
-    --color-second:#0067ac;
-    --color-white:#fff;
-    --color-body:#e4e9f7;
-    --color-light:#e0e0e0;
-    --color-form: #fff;
-    --color-hover: #398CBF;
+.explore-main { padding-bottom: 25px; }
+.explore-layout .teacher-header { gap: 10px; }
+.explore-layout .teacher-nav > :is(a, button) { gap: 9px; padding-inline: 10px; }
+.explore-search { width: min(100%, 680px); padding-left: 10px; }
+.explore-search-submit {
+    padding: 5px; border: 0; color: inherit; background: transparent; border-radius: 8px; flex: none;
 }
-/* Main Container */
-.view-courses-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
+.explore-search-submit:hover { background: #e1f4f5; }
+.explore-hero { min-height: clamp(104px, 13.4dvh, 124px); }
+.explore-hero .hero-copy { max-width: 68%; }
+.explore-featured, .explore-filters, .explore-card, .explore-empty {
+    border: 1px solid var(--line);
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+    box-shadow: 0 4px 12px #436b7c10;
 }
-
-.top-buttons {
-    display: flex;
-    justify-content: space-between; /* Đẩy hai nút sang hai bên */
-    align-items: center; /* Căn chỉnh dọc giữa */
-    margin-bottom: 20px;
-}
-
-.top-buttons h2 {
-    flex: 1; /* Đẩy h2 vào giữa hai nút */
-    text-align: center;
-    color: #333;
-    font-size: 1.5rem;
-    margin: 0; /* Xóa khoảng cách mặc định */
-}
-
-.btn-back, .btn-logout {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--color-second);
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    height: 50px;
-}
-
-/* Hidden by default */
-.btn-back i, .btn-logout i {
-    display: none; /* Icons hidden by default */
-}
-
-.btn-text {
-    display: inline; /* Text visible by default */
-}
-
-/* Hover effects */
-.btn-back:hover, .btn-logout:hover {
-    background-color: #286a90;
-}
-
-/* Search and Filter Section */
-.course-filters {
-    display: flex;
-    gap: 15px;
-    margin-bottom: 30px;
-}
-
-.course-filters input,
-.course-filters select {
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    font-size: 16px;
-}
-
-.course-filters input {
-    flex: 1;
-}
-
-.course-filters select {
-    width: 200px;
-}
-
-.course-grid {
+.explore-featured {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 25px;
-    align-items: stretch; /* Đảm bảo các card có chiều cao như nhau */
+    grid-template-columns: minmax(190px, 28%) minmax(0, 1fr);
+    gap: clamp(12px, 2vw, 24px);
+    align-items: stretch;
+    margin: 12px 0 9px;
+    padding: 10px 16px;
 }
-
-.course-card {
+.explore-featured-media, .explore-card-media {
     position: relative;
     overflow: hidden;
-    background:var(--color-form);
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease;
+    background: linear-gradient(140deg, #e5f5ff, #bde9e8);
+    border-radius: 12px;
 }
-
-.course-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+.explore-featured-media { min-height: 104px; }
+.explore-featured-media img, .explore-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.explore-featured-media img { position: absolute; inset: 0; }
+.explore-featured-label {
+    position: absolute; top: 8px; left: 8px; padding: 4px 9px;
+    border-radius: 999px; background: #fff3d5; color: #724807; font-weight: 700; font-size: 11px;
 }
-.course-card img {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    flex-shrink: 0; /* Không co lại */
+.explore-featured-copy { display: grid; gap: 4px; min-width: 0; align-content: center; }
+.explore-featured-copy h2 { font-size: clamp(19px, 1.65vw, 24px); margin: 0; overflow-wrap: anywhere; }
+.explore-featured-copy p { margin: 2px 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.explore-featured-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px 14px; }
+.explore-filters {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px 13px; margin: 8px 0 10px; padding: 8px 10px;
 }
-
-.course-content {
-    flex: 1; /* Lấp đầy không gian còn lại */
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between; /* Đẩy nội dung xuống đáy */
+.explore-filter {
+    display: flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 0;
+    border: 1px solid var(--line); border-radius: 999px; background: #fbfeff; padding: 5px 9px; color: #344d82;
 }
-
-.course-content h3,
-.course-content p {
-    margin: 0 0 10px 0;
+.explore-filter select {
+    width: 100%; min-width: 0; max-width: 170px; border: 0; background: transparent; color: var(--ink);
+    font-size: 12px; padding-block: 3px;
 }
-
-.course-meta {
-    margin-top: auto; /* Đẩy phần meta xuống cuối */
-    display: flex;
-    justify-content: space-between;
-    color: #777;
-    font-size: 0.9rem;
-    margin-bottom: 10px;
+.explore-sort { margin-left: auto; }
+.explore-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
 }
-
-.card-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px;
-    background-color: var(--color-form);
-    border-top: 1px solid #eee;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
+.explore-card { display: flex; flex-direction: column; min-width: 0; gap: 4px; padding: 7px 8px 8px; }
+.explore-card-media { height: clamp(69px, 9dvh, 92px); margin-bottom: 2px; flex: none; }
+.explore-card-media img { object-position: center; }
+.explore-bookmark { position: absolute; top: 5px; right: 5px; }
+.explore-bookmark .icon-button { width: 28px; height: 28px; font-size: 13px; background: #fffeff; color: #344d82; box-shadow: 0 3px 12px #244e7320; }
+.explore-bookmark .icon-button[aria-pressed="true"] { background: #d9f4ef; color: #04745a; }
+.explore-bookmark .icon-button:hover { background: #e0efff; }
+.explore-card h2 { margin: 0; font-size: 15px; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.explore-author, .explore-meta { color: var(--muted); font-size: 12px; }
+.explore-author { overflow-wrap: anywhere; }
+.explore-author i, .explore-meta i { color: #35508a; }
+.explore-description {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    margin: 0; color: var(--muted); font-size: 12px; line-height: 1.3; min-height: 2.6em; overflow-wrap: anywhere;
 }
-
-.students-count {
-    font-size: 0.9rem;
-    color: #555;
+.explore-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.explore-meta > span { white-space: nowrap; }
+.explore-level { display: inline-block; padding: 3px 7px; border-radius: 999px; background: #e9e5ff; color: #6242a3; font-weight: 750; }
+.explore-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 29px;
+    padding: 5px 11px; border: 0; border-radius: 999px; background: #cbf2ee; color: #143a70;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
 }
+.explore-action:hover { background: #b4ebe7; }
+.explore-card .explore-action { width: 100%; margin-top: auto; }
+.explore-join { background: #187f61; color: #fff; min-width: 135px; }
+.explore-join:hover { background: #10664e; }
+.explore-empty { color: var(--muted); padding: 21px; margin-block: 11px; text-align: center; }
+.explore-pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); }
 
-.enroll-btn {
-    background-color: var(--color-second);
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+@media (max-width: 1180px) { .explore-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 570px) {
+    .explore-featured { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 8px; }
+    .explore-featured-media { min-height: 102px; }
+    .explore-featured-copy { padding-inline: 4px; }
+    .explore-card h2 { font-size: 13px; }
+    .explore-card-media { height: 71px; }
+    .explore-card .explore-meta > span { white-space: normal; }
+    .explore-filters { gap: 5px; }
+    .explore-filter { max-width: 100%; }
+    .explore-sort { margin-left: 0; }
 }
-
-.enroll-btn:hover {
-    background-color: var(--color-hover);
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .course-filters {
-        flex-direction: column;
-    }
-
-    .course-filters select {
-        width: 100%;
-    }
-
-    .course-grid {
-        grid-template-columns: 1fr;
-    }
-
-    /* Show only icon and hide text on small screens */
-    .btn-text {
-        display: none; /* Ẩn text ở màn hình nhỏ */
-    }
-
-    .btn-back i, .btn-logout i {
-        display: inline; /* Hiển thị icon ở màn hình nhỏ */
-        font-size: 1.5rem; /* Điều chỉnh kích thước icon */
-    }
-
-    .btn-back, .btn-logout {
-        width: 50px; /* Set width cho nút */
-        height: 50px; /* Làm nút thành hình vuông */
-        padding: 0; /* Bỏ padding để chỉ còn icon */
-    }
-}
-#pagination {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-}
-
-#pagination button {
-    padding: 10px 15px;
-    margin: 0 5px;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-#pagination button:hover {
-    background-color: #0056b3;
-}
-
-#pagination button[disabled] {
-    background-color: #ccc;
-    cursor: not-allowed;
-}
+@media (max-width: 360px) { .explore-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -6,7 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface RequestService {
-    Boolean saveRequest(String fullName, String email, String phone, String degree, int experience, MultipartFile cv, String coverLetter,Long userId);
+    Boolean saveRequest(BecomeLecRequest request, MultipartFile cv, Long userId);
 
     List<BecomeLecRequest> getRequest();
 

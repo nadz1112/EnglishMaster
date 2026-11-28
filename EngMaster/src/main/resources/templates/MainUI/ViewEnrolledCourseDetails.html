@@ -1,112 +1,183 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Enrolled Course Details</title>
-
-  <link  rel="stylesheet" th:href="@{/css/MainUiCss/ViewEnrolledCourseDetails.css}">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${course.courseName} · MasterEnglish|">Bài học · MasterEnglish</title>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/DashboardIcons.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/TeacherDashboard.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LessonNavigation.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewCourseDetails.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewEnrolledCourseDetails.css}">
+    <script th:src="@{/JS/ViewCourse.js}" defer></script>
+    <script th:src="@{/JS/ViewEnrolledCourseDetails.js}" defer></script>
 </head>
 <body>
-<div class="container">
-  <!-- Course Header -->
+<div class="teacher-layout course-preview course-study">
+    <aside th:replace="~{MainUI/fragments/LessonNavigation :: sidebar(${course.id}, ${null}, 'all')}"></aside>
+    <div class="teacher-workspace">
+        <header class="teacher-header">
+            <button class="icon-button menu-toggle" type="button" aria-label="Mở menu khóa học" aria-expanded="false" aria-controls="teacher-sidebar">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+            <nav class="study-breadcrumb" aria-label="Đường dẫn">
+                <a th:href="@{/MainUI/ViewEnrolledCourse}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Bài học</a>
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                <span aria-current="page" th:text="${course.courseName}"></span>
+            </nav>
+            <div class="toolbar-actions"><details th:replace="~{MainUI/fragments/Dashboard :: profile}"></details></div>
+        </header>
 
-  <div class="course-header">
+        <main class="teacher-main preview-main">
+            <div class="preview-layout">
+                <div class="preview-primary">
+                    <section class="preview-panel preview-hero" aria-labelledby="course-title">
+                        <img class="preview-cover" alt=""
+                             th:src="${course.coverUrl != null and #strings.startsWith(course.coverUrl,'https://')} ? ${course.coverUrl} : @{/MainUI/ViewCourse/{id}/cover(id=${course.id})}"
+                             th:attr="data-fallback=@{/Img/teacher-dashboard-books.webp}">
+                        <div class="preview-intro" th:with="difficulty=${#strings.toLowerCase(course.difficulty ?: '')}">
+                            <h1 id="course-title" th:text="${course.courseName}"></h1>
+                            <p class="preview-author" th:unless="${#strings.isEmpty(course.author)}">
+                                <i class="fa-solid fa-user" aria-hidden="true"></i> <span th:text="${course.author}"></span> · Giảng viên
+                            </p>
+                            <div class="preview-badges">
+                                <span th:unless="${#strings.isEmpty(course.level)}"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> <b th:text="${course.level}"></b></span>
+                                <span th:unless="${#strings.isEmpty(difficulty)}"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
+                                    <b th:text="${difficulty == 'easy' ? 'Dễ' : (difficulty == 'medium' ? 'Trung bình' : (difficulty == 'hard' ? 'Khó' : course.difficulty))}"></b>
+                                </span>
+                                <span><i class="fa-solid fa-layer-group" aria-hidden="true"></i> <b th:text="|${preview.units().size()} Unit|"></b></span>
+                                <span><i class="fa-solid fa-list-check" aria-hidden="true"></i> <b th:text="|${preview.tests().size()} bài kiểm tra|"></b></span>
+                            </div>
+                            <p class="preview-description" th:unless="${#strings.isEmpty(course.description)}" th:text="${course.description}"></p>
+                        </div>
+                    </section>
 
+                    <nav class="preview-tabs study-tabs" aria-label="Nội dung học tập">
+                        <button class="is-active" type="button" data-study-tab="units" aria-controls="study-units" aria-pressed="true"><i class="fa-solid fa-list-ul" aria-hidden="true"></i> Nội dung khóa học</button>
+                        <button type="button" data-study-tab="tests" aria-controls="study-tests" aria-pressed="false"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Bài kiểm tra</button>
+                        <button type="button" data-study-tab="materials" aria-controls="study-materials" aria-pressed="false"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Tài liệu</button>
+                    </nav>
 
-    <!-- Action Buttons -->
-    <div class="action-buttons">
-      <button id="backToMainUI" class="back-btn" onclick="window.location.href='/MainUI'">
-        <i class="ri-arrow-left-line" aria-hidden="true"></i>
-        <span class="btn-text">Back to MainUI</span>
-      </button>
-      <h1 class="course-title" id="courseName"></h1>
-      <button id="logout" class="logout-btn" onclick="logout()">
-        <span class="btn-text">Logout</span>
-        <i class="ri-logout-box-line" aria-hidden="true"></i>
-      </button>
+                    <section id="study-units" class="study-content" aria-label="Danh sách Unit">
+                        <p class="preview-panel empty-message" id="study-no-units" th:hidden="${!preview.units().isEmpty()}">Chưa có Unit phù hợp.</p>
+                        <details th:each="unit : ${preview.units()}" class="preview-panel preview-unit study-unit"
+                                 th:attr="data-unit-id=${unit.id()},data-skills=${unit.skills()}"
+                                 th:open="${unit.id() == plan.expandedUnit()}">
+                            <summary>
+                                <span class="preview-unit-number" th:text="${unit.number()}"></span>
+                                <strong class="preview-unit-title" th:text="|Unit ${unit.number()}: ${unit.name()}|"></strong>
+                                <span class="preview-unit-count" th:text="|${unit.content().size() + 1} nội dung|"></span>
+                                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                            </summary>
+                            <div class="study-unit-body">
+                                <p th:unless="${#strings.isEmpty(unit.description())}" th:text="${unit.description()}"></p>
+                                <ul class="study-rows">
+                                    <li class="study-overview" th:classappend="${plan.nextUnit() != null and unit.id() == plan.nextUnit().id()} ? 'is-current'">
+                                        <i th:class="${plan.doneUnits().contains(unit.id()) ? 'fa-solid fa-circle-check study-done' : 'study-pending'}" aria-hidden="true"></i>
+                                        <a th:href="@{/MainUI/ViewSessionDetail(courseId=${course.id},lessonId=${unit.id()})}">
+                                            <span class="study-symbol" data-tone="intro"><i class="fa-solid fa-circle-play" aria-hidden="true"></i></span>
+                                            <strong th:text="${unit.name()}"></strong>
+                                            <span class="study-status" th:text="${plan.doneUnits().contains(unit.id()) ? 'Đã hoàn thành' : (plan.nextUnit() != null and unit.id() == plan.nextUnit().id() ? 'Tiếp tục học' : 'Mở bài học')}"></span>
+                                        </a>
+                                    </li>
+                                    <li th:each="section : ${unit.content()}" th:attr="data-section=${section.key()}">
+                                        <a th:replace="~{:: skillLink(${unit}, ${section})}"></a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </details>
+                    </section>
+
+                    <section class="preview-panel preview-content study-content" id="study-tests" aria-label="Bài kiểm tra" hidden>
+                        <h2><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Bài kiểm tra</h2>
+                        <p th:if="${preview.tests().isEmpty()}" class="empty-message">Khóa học chưa có bài kiểm tra.</p>
+                        <ul class="study-rows" th:unless="${preview.tests().isEmpty()}">
+                            <li class="study-assessment" th:each="test : ${preview.tests()}" th:with="score=${plan.scores().get(test.id())}">
+                                <span class="study-symbol" data-tone="tests"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></span>
+                                <div>
+                                    <strong th:text="${test.name()}"></strong>
+                                    <small th:text="|${test.questions()} câu hỏi|"></small>
+                                </div>
+                                <span class="study-status" th:if="${score != null}" th:text="|${score.correct()}/${score.total()} đúng|"></span>
+                                <span class="study-status" th:if="${score == null and plan.doneTests().contains(test.id())}">Đã hoàn thành</span>
+                                <a class="study-small-action" th:if="${test.questions() > 0}" th:href="@{/MainUI/ViewTest(courseId=${course.id},testId=${test.id()})}"
+                                   th:text="${plan.doneTests().contains(test.id()) ? 'Làm lại' : 'Làm bài'}"></a>
+                                <span class="study-status" th:if="${test.questions() == 0}">Chưa có câu hỏi</span>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="preview-panel preview-content study-content" id="study-materials" aria-label="Tài liệu" hidden>
+                        <h2><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Tài liệu ôn tập</h2>
+                        <div class="study-resource-group" th:each="unit : ${preview.units()}"
+                             th:if="${unit.skills().contains('reading') or unit.skills().contains('listening') or unit.skills().contains('flashcards')}">
+                            <h3 th:text="|Unit ${unit.number()}: ${unit.name()}|"></h3>
+                            <ul class="study-rows">
+                                <li th:each="section : ${unit.content()}" th:if="${section.key() == 'reading' or section.key() == 'listening' or section.key() == 'flashcards'}">
+                                    <a th:replace="~{:: skillLink(${unit}, ${section})}"></a>
+                                </li>
+                            </ul>
+                        </div>
+                        <p class="empty-message" id="study-no-resources" hidden>Chưa có bài nghe, bài đọc hoặc flashcards.</p>
+                    </section>
+                </div>
+
+                <aside class="preview-side" aria-label="Tiến độ và thông tin">
+                    <section class="preview-panel study-progress" aria-labelledby="progress-title">
+                        <div class="study-progress-heading">
+                            <h2 id="progress-title"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Tiến độ khóa học</h2>
+                            <strong th:text="|${plan.percent()}%|"></strong>
+                        </div>
+                        <progress max="100" th:value="${plan.percent()}" aria-labelledby="progress-title"></progress>
+                        <p>Đã hoàn thành <b th:text="|${plan.completedUnits()}/${preview.units().size()}|"></b> Unit
+                            <span th:unless="${preview.tests().isEmpty()}" th:text="| · ${plan.completedTests()}/${preview.tests().size()} bài kiểm tra|"></span>
+                        </p>
+                        <a class="preview-action primary" th:if="${plan.nextUnit() != null}"
+                           th:href="@{/MainUI/ViewSessionDetail(courseId=${course.id},lessonId=${plan.nextUnit().id()})}">
+                            <i class="fa-solid fa-play" aria-hidden="true"></i> Tiếp tục học
+                        </a>
+                        <a class="preview-action primary" th:if="${plan.nextUnit() == null and plan.nextTest() != null}"
+                           th:href="@{/MainUI/ViewTest(courseId=${course.id},testId=${plan.nextTest().id()})}">
+                            <i class="fa-solid fa-play" aria-hidden="true"></i> Tiếp tục học
+                        </a>
+                        <p class="study-next" th:if="${plan.nextUnit() != null}" th:text="|Unit ${plan.nextUnit().number()}: ${plan.nextUnit().name()}|"></p>
+                        <p class="study-next" th:if="${plan.nextUnit() == null and plan.nextTest() != null}" th:text="${plan.nextTest().name()}"></p>
+                        <p class="study-next study-done" th:if="${plan.percent() == 100}"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Đã hoàn thành khóa học</p>
+                    </section>
+
+                    <section class="preview-panel preview-summary" aria-labelledby="study-info" th:with="difficulty=${#strings.toLowerCase(course.difficulty ?: '')}">
+                        <h2 id="study-info"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Thông tin khóa học</h2>
+                        <dl>
+                            <div th:unless="${#strings.isEmpty(course.level)}"><dt><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Trình độ</dt><dd th:text="${course.level}"></dd></div>
+                            <div th:unless="${#strings.isEmpty(difficulty)}"><dt><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Độ khó</dt><dd th:text="${difficulty == 'easy' ? 'Dễ' : (difficulty == 'medium' ? 'Trung bình' : (difficulty == 'hard' ? 'Khó' : course.difficulty))}"></dd></div>
+                            <div><dt><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Số Unit</dt><dd th:text="${preview.units().size()}"></dd></div>
+                            <div><dt><i class="fa-solid fa-headphones" aria-hidden="true"></i> Câu luyện nghe và đọc</dt><dd th:text="${preview.practiceQuestions()}"></dd></div>
+                            <div><dt><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Bài kiểm tra</dt><dd th:text="${preview.tests().size()}"></dd></div>
+                        </dl>
+                    </section>
+
+                    <section class="preview-panel preview-outcomes" th:unless="${preview.outcomes().isEmpty()}" aria-labelledby="study-goals">
+                        <h2 id="study-goals"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Mục tiêu khóa học</h2>
+                        <ul><li th:each="outcome : ${preview.outcomes()}"><i class="fa-solid fa-check" aria-hidden="true"></i><span th:text="${outcome}"></span></li></ul>
+                    </section>
+                </aside>
+            </div>
+        </main>
     </div>
-  </div>
-
-
-  <div class="grid-container">
-    <!-- Course Details Section -->
-    <div class="main-content">
-      <div class="info-card">
-        <h2>Course Information</h2>
-        <p><strong>Author:</strong> <span id="author"></span></p>
-        <p><strong>Difficulty:</strong> <span id="difficulty"></span></p>
-        <p><strong>Level:</strong> <span id="level"></span></p>
-        <p><strong>Description:</strong> <span id="description"></span></p>
-      </div>
-
-      <!-- Sessions Section -->
-      <div class="info-card">
-        <h2>Sessions</h2>
-        <ul class="session-list" id="sessionList"></ul>
-      </div>
-
-      <!-- Tests Section -->
-      <div class="info-card">
-        <h2>Tests</h2>
-        <ul class="test-list" id="testList"></ul>
-      </div>
-    </div>
-
-    <!-- Progress Section -->
-    <div class="progress-section">
-      <h2>Your Progress</h2>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progressBar"></div>
-      </div>
-
-      <div class="date-info">
-        <p><strong>Started:</strong> <span id="dateStarted"></span></p>
-        <p><strong>Last Accessed:</strong> <span id="lastAccessed"></span></p>
-        <p><strong>Completed:</strong> <span id="dateCompleted"></span></p>
-      </div>
-
-      <div class="current-activity">
-        <h3>Current Activity</h3>
-        <p><strong>Current Session:</strong> <span id="currentSession"></span></p>
-        <p><strong>Current Test:</strong> <span id="currentTest"></span></p>
-      </div>
-
-      <div class="completion-stats">
-        <h3>Completion Status</h3>
-        <p><strong>Sessions Completed:</strong> <span id="sessionsCompleted"></span></p>
-        <p><strong>Tests Completed:</strong> <span id="testsCompleted"></span></p>
-      </div>
-
-      <div class="notes-section">
-        <h3>Your Notes</h3>
-        <textarea id="userNotes" rows="4"  placeholder="Add your notes here..."></textarea>
-      </div>
-
-    </div>
-  </div>
 </div>
+<dialog th:replace="~{MainUI/fragments/Dashboard :: account(${user.role == 'learner' ? 'Learner' : user.role})}"></dialog>
 
-<script th:src="@{/JS/ViewEnrolledCourseDetails.js}">
-</script>
-<script>
-  function logout() {
-      if (confirm("Are you sure you want to logout?")) {
-          fetch("/MainUI/Logout", {
-              method: "GET"
-          })
-          .then(response => {
-              if (response.redirected) {
-                  window.location.href = response.url;
-              } else {
-                  window.location.href = "/HomePage"; // fallback
-              }
-          })
-          .catch(() => alert("Logout failed!"));
-      }
-  }
-</script>
+<template th:if="${false}">
+    <a th:fragment="skillLink(unit, section)" class="study-skill-link"
+       th:href="${section.key() == 'flashcards'} ? @{/MainUI/FlashCard(courseId=${course.id},lessonId=${unit.id()})} : @{/MainUI/ViewSessionDetail(courseId=${course.id},lessonId=${unit.id()},skill=${section.key()})}">
+        <span class="study-symbol" th:attr="data-tone=${section.key()}">
+            <i class="fa-solid" th:classappend="${section.icon()}" aria-hidden="true"></i>
+        </span>
+        <strong th:text="${section.label()}"></strong>
+        <span class="study-status" th:if="${section.count() > 0}" th:text="|${section.count()} ${section.unit()}|"></span>
+        <i class="fa-solid fa-chevron-right study-chevron" aria-hidden="true"></i>
+    </a>
+</template>
 </body>
 </html>

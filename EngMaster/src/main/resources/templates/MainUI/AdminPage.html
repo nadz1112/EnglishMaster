@@ -1,65 +1,22 @@
 <!DOCTYPE html>
-<html lang="en"xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Instructor Approval</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-
-    <link th:href="@{/CSS/MainUiCss/AdminPage.css}" rel="stylesheet">
-
-</head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<div class="container">
-    <div id="sidebar" class="sidebar">
-        <button class="toggle-btn" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
-            <i class="fas fa-bars"></i>
-        </button>
-        <ul class="menu">
-            <li onclick="OpenPage('/MainUI/ManageAccount')">
-                <i class="fas fa-user-circle"></i>
-                <span class="menu-text">Account Management</span>
-            </li>
-            <li onclick="OpenPage('/MainUI/AdminPage')">
-                <i class="fas fa-users"></i>
-                <span class="menu-text">Instructor Approval</span>
-            </li>
-            <li onclick="OpenPage('/User/LogIn')">
-                <i class="fas fa-sign-out-alt"></i>
-                <span class="menu-text">Logout</span>
-            </li>
-        </ul>
+<section th:fragment="applications" class="admin-panel admin-data" aria-label="Instructor applications"
+         th:attr="data-applications-url=@{/GetRequest},data-accept-url=@{/AcceptRequest},data-decline-url=@{/DeleteRequest}">
+    <h2 class="admin-panel-title">Instructor Applications</h2>
+    <div class="admin-table-wrap">
+        <table class="admin-table approval-table">
+            <thead><tr><th scope="col">Name</th><th scope="col">Email / Phone</th><th scope="col">Education</th>
+                <th scope="col">Experience</th><th scope="col">Specialization</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="applications-table"></tbody>
+        </table>
     </div>
-    <div class="main-content">
-        <header>
-            <h1>Instructor Approval</h1>
-        </header>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                <tr>
-                    <th>Number</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Mobile</th>
-                    <th>Educational Level</th>
-                    <th>Experience</th>
-                    <th>Cover Letter</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-                <tbody id="applications-table">
-                <!-- Dynamic data will be inserted here -->
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-
-
-<script th:src="@{/JS/AdminPage.js}">
-</script>
-
+    <p class="admin-empty" data-application-status role="status">Loading applications…</p>
+    <dialog class="admin-dialog" data-application-dialog aria-labelledby="application-dialog-title">
+        <header><h2 id="application-dialog-title">Application Details</h2><button class="admin-icon" type="button" data-dialog-close aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+        <dl data-application-details></dl>
+        <button type="button" class="admin-primary" data-download-cv><i class="fa-solid fa-file-lines" aria-hidden="true"></i>Download CV</button>
+    </dialog>
+</section>
 </body>
 </html>
