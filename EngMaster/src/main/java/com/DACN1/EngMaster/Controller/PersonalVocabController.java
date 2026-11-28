@@ -38,7 +38,7 @@ public class PersonalVocabController {
         if (!isLearner(user)) {
             return "redirect:/MainUI";
         }
-        model.addAttribute("User", user);
+        model.addAttribute("user", user);
         return "MainUI/Notebook";
     }
 
@@ -93,7 +93,6 @@ public class PersonalVocabController {
         ));
     }
 
-    @SuppressWarnings("unchecked")
     @PostMapping("/api/notebook")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> saveToNotebook(
@@ -112,12 +111,12 @@ public class PersonalVocabController {
 
         try {
             if (body.get("items") instanceof List<?> rawList) {
-                List<Map<String, Object>> items = (List<Map<String, Object>>) rawList;
-                List<PersonalVocab> saved = personalVocabService.saveBatch(user, items);
+                var result = personalVocabService.saveBatch(user, rawList);
                 return ResponseEntity.ok(Map.of(
-                        "success", true,
-                        "savedCount", saved.size(),
-                        "items", saved
+                        "success", result.failedCount() == 0,
+                        "savedCount", result.saved().size(),
+                        "failedCount", result.failedCount(),
+                        "items", result.saved()
                 ));
             }
             PersonalVocab saved = personalVocabService.saveOrUpdateWord(user, body);
@@ -137,6 +136,7 @@ public class PersonalVocabController {
     @ResponseBody
     public ResponseEntity<Map<String, Object>> toggleMastered(
             @PathVariable Long id,
+            @RequestBody(required = false) Map<String, Object> body,
             HttpSession session) {
 
         User user = (User) session.getAttribute("User");
@@ -149,7 +149,11 @@ public class PersonalVocabController {
                     .body(Map.of("success", false, "error", "Chức năng chỉ dành cho Học viên"));
         }
 
-        Optional<PersonalVocab> updated = personalVocabService.toggleMastered(id, user.getId());
+        Object desired = body == null ? null : body.get("mastered");
+        if (body != null && !(desired instanceof Boolean)) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "error", "Trạng thái từ vựng không hợp lệ"));
+        }
+        Optional<PersonalVocab> updated = personalVocabService.updateMastered(id, user.getId(), (Boolean) desired);
         if (updated.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("success", false, "error", "Không tìm thấy từ vựng trong sổ tay"));

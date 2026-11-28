@@ -45,7 +45,7 @@ public class ImageDetectionController {
         if (!isLearner(user)) {
             return "redirect:/MainUI";
         }
-        model.addAttribute("User", user);
+        model.addAttribute("user", user);
         return "MainUI/ImageDetection";
     }
 
