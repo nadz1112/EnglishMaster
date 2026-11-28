@@ -44,6 +44,10 @@ public class LessonVideoStorage {
     }
 
     public void update(Long courseId, Long lessonId, MultipartFile file, boolean remove) throws IOException {
+        String filename = file == null ? null : file.getOriginalFilename();
+        if (file != null && file.isEmpty() && filename != null && !filename.isBlank()) {
+            throw new IllegalArgumentException("Tệp video đang trống. Hãy chọn một tệp khác.");
+        }
         boolean hasFile = file != null && !file.isEmpty();
         if (!hasFile && !remove) {
             throw new IllegalArgumentException("Chọn tệp video để tải lên.");

@@ -160,7 +160,7 @@ public class CourseStudioController {
                             @RequestParam(defaultValue = "save") String action,
                             @RequestParam(defaultValue = "false") boolean removeVideo,
                             @RequestParam(required = false) MultipartFile videoFile,
-                            HttpSession session, Model model, RedirectAttributes redirect) throws IOException {
+                            HttpSession session, Model model, RedirectAttributes redirect) {
         User user = lecturer(session);
         if (user == null) return "redirect:/User/LogIn";
         ownedCourse(courseId, user);
@@ -171,8 +171,12 @@ public class CourseStudioController {
         } catch (IllegalArgumentException | CloudinaryLessonVideos.UploadFailure ex) {
             model.addAttribute("formError", ex.getMessage());
             return render(courseId, "video", lessonId, null, null, 0, user, model);
+        } catch (IOException ex) {
+            model.addAttribute("formError", "Không đọc được tệp video. Hãy chọn lại tệp và thử lại.");
+            return render(courseId, "video", lessonId, null, null, 0, user, model);
         }
-        redirect.addFlashAttribute("notice", "Đã lưu thay đổi.");
+        redirect.addFlashAttribute("notice", removeVideo && (videoFile == null || videoFile.isEmpty())
+                ? "Đã xóa video bài giảng." : "Đã tải video bài giảng lên Cloudinary.");
         redirect.addAttribute("tab", "video");
         redirect.addAttribute("lessonId", lessonId);
         return "redirect:" + ROOT + "/" + courseId;
