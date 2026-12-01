@@ -2,9 +2,9 @@
 
 * **Tài liệu đối chiếu:**
   * File sơ đồ gốc (`original.drawio`, 6 trang: `usecase`, `activity`, `sequence`, `usecasedetail`, `Page-5`, `TTDN`) tải từ link Google Drive được cung cấp *(giữ nguyên hoàn toàn, không chỉnh sửa trên file gốc)*.
-  * Đặc tả chức năng: [danh-sach-yeu-cau-chuc-nang.md](file:///d:/DACN1-main/doc/danh-sach-yeu-cau-chuc-nang.md).
+  * Đặc tả chức năng: [danh-sach-yeu-cau-chuc-nang.md](danh-sach-yeu-cau-chuc-nang.md).
   * Mã nguồn thực tế hiện tại trên nhánh `develop`: Spring Boot (`EngMaster`) + Python Flask AI Service (`ai-service`).
-* **Sản phẩm chỉnh sửa mới đi kèm:** [EngMaster-PTTKHT-fixed.drawio](file:///d:/DACN1-main/doc/EngMaster-PTTKHT-fixed.drawio) gồm **9 trang** vector đã chuẩn hóa UML 2.5 (bao gồm đầy đủ các sơ đồ trong Mục lục báo cáo + các phân hệ mới), định tuyến tránh chồng lấn mũi tên và đồng bộ với mã nguồn mới nhất.
+* **Sản phẩm chỉnh sửa mới đi kèm:** [EngMaster-PTTKHT-fixed.drawio](EngMaster-PTTKHT-fixed.drawio) gồm **9 trang** vector đã chuẩn hóa UML 2.5 (bao gồm đầy đủ các sơ đồ trong Mục lục báo cáo + các phân hệ mới), định tuyến tránh chồng lấn mũi tên và đồng bộ với mã nguồn mới nhất.
 
 ---
 
@@ -108,9 +108,9 @@
 
 ---
 
-## 3. Cấu trúc bản vẽ mới đã chỉnh sửa ([EngMaster-PTTKHT-fixed.drawio](file:///d:/DACN1-main/doc/EngMaster-PTTKHT-fixed.drawio))
+## 3. Cấu trúc bản vẽ mới đã chỉnh sửa ([EngMaster-PTTKHT-fixed.drawio](EngMaster-PTTKHT-fixed.drawio))
 
-File mới gồm **9 trang vector chuẩn UML 2.5**, giữ nguyên các chỉnh sửa của bạn trên `03-Activity-Diagrams` (đồng thời nâng cấp nốt 4 nút kết thúc còn lại sang `shape=endState` hình tròn 2 vòng chuẩn) và bổ sung đầy đủ các biểu đồ còn thiếu theo Mục lục file báo cáo [BCDA-CN1-Lê Xuân Hoài Nam - Lê Thị Ngọc Huệ.pdf](file:///d:/DACN1-main/doc/BCDA-CN1-L%C3%AA%20Xu%C3%A2n%20Ho%C3%A0i%20Nam%20-%20L%C3%AA%20Th%E1%BB%8B%20Ng%E1%BB%8Dc%20Hu%E1%BB%87.pdf):
+File mới gồm **9 trang vector chuẩn UML 2.5**, giữ nguyên các chỉnh sửa của bạn trên `03-Activity-Diagrams` (đồng thời nâng cấp nốt 4 nút kết thúc còn lại sang `shape=endState` hình tròn 2 vòng chuẩn) và bổ sung đầy đủ các biểu đồ còn thiếu theo Mục lục file báo cáo [BCDA-CN1-Lê Xuân Hoài Nam - Lê Thị Ngọc Huệ.pdf](BCDA-CN1-L%C3%AA%20Xu%C3%A2n%20Ho%C3%A0i%20Nam%20-%20L%C3%AA%20Th%E1%BB%8B%20Ng%E1%BB%8Dc%20Hu%E1%BB%87.pdf):
 
 1. **`01-UseCase-TongQuat` (`Hình 2.1`)**: Có `System Boundary`, 5 tác nhân chuẩn kế thừa (`Khách`, `Người dùng`, `Học viên --|> Người dùng`, `Giảng viên --|> Người dùng`, `Quản trị viên`), chuẩn `<<include>>` / `<<extend>>` và định tuyến cổng vào/ra không chồng lấn.
 2. **`02-UseCase-ChiTiet` (`Hình 2.2` – `Hình 2.5` & Mở rộng mới)**: Chia 6 khung Use Case chi tiết rõ ràng (`Quản lý tài khoản`, `Tạo khóa học`, `Quản lý khóa học - Course Studio`, `Quản lý khóa học đã tham gia & Kiểm tra`, `Nhận diện đồ vật AI & Sổ tay từ vựng`, `Tiện ích Học tập & Chat AI Tutor`).
@@ -119,7 +119,7 @@ File mới gồm **9 trang vector chuẩn UML 2.5**, giữ nguyên các chỉnh 
 5. **`04-Sequence-Core-AI` (`Hình 4.2`, `4.14`, `4.15` & Mở rộng Sổ tay)**: Đăng nhập, Nhận diện đồ vật AI (`OIV7 + YOLO-World`), Lưu Sổ tay & Flashcard, Chat AI (`Gemini`).
 6. **`05-Sequence-Courses-Admin` (`Hình 4.3`, `4.8`, `4.10` & Kiểm tra)**: Tham gia khóa học, Làm bài kiểm tra (`CourseTestController`), Nộp đơn Giảng viên (PDF), Admin Quản lý tài khoản & Duyệt đơn.
 7. **`05b-Sequence-BoSung` (`Hình 4.1`, `4.4` – `4.7`, `4.9`, `4.11` – `4.13`)**: Bổ sung đủ **9 biểu đồ tuần tự còn thiếu** (Đăng ký, Tạo khóa học, Kiểm tra ngữ pháp, Chuyển giọng nói sang văn bản, Flashcard khóa học & sổ tay, Tra từ vựng, Quản lý khóa học, Đọc văn bản TTS, Xem khóa học đã đăng ký).
-8. **`06-Class-Diagram` (`Hình 5. Class Diagram`)**: Bổ sung **Sơ đồ lớp hoàn chỉnh** cho toàn bộ 17 class/record miền thực tế trong `com.DACN1.EngMaster.Models` (`User`, `Course`, `Session`, `LessonVideo`, `Vocab`, `Grammar`, `LessonAudio`, `LessonQuestion`, `LessonScore`, `Test`, `Quizz`, `Progress`, `CurrentSessionDetails`, `CurrentTestDetails`, `Progress.TestResult`, `BecomeLecRequest`, `PersonalVocab`) với quan hệ Composition (`◆`) và Association kèm bội số chuẩn.
+8. **`06-Class-Diagram` (`Hình 5. Class Diagram`)**: Bổ sung **Sơ đồ lớp hoàn chỉnh** cho toàn bộ 17 class/record miền thực tế trong `com.DA.EngMaster.Models` (`User`, `Course`, `Session`, `LessonVideo`, `Vocab`, `Grammar`, `LessonAudio`, `LessonQuestion`, `LessonScore`, `Test`, `Quizz`, `Progress`, `CurrentSessionDetails`, `CurrentTestDetails`, `Progress.TestResult`, `BecomeLecRequest`, `PersonalVocab`) với quan hệ Composition (`◆`) và Association kèm bội số chuẩn.
 9. **`07-Architecture-Database` (`Hình 6. Cơ sở dữ liệu` & Pipeline AI Mục 5)**: Gồm 3 phần: Kiến trúc tổng thể hệ thống, Pipeline AI kép `YOLOv8 OIV7 + YOLO-World` (thay cho `YOLOv8n` cũ) và Schema **MongoDB (`engmaster`)** đủ 13 collection `@Document` thay thế bản MySQL cũ trong báo cáo.
 
 ---
@@ -149,7 +149,7 @@ File mới gồm **9 trang vector chuẩn UML 2.5**, giữ nguyên các chỉnh 
 
 ---
 
-## 5. Gợi ý đồng bộ lại tài liệu đặc tả [danh-sach-yeu-cau-chuc-nang.md](file:///d:/DACN1-main/doc/danh-sach-yeu-cau-chuc-nang.md)
+## 5. Gợi ý đồng bộ lại tài liệu đặc tả [danh-sach-yeu-cau-chuc-nang.md](danh-sach-yeu-cau-chuc-nang.md)
 
 Để toàn bộ bộ hồ sơ đồ án nhất quán từ tài liệu đặc tả -> sơ đồ UML -> mã nguồn, bạn nên cập nhật thêm 4 điểm sau trong `danh-sach-yeu-cau-chuc-nang.md` (nếu cần sử dụng làm báo cáo):
 1. **Mục 1.1 & 7 (UC-AI-01):** Cập nhật từ `YOLOv8n (COCO 80 lớp)` sang **YOLOv8 OIV7 (601 lớp) + YOLO-World (Open-Vocabulary với chủ đề & từ khóa tiếng Anh tùy chỉnh)**, ngưỡng mặc định **60%**, bổ sung bước làm giàu từ vựng (`IPA`, loại từ, nghĩa tiếng Việt, ví dụ EN/VI) và **UC-AI-03: Quản lý Sổ tay từ vựng cá nhân & Flashcard sổ tay**.

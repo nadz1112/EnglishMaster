@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="EngMasterApplication" type="Application" factoryName="Application" nameIsGenerated="true">
-    <option name="MAIN_CLASS_NAME" value="com.DACN1.EngMaster.EngMasterApplication" />
+    <option name="MAIN_CLASS_NAME" value="com.DA.EngMaster.EngMasterApplication" />
     <module name="EngMaster" />
     <extension name="coverage">
       <pattern>
@@ -8,7 +8,7 @@
         <option name="ENABLED" value="false" />
       </pattern>
       <pattern>
-        <option name="PATTERN" value="com.DACN1.EngMaster.EngMasterApplication" />
+        <option name="PATTERN" value="com.DA.EngMaster.EngMasterApplication" />
         <option name="ENABLED" value="true" />
       </pattern>
     </extension>
