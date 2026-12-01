@@ -1,66 +1,99 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Make Test</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${activeTest != null ? activeTest.name() + ' · MasterEnglish' : 'Bài kiểm tra · MasterEnglish'}">Bài kiểm tra · MasterEnglish</title>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/DashboardIcons.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewTest.css}">
-
+    <script th:inline="javascript">
+        window.activeCourseId = /*[[${activeCourseId}]]*/ null;
+        window.activeTest = /*[[${activeTest}]]*/ null;
+    </script>
+    <script th:src="@{/JS/ViewTest.js}" defer></script>
 </head>
 <body>
-<header class="header">
-    <a class="back-btn" th:href="${activeCourseId != null} ? @{/MainUI/ViewEnrolledCourseDetails(courseId=${activeCourseId})} : @{/MainUI}">
-        <i class="fas fa-arrow-left"></i>
-        <span>Về khóa học</span>
-    </a>
-    <h1 th:text="${activeTest != null ? activeTest.name() : 'English Vocabulary Test'}">English Vocabulary Test</h1>
-    <a class="logout-btn" th:href="@{/MainUI/Logout}">
-        <span class="logout-text">Logout</span>
-        <i class="fas fa-sign-out-alt logout-icon"></i>
-    </a>
+<header class="test-header">
+    <nav class="test-header-inner test-width" aria-label="Điều hướng bài kiểm tra">
+        <a th:href="${activeCourseId != null} ? @{/MainUI/ViewEnrolledCourseDetails(courseId=${activeCourseId})} : @{/MainUI}">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            <span>Về khóa học</span>
+        </a>
+        <a th:href="@{/MainUI/Logout}">
+            <span>Đăng xuất</span>
+            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+        </a>
+    </nav>
 </header>
 
-<main class="main-content">
-    <aside class="sidebar">
-        <div class="test-info">
-            <h3>Test Info</h3>
-            <p>Test your knowledge!</p>
+<main class="test-main test-width">
+    <div class="test-intro">
+        <div class="test-emblem" aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></div>
+        <div>
+            <p>Bài kiểm tra</p>
+            <h1 id="testName" th:text="${activeTest != null ? activeTest.name() : 'Bài kiểm tra tiếng Anh'}">Bài kiểm tra tiếng Anh</h1>
         </div>
-        <div class="timer">
-            <h3>Time Left</h3>
-            <p id="timer">00 : 15 : 30</p>
-        </div>
-        <div class="question-list">
-            <h3>Questions</h3>
-            <div id="questionButtons">
-                <!-- Buttons dynamically generated -->
-            </div>
-        </div>
-    </aside>
-    <section class="question-section">
-        <div class="question-header">
-            <button class="nav-btn previous-btn" id="prevQuestionBtn">
-                <i class="fas fa-arrow-left"></i>
-                <span>Previous</span>
-            </button>
-            <h3 id="currentQuestionTitle">Question</h3>
-            <button class="nav-btn next-btn" id="nextQuestionBtn">
-                <span>Next</span>
-                <i class="fas fa-arrow-right"></i>
-            </button>
-        </div>
-        <div class="question-body" id="questionBody">
-            <!-- Questions dynamically generated -->
-        </div>
-        <button class="submit-btn" id="submitTest">Submit Test</button>
-    </section>
-</main>
-<script th:inline="javascript">
-    window.activeCourseId = /*[[${activeCourseId}]]*/ null;
-    window.activeTest = /*[[${activeTest}]]*/ null;
-</script>
-<script th:src="@{/JS/ViewTest.js}"></script>
+    </div>
 
+    <div class="test-layout">
+        <section class="test-timer" aria-labelledby="timerTitle">
+            <div class="timer-icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></div>
+            <div>
+                <h2 id="timerTitle">Thời gian còn lại</h2>
+                <p id="timer" role="timer">–:–</p>
+            </div>
+        </section>
+
+        <section class="test-card question-card" aria-labelledby="currentQuestionTitle">
+            <div class="question-heading">
+                <h2 id="currentQuestionTitle">Câu hỏi</h2>
+                <span id="questionType" class="question-type" hidden>Trắc nghiệm</span>
+            </div>
+            <div class="question-body" id="questionBody">
+                <p class="test-empty">Không có câu hỏi cho bài kiểm tra này.</p>
+            </div>
+            <div class="question-actions">
+                <button class="test-button secondary-button" id="prevQuestionBtn" type="button" disabled>
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Câu trước
+                </button>
+                <button class="test-button secondary-button" id="nextQuestionBtn" type="button" disabled>
+                    Câu tiếp <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </section>
+
+        <section class="test-card test-overview" aria-labelledby="overviewTitle">
+            <h2 id="overviewTitle">Tiến độ làm bài</h2>
+            <p id="progressText" class="progress-text">0/0 câu đã trả lời</p>
+            <progress id="testProgress" value="0" max="1" aria-label="Tiến độ trả lời"></progress>
+
+            <nav class="question-navigation" aria-label="Chuyển đến câu hỏi">
+                <div class="question-grid" id="questionButtons"></div>
+                <ul class="question-legend" aria-hidden="true">
+                    <li><span class="legend-dot current-dot"></span> Đang xem</li>
+                    <li><span class="legend-dot answered-dot"></span> Đã trả lời</li>
+                    <li><span class="legend-dot"></span> Chưa trả lời</li>
+                </ul>
+            </nav>
+            <p class="submission-message" id="submissionMessage" role="status" hidden></p>
+            <button class="test-button primary-button submit-button" id="submitTest" type="button" disabled>
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                <span id="submitLabel">Nộp bài</span>
+            </button>
+        </section>
+    </div>
+</main>
+
+<dialog class="submit-dialog" id="submitDialog" aria-labelledby="submitTitle" aria-describedby="submitSummary">
+    <form method="dialog">
+        <h2 id="submitTitle">Nộp bài kiểm tra?</h2>
+        <p id="submitSummary"></p>
+        <div class="dialog-actions">
+            <button class="test-button secondary-button" value="cancel" autofocus>Làm tiếp</button>
+            <button class="test-button primary-button" value="confirm">Nộp bài</button>
+        </div>
+    </form>
+</dialog>
 </body>
 </html>

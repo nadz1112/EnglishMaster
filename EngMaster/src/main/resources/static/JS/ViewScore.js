@@ -1,52 +1,56 @@
+const query = new URLSearchParams(window.location.search);
+const courseId = query.get("courseId");
+const testId = query.get("testId");
+const resultKey = courseId && testId ? `TestResult:${courseId}:${testId}` : null;
 
+const backLink = document.getElementById("backToCourse");
+const retryLink = document.getElementById("retryTest");
 
-document.addEventListener("DOMContentLoaded", () => {
-    const query = new URLSearchParams(window.location.search);
-    const courseId = query.get("courseId");
-    const testId = query.get("testId");
-    const resultKey = courseId && testId ? `TestResult:${courseId}:${testId}` : null;
-    function getTestResult() {
-        const resultData = resultKey ? sessionStorage.getItem(resultKey) : localStorage.getItem("TestResult");
-        return resultData ? JSON.parse(resultData) : null;
+if (courseId) {
+    backLink.search = new URLSearchParams({courseId});
+    backLink.pathname = backLink.pathname.replace(/\/MainUI\/?$/, "/MainUI/ViewEnrolledCourseDetails");
+    backLink.hash = "study-tests";
+    document.getElementById("backLabel").textContent = "Về khóa học";
+}
 
-    }
+if (resultKey) retryLink.search = new URLSearchParams({courseId, testId});
 
-    // Function to update the score display dynamically
-    function updateScoreCard() {
-        const testResult = getTestResult();
-
-        if (testResult) {
-            // Destructure the data from local storage
-            const { totalQuestions, correctAnswers, points } = testResult;
-
-            // Update the score details in the HTML
-            document.querySelector(".total span").textContent = totalQuestions || 0;
-            document.querySelector(".correct span").textContent = correctAnswers || 0;
-            document.querySelector(".wrong span").textContent = (totalQuestions - correctAnswers) || 0;
-            const pointsLabel = document.createElement("strong");
-            pointsLabel.textContent = `+${points || 0} points`;
-            document.querySelector(".points").replaceChildren("You've scored ", pointsLabel);
-        } else {
-            console.error("No test result data found in local storage.");
-        }
-    }
-
-    // Retry button functionality
-    document.querySelector(".retry-button").addEventListener("click", () => {
+retryLink.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    try {
         if (resultKey) sessionStorage.removeItem(resultKey);
         else localStorage.removeItem("TestResult");
-        window.location.href = courseId && testId
-            ? "/MainUI/ViewTest?" + new URLSearchParams({courseId, testId})
-            : "/MainUI/ViewTest";
-    });
-
-    // Back button functionality
-    document.querySelector(".back-button").addEventListener("click", () => {
-        window.location.href = courseId
-            ? "/MainUI/ViewEnrolledCourseDetails?" + new URLSearchParams({courseId}) + "#study-tests"
-            : "/MainUI";
-    });
-
-    // Initialize the score card with data
-    updateScoreCard();
+    } catch {
+        // The link can still open the test if browser storage is unavailable.
+    }
 });
+
+function getTestResult() {
+    try {
+        const stored = resultKey ? sessionStorage.getItem(resultKey) : localStorage.getItem("TestResult");
+        return JSON.parse(stored);
+    } catch {
+        return null;
+    }
+}
+
+const result = getTestResult();
+if (result) {
+    const total = result.totalQuestions;
+    const correct = result.correctAnswers;
+    if (Number.isInteger(total) && total >= 0 && Number.isInteger(correct) && correct >= 0 && correct <= total) {
+        const points = Number.isFinite(result.points) && result.points >= 0 && result.points <= 100
+            ? result.points
+            : (total ? (correct / total) * 100 : 0);
+        document.getElementById("scorePoints").textContent = new Intl.NumberFormat("vi-VN", {
+            maximumFractionDigits: 1
+        }).format(points);
+        document.getElementById("scoreRing").style.setProperty("--score-fill", `${points}%`);
+        document.getElementById("totalQuestions").textContent = total;
+        document.getElementById("correctAnswers").textContent = correct;
+        document.getElementById("incorrectAnswers").textContent = total - correct;
+        document.getElementById("retryLabel").textContent = "Làm lại bài";
+        document.getElementById("resultEmpty").hidden = true;
+        document.getElementById("resultSummary").hidden = false;
+    }
+}

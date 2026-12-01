@@ -1,130 +1,203 @@
-let testId;
 const courseId = window.activeCourseId ?? localStorage.getItem("courseId");
-let submitting = false;
+const testData = getTestData();
+const questions = testData?.questions ?? [];
+const userAnswers = {};
 let currentQuestion = 0;
+let submitting = false;
+let expired = false;
 
-// Fetch test data from local storage
+const questionBody = document.getElementById("questionBody");
+const questionTitle = document.getElementById("currentQuestionTitle");
+const questionButtons = document.getElementById("questionButtons");
+const prevButton = document.getElementById("prevQuestionBtn");
+const nextButton = document.getElementById("nextQuestionBtn");
+const submitButton = document.getElementById("submitTest");
+const submitLabel = document.getElementById("submitLabel");
+const submitDialog = document.getElementById("submitDialog");
+const submissionMessage = document.getElementById("submissionMessage");
+const progress = document.getElementById("testProgress");
+const progressText = document.getElementById("progressText");
+
 function getTestData() {
     if (window.activeTest) return window.activeTest;
-    const testData = localStorage.getItem("Test");
-    if (!testData) {
+    try {
+        const data = JSON.parse(localStorage.getItem("Test"));
+        if (!data) return null;
+        const questions = [...(data.quizz || [])]
+            .sort((first, second) => (first.num ?? Infinity) - (second.num ?? Infinity))
+            .map(q => ({id: q.id, title: q.title, choices: [q.answerA, q.answerB, q.answerC, q.answerD]}));
+        return {id: data.id, name: data.testName ?? data.name, questions};
+    } catch {
         return null;
     }
-    const data = JSON.parse(testData);
-    const questions = [...(data.quizz || [])]
-        .sort((first, second) => (first.num ?? Infinity) - (second.num ?? Infinity))
-        .map(q => ({id: q.id, title: q.title, choices: [q.answerA, q.answerB, q.answerC, q.answerD]}));
-    return {id: data.id, questions};
 }
 
-// Render question buttons dynamically
-function renderQuestionButtons(testData) {
-    const questionButtons = document.getElementById("questionButtons");
-    questionButtons.innerHTML = ""; // Clear existing buttons
-    testData.questions.forEach((quiz, index) => {
-        const button = document.createElement("button");
-        button.className = "question-btn";
-        button.textContent = index + 1;
-        button.addEventListener("click", () => showQuestion(index, testData));
-        questionButtons.appendChild(button);
+function updateProgress() {
+    const answeredCount = Object.keys(userAnswers).length;
+    progress.value = answeredCount;
+    progressText.textContent = `${answeredCount}/${questions.length} câu đã trả lời`;
+    questions.forEach((question, index) => {
+        const button = questionButtons.children[index];
+        const answered = Object.hasOwn(userAnswers, question.id);
+        button.classList.toggle("is-answered", answered);
+        if (currentQuestion === index) {
+            button.setAttribute("aria-current", "step");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+        button.setAttribute("aria-label", `Câu ${index + 1}, ${answered ? "đã trả lời" : "chưa trả lời"}`);
     });
 }
 
-// Show a specific question
-let userAnswers = {}; // To store the user's answers
+function showQuestion(index, moveFocus = false) {
+    const question = questions[index];
+    if (!question) return;
 
-function showQuestion(index, testData) {
-
-    const questionBody = document.getElementById("questionBody");
-    const currentQuestionTitle = document.getElementById("currentQuestionTitle");
-    const quiz = testData.questions[index];
     currentQuestion = index;
-    document.getElementById("prevQuestionBtn").disabled = index === 0;
-    document.getElementById("nextQuestionBtn").disabled = index === testData.questions.length - 1;
+    prevButton.disabled = index === 0;
+    nextButton.disabled = index === questions.length - 1;
+    const total = document.createElement("span");
+    total.textContent = ` / ${questions.length}`;
+    questionTitle.replaceChildren(`Câu ${index + 1}`, total);
 
-    currentQuestionTitle.textContent = `Question ${index + 1}`;
-    const title = document.createElement("p");
-    title.textContent = quiz.title;
-    const form = document.createElement("form");
-    form.id = "questionForm";
-    quiz.choices.forEach((answer, option) => {
+    const prompt = document.createElement("h3");
+    prompt.id = "questionPrompt";
+    prompt.className = "question-prompt";
+    prompt.tabIndex = -1;
+    prompt.textContent = question.title;
+
+    const options = document.createElement("div");
+    options.className = "answer-list";
+    options.setAttribute("role", "radiogroup");
+    options.setAttribute("aria-labelledby", prompt.id);
+    question.choices.forEach((answer, index) => {
         const label = document.createElement("label");
+        label.className = "answer-option";
+
+        const letter = document.createElement("span");
+        letter.className = "answer-letter";
+        letter.textContent = String.fromCharCode(65 + index);
+
+        const text = document.createElement("span");
+        text.className = "answer-text";
+        text.textContent = answer ?? "";
+
         const input = document.createElement("input");
         input.type = "radio";
         input.name = "answer";
-        input.value = option;
-        input.checked = userAnswers[quiz.id] === option;
-        label.append(input, " ", answer || "");
-        form.append(label, document.createElement("br"));
+        input.value = index;
+        input.checked = userAnswers[question.id] === index;
+        input.disabled = submitting || expired;
+        label.append(letter, text, input);
+        options.append(label);
     });
-    questionBody.replaceChildren(title, form);
-    form.addEventListener("change", (e) => {
-        userAnswers[quiz.id] = Number(e.target.value);
+    options.addEventListener("change", event => {
+        userAnswers[question.id] = Number(event.target.value);
+        updateProgress();
+    });
+    questionBody.replaceChildren(prompt, options);
+    updateProgress();
+    if (moveFocus) prompt.focus();
+}
+
+function setSubmitting(value) {
+    submitting = value;
+    submitButton.disabled = value;
+    submitLabel.textContent = value ? "Đang nộp bài…" : "Nộp bài";
+    questionBody.querySelectorAll("input").forEach(input => {
+        input.disabled = value || expired;
     });
 }
 
-// Submit the test
+function showSubmissionMessage(message) {
+    submissionMessage.textContent = message;
+    submissionMessage.hidden = !message;
+}
+
 async function submitTest() {
-    if (submitting || !testId || !courseId) {
-        return;
-    }
-    submitting = true;
-    const button = document.getElementById("submitTest");
-    button.disabled = true;
+    if (submitting || !testData?.id || !courseId) return;
+
+    setSubmitting(true);
+    showSubmissionMessage(expired ? "Đã hết thời gian làm bài." : "");
     try {
-        const response = await fetch(`/MainUI/courses/${courseId}/tests/${testId}/submit`, {
+        const response = await fetch(`/MainUI/courses/${courseId}/tests/${testData.id}/submit`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(userAnswers)
         });
         if (!response.ok) throw new Error("Could not grade test");
         const {correct, total} = await response.json();
-        sessionStorage.setItem(`TestResult:${courseId}:${testId}`, JSON.stringify({
+        sessionStorage.setItem(`TestResult:${courseId}:${testData.id}`, JSON.stringify({
             totalQuestions: total, correctAnswers: correct, points: (correct / total) * 100
         }));
-        window.location.href = "/MainUI/ViewScore?" + new URLSearchParams({courseId, testId});
+        window.location.href = "/MainUI/ViewScore?" + new URLSearchParams({courseId, testId: testData.id});
     } catch {
-        alert("Chưa nộp được bài kiểm tra. Hãy thử lại.");
-        submitting = false;
-        button.disabled = false;
+        showSubmissionMessage(expired
+            ? "Đã hết thời gian. Chưa nộp được bài kiểm tra. Hãy thử lại."
+            : "Chưa nộp được bài kiểm tra. Hãy thử lại.");
+        setSubmitting(false);
     }
 }
 
-// Timer function
 function startCountdown(durationInSeconds) {
-    let remainingTime = durationInSeconds;
-    const intervalId = setInterval(() => {
-        const hours = Math.floor(remainingTime / 3600);
-        const minutes = Math.floor((remainingTime % 3600) / 60);
-        const seconds = remainingTime % 60;
+    const timer = document.getElementById("timer");
+    const deadline = Date.now() + durationInSeconds * 1000;
+    const intervalId = setInterval(updateTimer, 1000);
+    updateTimer();
 
-        document.getElementById("timer").textContent = `${String(hours).padStart(2, "0")} : ${String(minutes).padStart(2, "0")} : ${String(seconds).padStart(2, "0")}`;
-        if (remainingTime <= 0) {
+    function updateTimer() {
+        const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+        timer.textContent = [minutes, seconds].map(part => String(part).padStart(2, "0")).join(":");
+        timer.closest(".test-timer").classList.toggle("is-urgent", remaining <= 60);
+        if (remaining === 0) {
             clearInterval(intervalId);
-            alert("Time's up!");
+            expired = true;
+            if (submitDialog.open) submitDialog.close();
             submitTest();
         }
-        remainingTime--;
-    }, 1000);
+    }
 }
 
-// Initialization
-window.onload = function () {
-    const testData = getTestData();
-    if (testData?.questions.length) {
-        testId = testData.id;
-        renderQuestionButtons(testData);
-        showQuestion(0, testData); // Show the first question
-        document.getElementById("prevQuestionBtn").addEventListener("click", () => showQuestion(currentQuestion - 1, testData));
-        document.getElementById("nextQuestionBtn").addEventListener("click", () => showQuestion(currentQuestion + 1, testData));
+if (testData?.name) document.getElementById("testName").textContent = testData.name;
+
+if (questions.length) {
+    document.getElementById("questionType").hidden = false;
+    progress.max = questions.length;
+    questions.forEach((question, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "question-btn";
+        button.textContent = index + 1;
+        button.addEventListener("click", () => showQuestion(index, true));
+        questionButtons.append(button);
+    });
+    prevButton.addEventListener("click", () => showQuestion(currentQuestion - 1, true));
+    nextButton.addEventListener("click", () => showQuestion(currentQuestion + 1, true));
+    showQuestion(0);
+    if (testData.id && courseId) {
+        submitButton.disabled = false;
         startCountdown(15 * 60 + 30);
-    } else {
-        document.getElementById("submitTest").disabled = true;
-        document.getElementById("prevQuestionBtn").disabled = true;
-        document.getElementById("nextQuestionBtn").disabled = true;
-        document.getElementById("questionBody").textContent = "No questions are available for this test.";
     }
-};
+} else {
+    questionButtons.closest("nav").hidden = true;
+}
 
-document.getElementById("submitTest").addEventListener("click", submitTest);
+submitButton.addEventListener("click", () => {
+    if (expired) {
+        submitTest();
+        return;
+    }
+    const remaining = questions.length - Object.keys(userAnswers).length;
+    document.getElementById("submitSummary").textContent = remaining
+        ? `Bạn còn ${remaining} câu chưa trả lời. Bạn có muốn nộp bài ngay không?`
+        : "Bạn đã trả lời tất cả các câu hỏi. Sau khi nộp, bạn sẽ được chuyển đến trang kết quả.";
+    submitDialog.showModal();
+});
 
+submitDialog.addEventListener("submit", event => {
+    event.preventDefault();
+    submitDialog.close();
+    if (event.submitter?.value === "confirm") submitTest();
+});
