@@ -1,406 +1,359 @@
 :root {
-    --body-color : #f8f4f4;
-    --text-color: #1e75af;
+    color-scheme: light;
+    --test-ink: #142f32;
+    --test-muted: #4c6669;
+    --test-teal: #126b60;
+    --test-dark: #0c524a;
+    --test-mint: #e4f6ef;
+    --test-line: var(--learning-border, #d4e8ea);
+    font-family: "Segoe UI", system-ui, sans-serif;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
-    background-color: var(--body-color);
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #e9f7f3 0, #f5f9f8 360px);
+    color: var(--test-ink);
 }
 
-.container {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
+h1, h2, p { margin: 0; }
+button { font: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #258b81; outline-offset: 3px; }
+
+.test-width {
+    width: min(1120px, calc(100% - 48px));
+    margin-inline: auto;
 }
-.header {
-    background-color: #ffffff;
-    color: var(--text-color);
-    padding: 0.5rem 1rem;
+
+.test-header {
+    background: #fff;
+    border-bottom: 1px solid var(--test-line);
+}
+
+.test-header-inner {
+    min-height: 66px;
     display: flex;
     align-items: center;
-    justify-content: space-between; /* Đẩy các phần tử ra 2 bên */
-    gap: 1rem; /* Khoảng cách giữa các phần tử */
+    justify-content: space-between;
+    gap: 12px;
 }
 
-.header h1 {
-    font-size: 20px;
-    flex-grow: 1; /* Chiếm không gian còn lại để đảm bảo tiêu đề ở giữa */
-    text-align: center;
-    margin: 0; /* Xóa khoảng cách thừa */
+.test-header a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    color: var(--test-muted);
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: none;
 }
 
-.back-btn, .logout-btn {
+.test-header a:hover { color: var(--test-teal); text-decoration: underline; }
+
+.test-main { padding-block: 40px 56px; }
+
+.test-intro {
     display: flex;
-    align-items: center; /* Căn giữa nội dung (text và icon) */
-    justify-content: center; /* Căn giữa toàn bộ nội dung */
-    gap: 0.5rem; /* Khoảng cách giữa icon và text */
-    padding: 0.5rem 1rem; /* Kích thước padding chung */
-    background-color: var(--text-color); /* Màu nền */
-    color: white; /* Màu chữ */
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 16px; /* Kích thước chữ */
-    min-width: 150px; /* Đặt chiều rộng tối thiểu cho nút */
-    text-align: center; /* Căn giữa văn bản */
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 26px;
 }
 
-.back-btn:hover {
-    color: #555;
-}
-
-
-.logout-btn:hover {
-    background-color: #fff;
-    color: var(--text-color);
-    border: 1px solid var(--text-color);
-}
-
-.main-content {
-    display: flex;
-    flex: 1;
-}
-
-.sidebar {
-    width: 25%;
-    background-color: var(--body-color);
-    border-right: 1px solid #ddd;
-    padding: 2rem;
-}
-
-.test-info, .timer, .next-test {
-    margin-bottom: 2rem;
-    margin-top: 15px;
-    background-color: #ffffff;
-    border-radius: 10px;
-    height: 70px;
-}
-
-.question-list {
-    margin-top: 15px;
-    background-color: #ffffff;
-    border-radius: 10px;
-    height: auto;
-    padding-right: 30px;
-    padding-bottom: 30px;
-}
-
-.test-info h3, .timer h3, .question-list h3, .next-test h3 {
-    padding-left: 40px;
-    line-height: 40px;
-    color: var(--text-color);
-}
-
-.test-info p, .timer p, .questions, .next-test p {
-    padding-left: 40px;
-}
-
-.question-list .questions {
+.test-emblem, .timer-icon {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 0.5rem;
+    place-items: center;
+    flex: none;
+    border-radius: 14px;
+}
+
+.test-emblem {
+    width: 62px;
+    height: 62px;
+    background: #caeee2;
+    color: var(--test-dark);
+    font-size: 1.4rem;
+}
+
+.test-intro p {
+    color: var(--test-teal);
+    font-weight: 700;
+    font-size: .85rem;
+    margin-bottom: 3px;
+}
+
+.test-intro h1 {
+    font-size: clamp(1.55rem, 4vw, 2.25rem);
+    line-height: 1.16;
+    overflow-wrap: anywhere;
+    letter-spacing: -.028em;
+}
+
+.test-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 320px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "question timer" "question overview";
+    align-items: start;
+    gap: 16px 24px;
+}
+
+.test-card {
+    background: #fff;
+    border: 1px solid var(--test-line);
+    border-radius: 20px;
+    box-shadow: 0 8px 24px #1743380a;
+}
+
+.test-timer {
+    grid-area: timer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 94px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: var(--test-dark);
+    color: #fff;
+}
+
+.timer-icon {
+    width: 44px;
+    height: 44px;
+    background: #ffffff24;
+    font-size: 1.15rem;
+}
+
+.test-timer h2 { color: #d7f5eb; font-size: .83rem; font-weight: 600; }
+
+#timer {
+    margin-top: 2px;
+    font-size: 1.65rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .03em;
+    line-height: 1.16;
+}
+
+.test-timer.is-urgent { background: #8d3e27; }
+.test-timer.is-urgent h2 { color: #ffe4d8; }
+
+.question-card { grid-area: question; }
+
+.question-heading, .question-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px clamp(18px, 4vw, 32px);
+}
+
+.question-heading { border-bottom: 1px solid #e9efee; }
+
+.question-heading h2 { font-size: 1rem; }
+#currentQuestionTitle span { color: var(--test-muted); font-weight: 500; }
+
+.question-type {
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: var(--test-mint);
+    color: var(--test-dark);
+    font-size: .78rem;
+    font-weight: 650;
+}
+
+.question-body { padding: 27px clamp(18px, 4vw, 32px) 32px; }
+
+.question-prompt {
+    margin-bottom: 23px;
+    font-size: clamp(1.22rem, 3vw, 1.55rem);
+    line-height: 1.4;
+    letter-spacing: -.016em;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.answer-list { display: grid; gap: 10px; }
+
+.answer-option {
+    display: grid;
+    grid-template-columns: 33px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 13px;
+    min-height: 58px;
+    padding: 10px 15px;
+    border: 1px solid #d6e4e1;
+    border-radius: 12px;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.answer-letter {
+    display: grid;
+    place-items: center;
+    width: 33px;
+    height: 33px;
+    border-radius: 8px;
+    color: var(--test-dark);
+    background: #edf4f2;
+    font-size: .86rem;
+    font-weight: 700;
+}
+
+.answer-text { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.answer-option input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--test-teal);
+    cursor: inherit;
+}
+
+.answer-option:hover { border-color: #75a69c; background: #f8fcfa; }
+.answer-option:has(input:checked) { border-color: var(--test-teal); background: #eaf7f2; }
+.answer-option:has(input:checked) .answer-letter { background: var(--test-teal); color: #fff; }
+.answer-option:has(input:disabled) { cursor: default; }
+
+.question-actions { border-top: 1px solid #e9efee; }
+
+.test-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.secondary-button { background: #fff; border-color: #d6e4e1; color: var(--test-dark); }
+.secondary-button:hover:not(:disabled) { background: var(--test-mint); border-color: #a5c9bf; }
+.primary-button { background: var(--test-teal); color: #fff; }
+.primary-button:hover:not(:disabled) { background: var(--test-dark); }
+
+.test-button:disabled {
+    border-color: #e0e7e5;
+    background: #f0f4f3;
+    color: #657775;
+    cursor: default;
+}
+
+.test-overview { grid-area: overview; padding: 20px; }
+.test-overview h2, .submit-dialog h2 { font-size: 1.08rem; }
+.progress-text { margin-top: 7px; color: var(--test-muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+
+#testProgress {
+    display: block;
+    width: 100%;
+    height: 7px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #e5eeeb;
+    accent-color: var(--test-teal);
+}
+
+#testProgress::-webkit-progress-bar { background: #e5eeeb; border-radius: 10px; }
+#testProgress::-webkit-progress-value { background: var(--test-teal); border-radius: 10px; }
+#testProgress::-moz-progress-bar { background: var(--test-teal); border-radius: 10px; }
+
+.question-navigation { margin-top: 18px; }
+
+.question-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(41px, 1fr));
+    gap: 7px;
 }
 
 .question-btn {
-    padding: 0.5rem;
-    background-color: #f0f0f0;
-    border: 1px solid #ddd;
-    border-radius: 5px;
+    min-height: 40px;
+    padding: 2px;
+    border: 1px solid #d6e4e1;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--test-ink);
+    font-size: .88rem;
+    font-weight: 700;
     cursor: pointer;
 }
 
-.question-btn:hover {
-    background-color: var(--text-color);
-    color: white;
-}
+.question-btn.is-answered { color: var(--test-dark); border-color: #b8dfd2; background: var(--test-mint); }
+.question-btn:hover { border-color: var(--test-teal); }
+.question-btn[aria-current="step"] { color: #fff; border-color: var(--test-dark); background: var(--test-dark); }
 
-.question-section {
-    flex: 1;
-    padding: 2rem;
-    background-color: #fff;
-    margin: 30px 70px 50px 70px;
-    height: 400px;
-    border-radius: 20px;
-
-}
-
-
-
-.question-header {
+.question-legend {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 7px 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--test-muted);
+    font-size: .75rem;
 }
 
-.question-header h3 {
-    font-size: 25px;
-    color: var(--text-color);
+.question-legend li { display: inline-flex; align-items: center; gap: 5px; }
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1px solid #aac0bc;
+    background: #fff;
 }
 
-.nav-btn {
-    padding: 0.5rem 1rem;
-    background-color: #f0f0f0;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    cursor: pointer;
+.answered-dot { border-color: #85b9aa; background: var(--test-mint); }
+.current-dot { border-color: var(--test-dark); background: var(--test-dark); }
+.submit-button { width: 100%; margin-top: 18px; }
+.test-empty { color: var(--test-muted); line-height: 1.6; }
+
+.submission-message {
+    margin-top: 16px;
+    color: #8d3e27;
+    font-size: .86rem;
+    line-height: 1.45;
 }
 
-/* Desktop và màn hình lớn - Hiển thị đầy đủ text */
-.nav-btn .text {
-    display: inline-block; /* Hiển thị văn bản */
+.submit-dialog {
+    width: min(430px, calc(100% - 32px));
+    padding: 25px;
+    border: 1px solid var(--test-line);
+    border-radius: 18px;
+    color: var(--test-ink);
+    box-shadow: 0 20px 70px #0e312b33;
 }
 
-.nav-btn .icon {
-    display: none; /* Ẩn icon */
+.submit-dialog::backdrop { background: #0b292680; }
+.submit-dialog p { color: var(--test-muted); margin: 10px 0 22px; line-height: 1.55; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+@media (max-width: 760px) {
+    .test-main { padding-block: 25px 40px; }
+    .test-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas: "timer" "question" "overview";
+    }
+
+    .test-timer { min-height: 68px; padding: 11px 16px; }
 }
 
-.nav-btn:hover {
-    background-color: var(--text-color);
-    color: white;
-}
-
-/* Đảm bảo câu hỏi luôn ở giữa */
-.question-body {
-    display: flex;
-    flex-direction: column; /* Sắp xếp câu hỏi và các lựa chọn theo cột */
-    align-items: center; /* Căn giữa theo chiều ngang */
-    text-align: center;
-    margin-bottom: 1rem;
-}
-
-/* Văn bản câu hỏi */
-.question-body p {
-    margin: 0 0 20px; /* Khoảng cách giữa câu hỏi và các lựa chọn */
-    font-size: 18px; /* Kích thước chữ */
-}
-
-/* Form chứa các lựa chọn */
-.question-body form {
-    display: flex;
-    flex-direction: column; /* Xếp các lựa chọn theo cột */
-    align-items: flex-start; /* Căn trái các lựa chọn */
-    gap: 0.5rem; /* Khoảng cách giữa các lựa chọn */
-    width: 100%; /* Chiếm toàn bộ chiều rộng container */
-    max-width: 600px; /* Giới hạn chiều rộng tối đa */
-    margin: 0 auto; /* Căn giữa form */
-    padding: 0 1rem; /* Thêm khoảng cách với mép màn hình */
-}
-
-/* Các tùy chọn (radio button và label) */
-.question-body form .option {
-    display: flex;
-    align-items: center; /* Căn giữa radio button và label theo chiều dọc */
-    gap: 0.5rem; /* Khoảng cách giữa radio button và văn bản */
-}
-
-/* Radio button */
-.question-body form .option input[type="radio"] {
-    margin: 0; /* Xóa khoảng cách mặc định */
-    accent-color: var(--text-color); /* Màu radio button */
-    transform: scale(1.2); /* Tăng kích thước radio button */
-}
-
-/* Label của radio button */
-.question-body form .option label {
-    font-size: 16px; /* Kích thước chữ của label */
-    color: #333; /* Màu sắc văn bản */
-}
-
-
-.submit-btn {
-    padding: 0.5rem 1rem;
-    background-color: var(--text-color);
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    margin: 1rem auto 0; /* Căn giữa nút */
-    display: block; /* Đảm bảo margin auto hoạt động */
-    text-align: center;
-    font-size: 18px;
-}
-
-.submit-btn:hover {
-    background-color: #fff;
-    color: rgb(0, 0, 0);
-}
-
-
-@media (max-width: 768px) {
-    .logout-text {
-        display: none;
-    }
-    .logout-btn {
-        padding: 0.5rem; /* Giảm padding để nút gọn hơn */
-        min-width: auto; /* Bỏ chiều rộng tối thiểu */
-    }
-    .logout-icon {
-        font-size: 20px;
-    }
-
-    .nav-btn {
-        padding: 0.5rem; /* Giảm kích thước nút */
-        font-size: 14px;
-    }
-
-    .nav-btn .text {
-        display: none; /* Ẩn văn bản */
-    }
-
-    .nav-btn .icon {
-        display: inline-block; /* Hiển thị icon */
-        font-size: 20px; /* Điều chỉnh kích thước icon */
-    }
-
-    .back-btn {
-        padding: 0.5rem; /* Giảm padding để nút gọn hơn */
-        min-width: auto; /* Bỏ chiều rộng tối thiểu */
-    }
-
-    .back-btn span {
-        display: none; /* Ẩn văn bản */
-    }
-
-    .back-btn i {
-        font-size: 20px;
-    }
-}
-
-
-
-/* Medium Screens: Tablets (768px - 1024px) */
-@media (max-width: 1024px) {
-    .sidebar {
-        width: 30%;
-        padding: 1.5rem;
-    }
-
-    .question-list .questions {
-        grid-template-columns: repeat(4, 1fr); /* Giảm số cột */
-    }
-
-    .header h1 {
-        font-size: 20px;
-    }
-
-    .logout-btn, .back-btn {
-        font-size: 14px;
-        padding: 0.4rem 0.8rem;
-    }
-
-
-}
-
-@media (max-width: 821px) {
-    .question-section h3 {
-        font-size: 18px;
-    }
-}
-
-/* Small Screens: Mobile (480px - 768px) */
-@media (max-width: 768px) {
-    .main-content {
-        flex-direction: column; /* Chuyển sidebar xuống dưới */
-    }
-
-    .sidebar {
-        width: 100%;
-        padding: 1rem;
-    }
-
-    .question-list .questions {
-        grid-template-columns: repeat(3, 1fr); /* 3 cột trên màn hình nhỏ */
-        grid-auto-rows: auto; /* Tự động căn chiều cao */
-        max-height: 100px; /* Giới hạn chiều cao tối đa (2 dòng) */
-        overflow-y: auto; /* Cuộn dọc nếu nội dung vượt quá chiều cao */
-    }
-
-    .header h1 {
-        font-size: 18px;
-    }
-
-    .logout-btn {
-        font-size: 12px;
-    }
-    .question-body form {
-        padding: 0 1rem; /* Giảm padding để tiết kiệm không gian */
-    }
-
-    .question-body form .option label {
-        font-size: 14px; /* Giảm kích thước label trên màn hình nhỏ */
-    }
-
-    .question-body form .option input[type="radio"] {
-        transform: scale(1); /* Kích thước radio button nhỏ hơn */
-    }
-}
-
-/* Extra Small Screens: Phones (max-width: 480px) */
-@media (max-width: 502px) {
-    .header {
-        flex-direction: column; /* Xếp nội dung theo cột */
-        align-items: center; /* Căn giữa các phần tử */
-    }
-
-    .header h1 {
-        font-size: 14px;
-        margin-bottom: 0.5rem;
-    }
-
-    .header {
-        width: 100%; /* Nút chiếm toàn bộ chiều rộng */
-        text-align: center; /* Căn giữa nội dung nút */
-        gap: 0.3rem;
-        padding: 0.3rem; /* Giảm padding thêm */
-    }
-
-    .back-btn, .header .logout-btn {
-        width: 25%; /* Nút chiếm toàn bộ chiều rộng */
-        text-align: center; /* Căn giữa nội dung nút */
-        gap: 0.3rem;
-        padding: 0.3rem; /* Giảm padding thêm */
-    }
-
-    .header .back-btn span, .header .logout-btn span {
-        display: inline; /* Văn bản hiển thị nếu còn đủ chỗ */
-    }
-
-    /* Khi không đủ chỗ, icon sẽ chỉ hiện */
-    .header .back-btn span, .header .logout-btn span {
-        display: none; /* Ẩn text */
-    }
-
-    .question-list .questions {
-        grid-template-columns: repeat(2, 1fr); /* 2 cột trên màn hình rất nhỏ */
-        max-height: 100px; /* Giữ chiều cao tối đa */
-        overflow-y: auto; /* Cuộn dọc */
-    }
-
-    .question-body form {
-        padding: 0 1rem; /* Giảm padding để tiết kiệm không gian */
-    }
-
-    .question-body form .option label {
-        font-size: 14px; /* Giảm kích thước label trên màn hình nhỏ */
-    }
-
-    .question-body form .option input[type="radio"] {
-        transform: scale(1); /* Kích thước radio button nhỏ hơn */
-    }
-
-    .nav-btn {
-        padding: 0.3rem; /* Tăng tiết kiệm không gian */
-    }
-
-    .nav-btn .icon {
-        font-size: 18px; /* Điều chỉnh icon nhỏ hơn */
-    }
+@media (max-width: 480px) {
+    .test-width { width: calc(100% - 28px); }
+    .test-header-inner { min-height: 55px; }
+    .test-intro { margin-bottom: 18px; gap: 12px; }
+    .test-emblem { width: 49px; height: 49px; font-size: 1.17rem; }
+    .test-card { border-radius: 16px; }
+    .question-heading, .question-actions { padding-block: 13px; }
+    .question-body { padding-block: 21px 24px; }
+    .answer-option { gap: 10px; padding-inline: 10px; }
 }

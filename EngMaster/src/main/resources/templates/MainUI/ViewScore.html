@@ -1,46 +1,75 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Score</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kết quả bài kiểm tra · MasterEnglish</title>
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/DashboardIcons.css}">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewScore.css}">
+    <script th:src="@{/JS/ViewScore.js}" defer></script>
 </head>
 <body>
-<div class="score-card">
-    <div class="trophy">
-        <i class="ri-trophy-fill"></i>
+<header class="result-header">
+    <div class="result-header-inner result-width">
+        <a class="result-brand" href="/MainUI" th:href="@{/MainUI}">
+            <span class="brand-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+            MasterEnglish
+        </a>
     </div>
-    <h1>Test results</h1>
-    <div class="points" role="status">No test result in this tab.</div>
-    <div class="score-details">
-        <div class="total">
-            <span>—</span>
-            Total Questions
-        </div>
-        <div class="correct">
-            <span>—</span>
-            Correct
-        </div>
-        <div class="wrong">
-            <span>—</span>
-            Wrong
-        </div>
-    </div>
-    <div class="btn">
-        <button class="retry-button">
-            <i class="ri-restart-line"></i>
-            <span>Retry</span>
-        </button>
-        <button class="back-button" type="button">
-            <i class="ri-arrow-go-back-line"></i>
-            <span th:text="${param.courseId != null ? 'Về khóa học' : 'Back to Dashboard'}">Back to Dashboard</span>
-        </button>
-    </div>
+</header>
 
-    <script th:src="@{/JS/ViewScore.js}">
-    </script>
-</div>
+<main class="result-main result-width">
+    <h1>Kết quả bài kiểm tra</h1>
+    <div class="result-card">
+        <div class="result-summary" id="resultSummary" hidden>
+            <section class="score-panel" aria-labelledby="scoreTitle">
+                <h2 id="scoreTitle">Điểm của bạn</h2>
+                <div class="score-ring" id="scoreRing">
+                    <p class="score-value">
+                        <strong id="scorePoints"></strong>
+                        <span>trên 100 điểm</span>
+                    </p>
+                </div>
+            </section>
+
+            <section class="result-breakdown" aria-labelledby="breakdownTitle">
+                <h2 id="breakdownTitle">Chi tiết bài làm</h2>
+                <dl class="result-stats">
+                    <div class="result-stat">
+                        <dt><i class="stat-icon fa-solid fa-list-check" aria-hidden="true"></i> Tổng số câu</dt>
+                        <dd id="totalQuestions"></dd>
+                    </div>
+                    <div class="result-stat stat-correct">
+                        <dt><i class="stat-icon fa-solid fa-check" aria-hidden="true"></i> Trả lời đúng</dt>
+                        <dd id="correctAnswers"></dd>
+                    </div>
+                    <div class="result-stat stat-incorrect">
+                        <dt><i class="stat-icon fa-solid fa-xmark" aria-hidden="true"></i> Chưa đúng</dt>
+                        <dd id="incorrectAnswers"></dd>
+                    </div>
+                </dl>
+                <p class="result-note">Câu chưa đúng gồm câu trả lời sai và câu bỏ trống.</p>
+            </section>
+        </div>
+
+        <section class="result-empty" id="resultEmpty" aria-labelledby="emptyTitle">
+            <div class="empty-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></div>
+            <h2 id="emptyTitle">Chưa có kết quả</h2>
+            <p>Hãy làm và nộp bài kiểm tra để xem điểm của bạn.</p>
+        </section>
+
+        <nav class="result-actions" aria-label="Thao tác sau bài kiểm tra">
+            <a class="result-button result-back" id="backToCourse" href="/MainUI" th:href="@{/MainUI}">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                <span id="backLabel">Về trang học tập</span>
+            </a>
+            <a class="result-button result-retry" id="retryTest" href="/MainUI/ViewTest" th:href="@{/MainUI/ViewTest}">
+                <span id="retryLabel">Làm bài kiểm tra</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </nav>
+    </div>
+</main>
 </body>
 </html>
