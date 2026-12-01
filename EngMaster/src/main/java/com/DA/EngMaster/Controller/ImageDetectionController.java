@@ -1,0 +1,150 @@
+package com.DA.EngMaster.Controller;
+
+import com.DA.EngMaster.Models.User;
+import com.DA.EngMaster.Services.PersonalVocabService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.*;
+
+@Controller
+@RequestMapping("/MainUI")
+public class ImageDetectionController {
+
+    private final String flaskUrl;
+    private final RestTemplate restTemplate;
+    private final PersonalVocabService personalVocabService;
+
+    public ImageDetectionController(PersonalVocabService personalVocabService,
+                                    @Value("${ai.service.url}") String flaskUrl) {
+        this.personalVocabService = personalVocabService;
+        this.flaskUrl = flaskUrl.replaceAll("/+$", "");
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(60000);
+        this.restTemplate = new RestTemplate(factory);
+    }
+
+    private boolean isLearner(User user) {
+        return user != null && user.getId() != null && "learner".equalsIgnoreCase(user.getRole());
+    }
+
+    @GetMapping("/ImageDetection")
+    public String imageDetectionPage(HttpSession session, Model model) {
+        User user = (User) session.getAttribute("User");
+        if (user == null) {
+            return "redirect:/User/LogIn";
+        }
+        if (!isLearner(user)) {
+            return "redirect:/MainUI";
+        }
+        model.addAttribute("user", user);
+        return "MainUI/ImageDetection";
+    }
+
+    @GetMapping("/api/topics")
+    @ResponseBody
+    public ResponseEntity<Map> getTopics(HttpSession session) {
+        User user = (User) session.getAttribute("User");
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("success", false, "error", "Chưa đăng nhập"));
+        }
+        if (!isLearner(user)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("success", false, "error", "Chức năng chỉ dành cho Học viên"));
+        }
+
+        try {
+            ResponseEntity<Map> flaskResponse = restTemplate.getForEntity(flaskUrl + "/api/topics", Map.class);
+            return ResponseEntity.ok(flaskResponse.getBody());
+        } catch (ResourceAccessException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("success", false, "error", "AI service chưa khởi động. Hãy chạy Flask server."));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("success", false, "error", e.getMessage()));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    @PostMapping("/api/detect")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> detectImage(
+            @RequestBody Map<String, Object> requestBody,
+            HttpSession session) {
+
+        User user = (User) session.getAttribute("User");
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("success", false, "error", "Chưa đăng nhập"));
+        }
+        if (!isLearner(user)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("success", false, "error", "Chức năng chỉ dành cho Học viên"));
+        }
+
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+
+            ResponseEntity<Map> flaskResponse = restTemplate.postForEntity(
+                    flaskUrl + "/api/detect",
+                    entity,
+                    Map.class
+            );
+
+            Map<String, Object> body = new LinkedHashMap<>();
+            if (flaskResponse.getBody() != null) {
+                body.putAll(flaskResponse.getBody());
+            }
+
+            Set<String> savedWords = personalVocabService.getSavedWordsLowercase(user.getId());
+            annotateSavedFlag(body.get("vocabulary"), savedWords);
+            annotateSavedFlag(body.get("detections"), savedWords);
+            if (body.get("grouped_by_topic") instanceof List<?> groups) {
+                for (Object gObj : groups) {
+                    if (gObj instanceof Map<?, ?> groupMap) {
+                        annotateSavedFlag(groupMap.get("items"), savedWords);
+                    }
+                }
+            }
+            body.put("notebookCount", savedWords.size());
+
+            return ResponseEntity.ok(body);
+
+        } catch (ResourceAccessException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of(
+                            "success", false,
+                            "error", "AI service chưa khởi động. Hãy chạy Flask server."
+                    ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("success", false, "error", e.getMessage()));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void annotateSavedFlag(Object listObj, Set<String> savedWords) {
+        if (!(listObj instanceof List<?> items)) {
+            return;
+        }
+        for (Object itemObj : items) {
+            if (itemObj instanceof Map<?, ?> rawMap) {
+                Map<String, Object> item = (Map<String, Object>) rawMap;
+                Object w = item.get("word");
+                String key = w == null ? "" : w.toString().trim().toLowerCase(Locale.ROOT);
+                item.put("saved", savedWords.contains(key));
+            }
+        }
+    }
+}
