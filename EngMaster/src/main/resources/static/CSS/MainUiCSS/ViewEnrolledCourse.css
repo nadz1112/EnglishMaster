@@ -95,6 +95,8 @@
 .library-card-actions .library-button { flex: 1 0 auto; }
 .library-button.primary { background: linear-gradient(180deg, #147b9d, #095170); color: white; }
 .library-button.primary:hover { background: #084e6b; }
+.library-card-actions .library-button.primary { background: #000750; }
+.library-card-actions .library-button.primary:hover { filter: brightness(1.15); }
 .library-button.secondary { border-color: #c8dce7; background: #f6fbfd; color: #243a63; }
 .library-button.secondary:hover { background: #e2f4f5; }
 .library-button.review { background: #d9f6e9; color: #075e43; }

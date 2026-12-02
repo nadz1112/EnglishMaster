@@ -51,6 +51,7 @@
 .fa-clone::before { content: "\f24d"; }
 .fa-circle-info::before { content: "\f05a"; }
 .fa-lock::before { content: "\f023"; }
+.fa-lock-open::before { content: "\f3c1"; }
 .fa-bullseye::before { content: "\f140"; }
 .fa-check::before { content: "\f00c"; }
 .fa-play::before { content: "\f04b"; }

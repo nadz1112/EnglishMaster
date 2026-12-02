@@ -7,11 +7,16 @@ import com.DA.EngMaster.Repository.MongoCascadeDelete;
 import com.DA.EngMaster.Repository.RequestRepository;
 import com.DA.EngMaster.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
+
+import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 @Service
 public class RequestServiceImp implements RequestService {
@@ -22,6 +27,8 @@ public class RequestServiceImp implements RequestService {
     private UserRepository userRepository;
     @Autowired
     private MongoCascadeDelete cascadeDelete;
+    @Autowired
+    private MongoTemplate mongo;
     @Override
     public Boolean saveRequest(BecomeLecRequest request, MultipartFile cv, Long userId) {
         Optional<User> user = userRepository.findById(userId);
@@ -57,9 +64,8 @@ public class RequestServiceImp implements RequestService {
                 if(user.isPresent()) {
                     User userFound = user.get();
                     cascadeDelete.lecturerRequest(applicationId);
-                    userFound.setRole("lecturer");
-                    userRepository.save(userFound);
-                    return true;
+                    return mongo.updateFirst(Query.query(where("_id").is(userFound.getId())),
+                            new Update().set("role", "lecturer"), User.class).getMatchedCount() > 0;
                 }
 
             }

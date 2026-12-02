@@ -21,6 +21,8 @@ public class User {
     private String passWord;
     private String email;
     private Date joinedAt;
+    private boolean locked;
+    private String accessRevision;
 
     private String role;
     @JsonIgnore
@@ -115,6 +117,12 @@ public class User {
     public Date getJoinedAt() { return joinedAt; }
 
     public void setJoinedAt(Date joinedAt) { this.joinedAt = joinedAt; }
+
+    @JsonIgnore
+    public boolean isLocked() { return locked; }
+
+    @JsonIgnore
+    public String getAccessRevision() { return accessRevision; }
 
     public Long getId() {
         return id;

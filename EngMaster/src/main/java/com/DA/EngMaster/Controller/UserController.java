@@ -70,6 +70,11 @@ public class UserController {
         Map<String, String> response = new HashMap<>();
         try {
             User loggedInUser = userServiceImp.LogInUser(user);
+            if (loggedInUser != null && loggedInUser.isLocked()) {
+                response.put("status", "error");
+                response.put("message", "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+            }
             if (loggedInUser != null) {
                 session.setAttribute("User", loggedInUser);
                 model.addAttribute("User",loggedInUser);
