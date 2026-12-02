@@ -35,6 +35,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -60,6 +61,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.http.MediaType.TEXT_HTML;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
@@ -212,6 +214,68 @@ class MongoPersistenceTests {
                     .andExpect(jsonPath("$.failedCount").value(0))
                     .andExpect(jsonPath("$.items[0].word").value("chair"));
             mvc.perform(get(notebook).sessionAttr("User", learner)).andExpect(jsonPath("$.total").value(4));
+        } finally {
+            mongo.getDb().drop();
+        }
+    }
+
+    @Test
+    void locksLearnersAndLecturersAndRevokesTheirExistingSessions() throws Exception {
+        try {
+            var admin = new User();
+            admin.setUserName("account-admin");
+            admin.setRole("admin");
+            users.save(admin);
+
+            for (String role : List.of("learner", "lecturer")) {
+                String name = "lock-test-" + role;
+                String email = role + "@lock-test.example";
+                mvc.perform(post("/GetAccounts").sessionAttr("User", admin).contentType(APPLICATION_JSON)
+                                .content("""
+                                        {"userName":"%s","email":"%s","role":"%s","password":"test-password"}
+                                        """.formatted(name, email, role)))
+                        .andExpect(status().isNoContent());
+                var account = users.findByUserName(name);
+                String details = "/GetAccounts/" + account.getId();
+                String lock = details + "/lock";
+                String credentials = """
+                        {"userName":"%s","passWord":"test-password"}
+                        """.formatted(name);
+                var first = (MockHttpSession) mvc.perform(post("/User/LogInUser").contentType(APPLICATION_JSON)
+                                .content(credentials)).andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+                var second = (MockHttpSession) mvc.perform(post("/User/LogInUser").contentType(APPLICATION_JSON)
+                                .content(credentials)).andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+
+                mvc.perform(get(details).session(first)).andExpect(status().isForbidden());
+                mvc.perform(put(lock).session(first).contentType(APPLICATION_JSON).content("{\"locked\":true}"))
+                        .andExpect(status().isForbidden());
+                mvc.perform(put(lock).sessionAttr("User", admin).contentType(APPLICATION_JSON).content("{}"))
+                        .andExpect(status().isBadRequest());
+                mvc.perform(put(lock).sessionAttr("User", admin).contentType(APPLICATION_JSON).content("{\"locked\":true}"))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("locked"));
+                mvc.perform(get(details).sessionAttr("User", admin))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.role").value(role))
+                        .andExpect(jsonPath("$.email").value(email)).andExpect(jsonPath("$.status").value("locked"))
+                        .andExpect(jsonPath("$.passWord").doesNotExist()).andExpect(jsonPath("$.accessRevision").doesNotExist());
+                mvc.perform(get("/MainUI/ManageAccount").sessionAttr("User", admin))
+                        .andExpect(status().isOk()).andExpect(content().string(containsString("Unlock account")));
+                mvc.perform(get("/MainUI").accept(TEXT_HTML).session(first))
+                        .andExpect(redirectedUrl("/User/LogIn"));
+                assertThat(first.isInvalid()).isTrue();
+                mvc.perform(post("/User/LogInUser").contentType(APPLICATION_JSON).content(credentials))
+                        .andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value("error"));
+
+                mvc.perform(put(lock).sessionAttr("User", admin).contentType(APPLICATION_JSON).content("{\"locked\":false}"))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("active"));
+                mvc.perform(get("/GetAccounts").session(second)).andExpect(status().isUnauthorized());
+                assertThat(second.isInvalid()).isTrue();
+                mvc.perform(post("/User/LogInUser").contentType(APPLICATION_JSON).content(credentials))
+                        .andExpect(status().isOk());
+            }
+
+            mvc.perform(put("/GetAccounts/" + admin.getId() + "/lock").sessionAttr("User", admin)
+                            .contentType(APPLICATION_JSON).content("{\"locked\":true}"))
+                    .andExpect(status().isNotFound());
         } finally {
             mongo.getDb().drop();
         }

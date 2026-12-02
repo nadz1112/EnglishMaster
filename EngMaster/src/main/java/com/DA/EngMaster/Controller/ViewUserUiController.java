@@ -3,6 +3,8 @@ package com.DA.EngMaster.Controller;
 import com.DA.EngMaster.Services.AdminAccounts;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,6 +25,20 @@ public class ViewUserUiController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(accounts.overview().accounts());
     }
 
+    @GetMapping("/GetAccounts/{id}")
+    public ResponseEntity<AdminAccounts.Account> getAccount(@PathVariable Long id, HttpSession session) {
+        AdminUiController.requireAdmin(session);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(accounts.find(id));
+    }
+
+    @PutMapping(path = "/GetAccounts/{id}/lock", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AdminAccounts.Account> setLocked(@PathVariable Long id, @RequestBody LockForm form,
+                                                            HttpSession session) {
+        AdminUiController.requireAdmin(session);
+        if (form.locked() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Specify the lock state.");
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(accounts.setLocked(id, form.locked()));
+    }
+
     @PostMapping("/GetAccounts")
     public ResponseEntity<Void> create(@RequestBody AccountForm form, HttpSession session) {
         AdminUiController.requireAdmin(session);
@@ -41,6 +57,8 @@ public class ViewUserUiController {
     public ResponseEntity<String> accountError(ResponseStatusException error) {
         return ResponseEntity.status(error.getStatusCode()).body(error.getReason());
     }
+
+    record LockForm(Boolean locked) {}
 
     record AccountForm(String userName, String email, String role, String password) {}
 }

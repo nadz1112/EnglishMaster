@@ -34,6 +34,12 @@
     const form = dialog.querySelector('[data-account-form]');
     const fields = form.elements;
     const details = dialog.querySelector('[data-account-details]');
+    const detailMessage = dialog.querySelector('[data-account-detail-message]');
+    const statusLabels = {active: 'Active', pending: 'Pending', locked: 'Locked'};
+    let detailRequest;
+    dialog.addEventListener('close', () => {
+        if (!dialog.open) detailRequest?.abort();
+    });
     const passwordField = dialog.querySelector('[data-password-field]');
     const dialogFeedback = dialog.querySelector('[data-dialog-feedback]');
     const save = form.querySelector('button[type="submit"]');
@@ -56,23 +62,26 @@
     roleFilter.addEventListener('change', filter);
     statusFilter.addEventListener('change', filter);
 
+    function sortBy(key, direction) {
+        rows.sort((first, second) => {
+            const left = first.dataset[key] ?? '';
+            const right = second.dataset[key] ?? '';
+            if (key === 'joined') {
+                if (!left || !right) return Number(!left) - Number(!right);
+                return direction * (Number(left) - Number(right));
+            }
+            return direction * left.localeCompare(right, undefined, {sensitivity: 'base'});
+        });
+        tableBody.append(...rows);
+    }
+
     panel.querySelectorAll('[data-sort]').forEach(button => {
         button.addEventListener('click', () => {
             const column = button.closest('th');
             const direction = column.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
             panel.querySelector('[aria-sort]')?.removeAttribute('aria-sort');
             column.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
-            const key = button.dataset.sort;
-            rows.sort((first, second) => {
-                const left = first.dataset[key] ?? '';
-                const right = second.dataset[key] ?? '';
-                if (key === 'joined') {
-                    if (!left || !right) return Number(!left) - Number(!right);
-                    return direction * (Number(left) - Number(right));
-                }
-                return direction * left.localeCompare(right, undefined, {sensitivity: 'base'});
-            });
-            tableBody.append(...rows);
+            sortBy(button.dataset.sort, direction);
         });
     });
 
@@ -80,6 +89,7 @@
         editingId = row?.dataset.id;
         title.textContent = editingId ? 'Edit Account' : 'Add Account';
         details.hidden = true;
+        detailMessage.hidden = true;
         form.hidden = false;
         form.reset();
         dialogFeedback.hidden = true;
@@ -94,25 +104,91 @@
         dialog.showModal();
     }
 
-    function showDetails(row) {
+    function accountUrl(row) {
+        return panel.dataset.accountsUrl + '/' + encodeURIComponent(row.dataset.id);
+    }
+
+    async function showDetails(row) {
+        detailRequest?.abort();
+        detailRequest = new AbortController();
+        const {signal} = detailRequest;
         title.textContent = 'Account Details';
         form.hidden = true;
-        details.replaceChildren();
-        const items = [
-            ['Name', row.dataset.name], ['Email', row.dataset.email],
-            ['Role', row.querySelector('[data-role]').textContent.trim()],
-            ['Status', row.querySelector('[data-status]').textContent.trim()],
-            ['Joined Date', row.querySelector('.account-date').textContent]
-        ];
-        for (const [label, value] of items) {
-            const term = document.createElement('dt');
-            const description = document.createElement('dd');
-            term.textContent = label;
-            description.textContent = value || '—';
-            details.append(term, description);
-        }
-        details.hidden = false;
+        details.hidden = true;
+        detailMessage.textContent = 'Loading account details…';
+        detailMessage.hidden = false;
         dialog.showModal();
+
+        try {
+            const response = await fetch(accountUrl(row), {signal});
+            if (!response.ok) throw new Error('Unable to load account details.');
+            const account = await response.json();
+            if (signal.aborted || !dialog.open) return;
+
+            const items = [
+                ['Account ID', row.dataset.id], ['Name', account.userName], ['Email', account.email],
+                ['Role', account.role === 'lecturer' ? 'Lecturer' : 'Learner'],
+                ['Status', statusLabels[account.status]],
+                ['Joined Date', account.joinedAt ? new Date(account.joinedAt).toLocaleDateString() : null]
+            ];
+            details.replaceChildren();
+            for (const [label, value] of items) {
+                const term = document.createElement('dt');
+                const description = document.createElement('dd');
+                term.textContent = label;
+                description.textContent = value || '—';
+                details.append(term, description);
+            }
+            detailMessage.hidden = true;
+            details.hidden = false;
+        } catch {
+            if (!signal.aborted && dialog.open) detailMessage.textContent = 'Unable to load account details. Please try again.';
+        }
+    }
+
+    async function changeLock(row, button) {
+        const locked = row.dataset.status !== 'locked';
+        const name = row.dataset.name;
+        const prompt = locked
+            ? 'Lock ' + name + '? Their current sessions will end and they will be unable to sign in.'
+            : 'Unlock ' + name + ' and allow sign-in again?';
+        if (!confirm(prompt)) return;
+
+        button.disabled = true;
+        feedback.hidden = true;
+        try {
+            const response = await fetch(accountUrl(row) + '/lock', {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({locked})
+            });
+            if (!response.ok) throw new Error('Unable to change account access.');
+            const {status} = await response.json();
+            row.dataset.status = status;
+            const badge = row.querySelector('.account-badge[data-status]');
+            badge.dataset.status = status;
+            badge.textContent = statusLabels[status];
+            badge.title = status === 'pending' ? 'Instructor application pending' : '';
+            const action = status === 'locked' ? 'Unlock account' : 'Lock account';
+            button.setAttribute('aria-label', action);
+            button.title = action;
+            button.querySelector('i').className = 'fa-solid ' + (status === 'locked' ? 'fa-lock-open' : 'fa-lock');
+            const sort = panel.querySelector('th[aria-sort] [data-sort="status"]');
+            if (sort) {
+                const direction = sort.closest('th').getAttribute('aria-sort') === 'ascending' ? 1 : -1;
+                sortBy('status', direction);
+            }
+            filter();
+            feedback.textContent = status === 'locked' ? name + ' was locked.' : name + ' was unlocked.';
+            feedback.hidden = false;
+        } catch {
+            feedback.textContent = 'Unable to change account access. Please try again.';
+            feedback.hidden = false;
+        } finally {
+            const restoreFocus = document.activeElement === document.body || document.activeElement === button;
+            button.disabled = false;
+            if (restoreFocus) (row.hidden ? statusFilter : button).focus();
+        }
     }
 
     async function deleteAccount(row, button) {
@@ -138,6 +214,7 @@
         switch (button.dataset.accountAction) {
             case 'view': showDetails(row); break;
             case 'edit': showForm(row); break;
+            case 'lock': changeLock(row, button); break;
             case 'delete': deleteAccount(row, button); break;
         }
     });

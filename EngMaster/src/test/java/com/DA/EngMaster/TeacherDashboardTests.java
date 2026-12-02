@@ -1,6 +1,7 @@
 package com.DA.EngMaster;
 
 import com.DA.EngMaster.Models.User;
+import com.DA.EngMaster.Repository.UserRepository;
 import com.DA.EngMaster.Models.ChatRequest;
 import com.DA.EngMaster.Services.ChatAIService;
 import com.DA.EngMaster.Services.LearnerDashboardService;
@@ -10,6 +11,7 @@ import com.DA.EngMaster.Services.TeacherDashboardService.Overview;
 import com.DA.EngMaster.Services.TeacherDashboardService.Student;
 import com.DA.EngMaster.Services.TeacherDashboardService.StudentCourse;
 import com.DA.EngMaster.Services.TranslationService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -19,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
@@ -44,6 +47,12 @@ class TeacherDashboardTests {
     @MockBean private TranslationService translations;
     @MockBean private ChatAIService chat;
     @MockBean private LearnerDashboardService learnerDashboard;
+    @MockBean private UserRepository users;
+
+    @BeforeEach
+    void allowExistingSessions() {
+        when(users.findSessionStateById(12L)).thenReturn(Optional.of(new User()));
+    }
 
     @Test
     void rendersTheTutorAndAcceptsAuthenticatedConversationContext() throws Exception {

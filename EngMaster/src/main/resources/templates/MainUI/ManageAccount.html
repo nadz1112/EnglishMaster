@@ -29,7 +29,7 @@
             <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>Logout
         </a>
     </nav>
-    <img class="admin-sidebar-art" th:src="@{/Img/teacher-dashboard-books.webp}" alt="">
+    <img class="admin-sidebar-art" th:src="@{/Img/admin-books.png}" alt="">
 </aside>
 
 <div class="admin-workspace">
@@ -80,7 +80,7 @@
                             <option value="">All Roles</option><option value="learner">Learner</option><option value="lecturer">Lecturer</option>
                         </select>
                         <select aria-label="Filter by status" data-account-status>
-                            <option value="">All Statuses</option><option value="active">Active</option><option value="pending">Pending</option>
+                            <option value="">All Statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="locked">Locked</option>
                         </select>
                         <button class="admin-primary" type="button" data-account-add><i class="fa-solid fa-plus" aria-hidden="true"></i>Add Account</button>
                     </div>
@@ -103,12 +103,16 @@
                                         <span th:text="${account.role() == 'learner'} ? 'Learner' : 'Lecturer'"></span>
                                     </span></td>
                                     <td class="account-email" th:text="${account.email()}"></td>
-                                    <td><span class="account-badge" th:attr="data-status=${account.status()}" th:text="${account.status() == 'active'} ? 'Active' : 'Pending'"
+                                    <td><span class="account-badge" th:attr="data-status=${account.status()}" th:text="${account.status() == 'locked' ? 'Locked' : (account.status() == 'pending' ? 'Pending' : 'Active')}"
                                               th:title="${account.status() == 'pending'} ? 'Instructor application pending' : null"></span></td>
                                     <td class="account-date" th:text="${account.joinedAt() != null} ? ${#dates.format(account.joinedAt(), 'MMM dd, yyyy')} : '—'"></td>
                                     <td><div class="admin-actions">
                                         <button class="admin-action" type="button" data-account-action="view" aria-label="View account" title="View account"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
                                         <button class="admin-action edit" type="button" data-account-action="edit" aria-label="Edit account" title="Edit account"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                                        <button class="admin-action account-lock" type="button" data-account-action="lock"
+                                                th:attr="aria-label=${account.status() == 'locked' ? 'Unlock account' : 'Lock account'},title=${account.status() == 'locked' ? 'Unlock account' : 'Lock account'}">
+                                            <i th:class="${account.status() == 'locked' ? 'fa-solid fa-lock-open' : 'fa-solid fa-lock'}" aria-hidden="true"></i>
+                                        </button>
                                         <button class="admin-action danger" type="button" data-account-action="delete" aria-label="Delete account" title="Delete account"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
                                     </div></td>
                                 </tr>
@@ -134,7 +138,7 @@
             <aside class="admin-panel admin-tips">
                 <h2><i class="fa-solid fa-lightbulb" aria-hidden="true"></i>Admin Tips</h2>
                 <p>Keep accounts and instructor requests up to date.</p>
-                <img th:src="@{/Img/teacher-dashboard-books.webp}" alt="">
+                <img th:src="@{/Img/admin-books.png}" alt="">
                 <ul>
                     <li><i class="fa-solid fa-check" aria-hidden="true"></i>Find accounts by name or email.</li>
                     <li><i class="fa-solid fa-check" aria-hidden="true"></i>Review instructor applications before approving them.</li>
@@ -147,6 +151,7 @@
 
 <dialog th:if="${page == 'accounts'}" class="admin-dialog" data-account-dialog aria-labelledby="account-dialog-title">
     <header><h2 id="account-dialog-title"></h2><button class="admin-icon" type="button" data-dialog-close aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+    <p class="admin-feedback" data-account-detail-message role="status" hidden></p>
     <dl data-account-details hidden></dl>
     <form data-account-form>
         <label>Name<input name="userName" required maxlength="80" autocomplete="off"></label>

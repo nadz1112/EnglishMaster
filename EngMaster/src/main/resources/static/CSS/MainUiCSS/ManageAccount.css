@@ -45,7 +45,7 @@ button, select { cursor: pointer; }
 .admin-sidebar nav a[aria-current="page"]::before { content: ""; position: absolute; left: 0; inset-block: 9px; width: 5px; border-radius: 4px; background: #147b9d; }
 .admin-sidebar nav .admin-logout { margin-top: 18px; }
 .admin-logout::before { content: ""; position: absolute; top: -12px; inset-inline: 12px; height: 1px; background: #cfe4e6; }
-.admin-sidebar-art { position: absolute; pointer-events: none; bottom: 13px; left: 13px; width: min(90%, 244px); filter: hue-rotate(-52deg) saturate(.72); }
+.admin-sidebar-art { position: absolute; pointer-events: none; bottom: 13px; left: 13px; width: min(90%, 244px); height: 160px; object-fit: contain; }
 .admin-workspace { margin-left: var(--sidebar); max-width: 2200px; }
 .admin-toolbar { min-height: 69px; display: flex; align-items: center; justify-content: flex-end; padding: 9px clamp(16px, 2.15vw, 36px) 0; }
 .admin-personal { display: flex; align-items: center; gap: clamp(12px, 1.65vw, 28px); }
@@ -92,6 +92,8 @@ button, select { cursor: pointer; }
     box-shadow: 0 3px 7px #09517022;
 }
 .admin-primary:hover { background: #084e6b; }
+.admin-primary[data-account-add] { background: #000750; }
+.admin-primary[data-account-add]:hover { filter: brightness(1.15); }
 .admin-primary:disabled { opacity: .65; cursor: wait; }
 .admin-primary i { font-size: 17px; }
 .admin-table-wrap { overflow-x: auto; }
@@ -116,9 +118,13 @@ button, select { cursor: pointer; }
 .account-badge[data-status="pending"] { background: #fff0d9; color: #894800; }
 .account-badge[data-status]::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #0c872d; }
 .account-badge[data-status="pending"]::before { background: #de8700; }
+.account-badge[data-status="locked"] { background: #fbe9eb; color: #9e2734; }
+.account-badge[data-status="locked"]::before { background: #b73240; }
 .admin-actions { display: flex; gap: 5px; white-space: nowrap; }
 .admin-action { width: clamp(31px, 2.4vw, 40px); height: 35px; display: grid; place-items: center; border: 0; border-radius: 9px; background: #e4f5f4; color: #134e63; font-size: 16px; }
 .admin-action.edit { color: #007b71; background: #dff4ee; }
+.admin-action.account-lock { background: #fff0d9; color: #894800; }
+tr[data-status="locked"] .account-lock { background: #e0f7e8; color: #075e33; }
 .admin-action.danger { color: #af3338; background: #fbe9eb; }
 .admin-action:hover, .admin-icon:hover { filter: brightness(.94); }
 .admin-action:disabled { opacity: .5; cursor: wait; }
@@ -126,7 +132,7 @@ button, select { cursor: pointer; }
 .admin-tips h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: clamp(17px, 1.2vw, 20px); }
 .admin-tips h2 i { display: grid; place-items: center; width: 41px; height: 41px; border-radius: 50%; color: #009987; background: #dff5f0; }
 .admin-tips p { margin: 0; line-height: 1.46; }
-.admin-tips img { display: block; width: min(100%,250px); height: 150px; object-fit: contain; margin: 8px auto 9px; filter: hue-rotate(-52deg) saturate(.72); }
+.admin-tips img { display: block; width: min(100%,250px); height: 150px; object-fit: contain; margin: 8px auto 9px; }
 .admin-tips ul { list-style: none; margin: 0; padding: 13px 0 5px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
 .admin-tips li { display: flex; gap: 8px; align-items: baseline; line-height: 1.38; font-size: 13px; }
 .admin-tips li i { flex: none; display: grid; place-items: center; width: 20px; aspect-ratio: 1; border-radius: 50%; background: var(--mint); color: #007c6f; font-size: 11px; }
