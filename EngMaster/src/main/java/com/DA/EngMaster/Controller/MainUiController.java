@@ -112,6 +112,9 @@ public class MainUiController {
         if (!(session.getAttribute("User") instanceof User user)) {
             return "redirect:/User/LogIn";
         }
+        if (!ChatAIController.canAccessChat(user)) {
+            return "redirect:/MainUI";
+        }
         model.addAttribute("user", user);
         return "MainUI/ChatAI";
     }

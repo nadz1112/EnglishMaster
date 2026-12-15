@@ -2,7 +2,27 @@
 
 Ứng dụng học tiếng Anh dùng Spring Boot, JDK 21 và MongoDB Atlas.
 
-## Chạy trên Windows
+## Khởi chạy nhanh bằng 1 lệnh (Windows)
+
+Từ thư mục gốc `D:\DA`, chỉ cần chạy một lệnh duy nhất để khởi động cả **AI Service** (`http://127.0.0.1:5000`) và **Spring Boot Web App** (`http://localhost:8080`):
+
+- PowerShell:
+  ```powershell
+  .\start.ps1
+  ```
+- Command Prompt (CMD) hoặc click đúp:
+  ```cmd
+  start.bat
+  ```
+
+Các tùy chọn hỗ trợ:
+- `.\start.ps1 -CheckOnly` — Kiểm tra trước JDK 21+, Python `.venv` trong `ai-service` và cổng `5000` / `8080` mà không khởi chạy server.
+- `.\start.ps1 -SeparateWindows` — Mở 2 cửa sổ PowerShell riêng cho AI Service và Spring Boot để tiện theo dõi log.
+- `.\start.ps1 -Port 8081` — Chạy web Java trên cổng tùy chọn (mặc định `8080`).
+
+> Lưu ý: Script tự động tìm JDK 21+ (ví dụ `~/.jdks/ms-21*`, `Program Files\Java\jdk-21*`) và khởi động AI service trước, chờ `/health` trả `200` rồi mới chạy Spring Boot. Nhấn `Ctrl+C` ở chế độ mặc định để dừng cả hai tiến trình.
+
+## Chạy thủ công trên Windows
 
 1. Trong Atlas, tạo cluster, thêm IP hiện tại vào **IP Access List** và tạo tài khoản database có quyền đọc/ghi database `engmaster`. Vào **Connect → Drivers** để lấy chuỗi kết nối.
 2. Trong PowerShell, chạy từ thư mục gốc của repo. Thay giá trị mẫu bằng URI của bạn.
@@ -31,7 +51,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe .\app\server.py
 ```
 
-Spring Boot kết nối với Flask qua `http://127.0.0.1:5000`. Đặt `AI_SERVICE_URL` nếu dịch vụ chạy ở địa chỉ khác. Chọn **Nhận diện đồ vật** trên Dashboard học viên để nhận diện ảnh, lưu từ vào **Sổ tay từ vựng** và ôn tập với flashcards. Dịch vụ dùng hai bộ trọng số `yolov8s-oiv7.pt` và `yolov8s-worldv2.pt`, có thể đặt trước vào `ai-service/models` hoặc để Ultralytics tải khi dùng lần đầu.
+Spring Boot kết nối với Flask qua `http://127.0.0.1:5000`. Đặt `AI_SERVICE_URL` nếu dịch vụ chạy ở địa chỉ khác. Chọn **Nhận diện đồ vật** trên Dashboard học viên để nhận diện ảnh, lưu từ vào **Sổ tay từ vựng** và ôn tập với flashcards. Dịch vụ hỗ trợ 3 chế độ/trọng số trong `ai-service/models`: `yolov8s-oiv7.pt`, `yolov8s-worldv2.pt` và `yolov8-custom.pt` (model tự huấn luyện trên bộ dữ liệu `HomeObjects-3K`, 12 lớp đồ vật trong nhà). Ngoài ra, **Chat với AI** hỗ trợ lưu lịch sử hội thoại trên MongoDB và giữ ngữ cảnh đa lượt qua `conversationId`.
 
 ## Cấu hình lưu ảnh bìa và video bài giảng
 
