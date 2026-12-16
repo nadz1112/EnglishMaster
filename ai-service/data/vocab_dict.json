@@ -143,5 +143,6 @@
   "house": {"word": "house", "ipa": "/haʊs/", "part_of_speech": "noun", "meaning_vi": "ngôi nhà", "example_en": "Their house has a small garden in the front yard.", "example_vi": "Ngôi nhà của họ có một khu vườn nhỏ ở sân trước.", "topic": "general"},
   "horse": {"word": "horse", "ipa": "/hɔːs/", "part_of_speech": "noun", "meaning_vi": "con ngựa", "example_en": "The brown horse ran across the green meadow.", "example_vi": "Chú ngựa nâu chạy băng qua đồng cỏ xanh.", "topic": "general"},
   "cow": {"word": "cow", "ipa": "/kaʊ/", "part_of_speech": "noun", "meaning_vi": "con bò", "example_en": "Cows graze peacefully on the farm.", "example_vi": "Những chú bò gặm cỏ yên bình trên trang trại.", "topic": "general"},
-  "elephant": {"word": "elephant", "ipa": "/ˈel.ɪ.fənt/", "part_of_speech": "noun", "meaning_vi": "con voi", "example_en": "The elephant is the largest land animal.", "example_vi": "Voi là loài động vật trên cạn lớn nhất.", "topic": "general"}
+  "elephant": {"word": "elephant", "ipa": "/ˈel.ɪ.fənt/", "part_of_speech": "noun", "meaning_vi": "con voi", "example_en": "The elephant is the largest land animal.", "example_vi": "Voi là loài động vật trên cạn lớn nhất.", "topic": "general"},
+  "photo frame": {"word": "photo frame", "ipa": "/ˈfoʊtoʊ freɪm/", "part_of_speech": "noun", "meaning_vi": "khung ảnh", "example_en": "There is a family photo frame on the desk.", "example_vi": "Có một khung ảnh gia đình trên bàn.", "topic": "bedroom"}
 }

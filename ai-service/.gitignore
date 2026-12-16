@@ -1,6 +1,11 @@
 data/raw/
+data/homeobjects-3K/
+data/*.zip
 data/vocab_cache.json
 *.pt
+!models/yolov8-custom.pt
+models/custom_runs/
+runs/
 weights/
 __pycache__/
 *.pyc

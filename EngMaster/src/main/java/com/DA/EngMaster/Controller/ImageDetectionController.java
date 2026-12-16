@@ -9,6 +9,8 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
@@ -17,6 +19,8 @@ import java.util.*;
 @Controller
 @RequestMapping("/MainUI")
 public class ImageDetectionController {
+
+    private static final int MAX_IMAGE_PAYLOAD_CHARS = 15_000_000;
 
     private final String flaskUrl;
     private final RestTemplate restTemplate;
@@ -52,6 +56,24 @@ public class ImageDetectionController {
     @GetMapping("/api/topics")
     @ResponseBody
     public ResponseEntity<Map> getTopics(HttpSession session) {
+        ResponseEntity<Map> denied = guardLearner(session);
+        if (denied != null) {
+            return denied;
+        }
+        return proxyGet("/api/topics");
+    }
+
+    @GetMapping("/api/model-info")
+    @ResponseBody
+    public ResponseEntity<Map> getModelInfo(HttpSession session) {
+        ResponseEntity<Map> denied = guardLearner(session);
+        if (denied != null) {
+            return denied;
+        }
+        return proxyGet("/api/model-info");
+    }
+
+    private ResponseEntity<Map> guardLearner(HttpSession session) {
         User user = (User) session.getAttribute("User");
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -61,9 +83,12 @@ public class ImageDetectionController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("success", false, "error", "Chức năng chỉ dành cho Học viên"));
         }
+        return null;
+    }
 
+    private ResponseEntity<Map> proxyGet(String path) {
         try {
-            ResponseEntity<Map> flaskResponse = restTemplate.getForEntity(flaskUrl + "/api/topics", Map.class);
+            ResponseEntity<Map> flaskResponse = restTemplate.getForEntity(flaskUrl + path, Map.class);
             return ResponseEntity.ok(flaskResponse.getBody());
         } catch (ResourceAccessException e) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
@@ -78,7 +103,7 @@ public class ImageDetectionController {
     @PostMapping("/api/detect")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> detectImage(
-            @RequestBody Map<String, Object> requestBody,
+            @RequestBody(required = false) Map<String, Object> requestBody,
             HttpSession session) {
 
         User user = (User) session.getAttribute("User");
@@ -89,6 +114,12 @@ public class ImageDetectionController {
         if (!isLearner(user)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("success", false, "error", "Chức năng chỉ dành cho Học viên"));
+        }
+
+        if (requestBody == null || !(requestBody.get("image") instanceof String img)
+                || img.isBlank() || img.length() > MAX_IMAGE_PAYLOAD_CHARS) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "error", "Thiếu dữ liệu ảnh hoặc ảnh vượt quá dung lượng cho phép."));
         }
 
         try {
@@ -121,6 +152,12 @@ public class ImageDetectionController {
 
             return ResponseEntity.ok(body);
 
+        } catch (HttpClientErrorException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "error", "Dữ liệu ảnh không hợp lệ hoặc không thể đọc ảnh."));
+        } catch (HttpServerErrorException e) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("success", false, "error", "Dịch vụ AI gặp sự cố khi xử lý ảnh."));
         } catch (ResourceAccessException e) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                     .body(Map.of(
@@ -141,9 +178,10 @@ public class ImageDetectionController {
         for (Object itemObj : items) {
             if (itemObj instanceof Map<?, ?> rawMap) {
                 Map<String, Object> item = (Map<String, Object>) rawMap;
-                Object w = item.get("word");
-                String key = w == null ? "" : w.toString().trim().toLowerCase(Locale.ROOT);
-                item.put("saved", savedWords.contains(key));
+                Object word = item.get("word");
+                if (word != null) {
+                    item.put("saved", savedWords.contains(word.toString().trim().toLowerCase()));
+                }
             }
         }
     }

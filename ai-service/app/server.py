@@ -8,10 +8,9 @@ import sys
 # Trỏ đúng tới ai-service/src/
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "src"))
 
-import torch
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
-from inference import predict
+from inference import get_model_info, predict
 from vocab_enricher import get_topics_config
 
 SPRING_BOOT_TEMPLATES = os.path.abspath(
@@ -28,17 +27,29 @@ def topics():
     return jsonify({"success": True, **get_topics_config()})
 
 
+@app.route("/api/model-info", methods=["GET"])
+def model_info():
+    """Trả về thông tin phần cứng, chế độ AI hỗ trợ và chỉ số model tự huấn luyện."""
+    return jsonify({"success": True, **get_model_info()})
+
+
 @app.route("/api/detect", methods=["POST"])
 def detect():
     try:
         data = request.get_json(silent=True) or {}
         image_base64 = data.get("image")
-        confidence = float(data.get("confidence", 0.6))
+        try:
+            confidence = float(data.get("confidence", 0.6))
+        except (TypeError, ValueError):
+            return jsonify({"success": False, "error": "Ngưỡng độ tin cậy không hợp lệ"}), 400
+        if not 0.05 <= confidence <= 0.95:
+            return jsonify({"success": False, "error": "Ngưỡng độ tin cậy phải trong khoảng 0.05 - 0.95"}), 400
+
         mode = data.get("mode", "oiv7")
         topic = data.get("topic", "all")
         custom_words = data.get("custom_words")
 
-        if not image_base64:
+        if not isinstance(image_base64, str) or not image_base64.strip():
             return jsonify({"success": False, "error": "Thiếu dữ liệu ảnh"}), 400
 
         result = predict(
@@ -47,13 +58,17 @@ def detect():
             mode=mode,
             topic=topic,
             custom_words=custom_words,
+            allow_file_path=False,
         )
 
         if "error" in result:
-            return jsonify({"success": False, "error": result["error"]}), 500
+            status_code = result.pop("status_code", 500)
+            return jsonify({"success": False, **result}), status_code
 
         return jsonify({"success": True, **result})
 
+    except FileNotFoundError as e:
+        return jsonify({"success": False, "error": str(e)}), 503
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -66,11 +81,13 @@ def index():
 @app.route("/health", methods=["GET"])
 def health():
     """Spring Boot gọi để kiểm tra Flask và trạng thái GPU."""
+    info = get_model_info()
     return jsonify({
         "status": "ok",
-        "cuda": torch.cuda.is_available(),
-        "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
-        "models_supported": ["oiv7", "world"],
+        "cuda": info["cuda"],
+        "device": info["device"],
+        "models_supported": info["models_supported"],
+        "custom_available": info["custom_available"],
     })
 
 

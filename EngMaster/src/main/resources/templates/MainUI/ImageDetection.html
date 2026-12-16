@@ -78,6 +78,13 @@
                             <button type="button" class="mode-btn" data-mode="world" aria-pressed="false">
                                 <strong>YOLO-World</strong><span>Nhận diện theo từ khóa</span>
                             </button>
+                            <button type="button" class="mode-btn" data-mode="custom" aria-pressed="false">
+                                <strong>YOLOv8 Custom</strong><span>Tự huấn luyện (HomeObjects-3K)</span>
+                            </button>
+                        </div>
+                        <div class="custom-model-info" id="custom-model-info" hidden>
+                            <strong id="custom-model-title">Model tự huấn luyện</strong>
+                            <p id="custom-model-metrics">Đang tải thông số huấn luyện…</p>
                         </div>
                     </div>
 
@@ -175,6 +182,10 @@
     const notebookBadge   = document.getElementById("notebook-badge");
     const customWordsRow  = document.getElementById("custom-words-row");
     const customWordsInp  = document.getElementById("custom-words-input");
+    const customInfoBox   = document.getElementById("custom-model-info");
+    const customInfoTitle = document.getElementById("custom-model-title");
+    const customInfoText  = document.getElementById("custom-model-metrics");
+    const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
     const videoEl         = document.getElementById("camera-video");
     const canvasEl        = document.getElementById("camera-canvas");
@@ -192,8 +203,9 @@
     let cameraStream       = null;
     let facingMode         = "environment";
 
-    // Lấy số lượng từ hiện có trong sổ tay
+    // Lấy số lượng từ hiện có trong sổ tay & thông tin model tự huấn luyện
     refreshNotebookCount();
+    loadModelInfo();
 
     function selectButton(group, selected) {
         document.querySelectorAll(group).forEach(button => {
@@ -202,12 +214,13 @@
         });
     }
 
-    // Chế độ AI (OIV7 / YOLO-World)
+    // Chế độ AI (OIV7 / YOLO-World / Custom)
     document.querySelectorAll(".mode-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             selectButton(".mode-btn", btn);
             selectedMode = btn.dataset.mode;
             customWordsRow.hidden = selectedMode !== "world";
+            if (customInfoBox) customInfoBox.hidden = selectedMode !== "custom";
         });
     });
 
@@ -240,11 +253,23 @@
         e.preventDefault();
         uploadZone.classList.remove("dragover");
         const file = e.dataTransfer.files[0];
-        if (file && file.type.startsWith("image/")) loadImage(file);
+        if (file) validateAndLoadImage(file);
     });
     fileInput.addEventListener("change", () => {
-        if (fileInput.files[0]) loadImage(fileInput.files[0]);
+        if (fileInput.files[0]) validateAndLoadImage(fileInput.files[0]);
     });
+
+    function validateAndLoadImage(file) {
+        if (!file.type || !file.type.startsWith("image/")) {
+            showStatus("error", "Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP).");
+            return;
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+            showStatus("error", "Ảnh vượt quá dung lượng tối đa 10 MB.");
+            return;
+        }
+        loadImage(file);
+    }
 
     function loadImage(file) {
         setPreviewImage(null);
@@ -518,6 +543,27 @@
             .then(r => r.ok ? r.json() : null)
             .then(d => { if (d && d.success) notebookBadge.textContent = d.total; })
             .catch(() => {});
+    }
+
+    function loadModelInfo() {
+        if (!customInfoTitle || !customInfoText) return;
+        fetch("/MainUI/api/model-info")
+            .then(r => r.ok ? r.json() : null)
+            .then(d => {
+                if (!d || !d.success || !d.custom_metrics) {
+                    customInfoText.textContent = "Chưa có dữ liệu đánh giá model tự huấn luyện.";
+                    return;
+                }
+                const m = d.custom_metrics;
+                customInfoTitle.textContent = `${m.dataset || "HomeObjects-3K"} · ${m.num_classes || 12} lớp (${m.base_model || "yolov8n.pt"})`;
+                const map50 = Math.round((m.map50 || 0) * 1000) / 10;
+                const prec = Math.round((m.precision || 0) * 1000) / 10;
+                const rec = Math.round((m.recall || 0) * 1000) / 10;
+                customInfoText.textContent = `mAP@50: ${map50}% · Precision: ${prec}% · Recall: ${rec}% (${m.train_images || 0} train / ${m.val_images || 0} val, ${m.epochs || 0} epochs)`;
+            })
+            .catch(() => {
+                customInfoText.textContent = "Không tải được thông tin mô hình từ AI service.";
+            });
     }
 
     function speakWord(text) {

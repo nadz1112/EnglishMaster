@@ -3,7 +3,18 @@
 .config-panel > .object-panel-heading, .preview-box .object-panel-heading { margin-bottom: 0; }
 .config-block { min-width: 0; }
 .config-block :is(h3, .block-label) { display: block; margin: 0 0 7px; font-size: 14px; font-weight: 700; }
-.mode-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.mode-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.custom-model-info {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid #bee0ec;
+    border-radius: 10px;
+    background: #eef8fc;
+    font-size: 12px;
+    color: #214e74;
+}
+.custom-model-info strong { display: block; margin-bottom: 2px; color: var(--object-blue); }
+.custom-model-info p { margin: 0; color: var(--muted); line-height: 1.4; }
 .mode-btn {
     display: grid; align-content: start; gap: 3px; text-align: left; padding: 10px 11px;
     border: 1px solid var(--object-line); background: #f7fbfe; border-radius: 10px; color: var(--ink);
@@ -67,6 +78,9 @@
 }
 @media (max-width: 920px) {
     .detection-columns { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 640px) {
+    .mode-switch { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
     .preview-grid { grid-template-columns: minmax(0,1fr); }

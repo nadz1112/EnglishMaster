@@ -38,6 +38,7 @@ public class MongoCascadeDelete {
         mongo.remove(query(where("userId").is(userId)), Progress.class);
         mongo.remove(query(where("userId").is(userId)), LessonScore.class);
         mongo.remove(query(where("userId").is(userId)), PersonalVocab.class);
+        mongo.remove(query(where("userId").is(userId)), ChatConversation.class);
         mongo.remove(query(where("_id").is(userId)), User.class);
         largeFiles.deleteAfterCommit("user", userId);
     }

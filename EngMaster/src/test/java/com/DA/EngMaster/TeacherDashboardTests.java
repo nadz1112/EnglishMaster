@@ -3,6 +3,7 @@ package com.DA.EngMaster;
 import com.DA.EngMaster.Models.User;
 import com.DA.EngMaster.Repository.UserRepository;
 import com.DA.EngMaster.Models.ChatRequest;
+import com.DA.EngMaster.Models.ChatResponse;
 import com.DA.EngMaster.Services.ChatAIService;
 import com.DA.EngMaster.Services.LearnerDashboardService;
 import com.DA.EngMaster.Services.TeacherDashboardService;
@@ -25,6 +26,8 @@ import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -67,8 +70,8 @@ class TeacherDashboardTests {
         String input = """
                 {"message":"Can you give another example?","history":[{"role":"assistant","text":"Use see to mean notice."}]}
                 """;
-        when(chat.chat("Can you give another example?", List.of(new ChatRequest.Turn("assistant", "Use see to mean notice."))))
-                .thenReturn("I can see a bird.");
+        when(chat.sendMessage(eq(12L), any(ChatRequest.class)))
+                .thenReturn(new ChatResponse("I can see a bird."));
         mvc.perform(post("/api/chat").contentType(APPLICATION_JSON).content(input))
                 .andExpect(status().isUnauthorized());
         mvc.perform(post("/api/chat").contentType(APPLICATION_JSON).content(input).sessionAttr("User", learner))

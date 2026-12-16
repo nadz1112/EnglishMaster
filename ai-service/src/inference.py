@@ -1,13 +1,14 @@
 # ============================================================
 # FILE: src/inference.py
-# MỤC ĐÍCH: Nhận diện đồ vật đa lớp bằng Hybrid YOLOv8 OIV7
-#           (601 classes) + YOLO-World (Open-Vocabulary theo
-#           chủ đề & từ khóa tùy chọn), quản lý VRAM RTX 3050,
+# MỤC ĐÍCH: Nhận diện đồ vật đa lớp bằng YOLOv8 OIV7 (601 classes),
+#           YOLO-World (Open-Vocabulary) và YOLOv8 Custom
+#           (tự huấn luyện trên HomeObjects-3K), quản lý VRAM 4GB,
 #           làm giàu từ vựng và phân nhóm theo chủ đề.
 # ============================================================
 
 import base64
 import gc
+import json
 import threading
 import time
 from pathlib import Path
@@ -24,6 +25,8 @@ MODELS_DIR = BASE_DIR / "models"
 
 OIV7_WEIGHTS = MODELS_DIR / "yolov8s-oiv7.pt"
 WORLD_WEIGHTS = MODELS_DIR / "yolov8s-worldv2.pt"
+CUSTOM_WEIGHTS = MODELS_DIR / "yolov8-custom.pt"
+CUSTOM_METRICS_FILE = MODELS_DIR / "custom_metrics.json"
 
 _model_lock = threading.Lock()
 _active_key = None
@@ -35,17 +38,47 @@ def get_device():
     return 0 if torch.cuda.is_available() else "cpu"
 
 
+def get_model_info():
+    """Trả về thông tin thiết bị, các chế độ hỗ trợ và chỉ số model tự huấn luyện."""
+    custom_metrics = None
+    if CUSTOM_METRICS_FILE.exists():
+        try:
+            custom_metrics = json.loads(CUSTOM_METRICS_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            custom_metrics = None
+
+    custom_available = CUSTOM_WEIGHTS.exists()
+    models_supported = ["oiv7", "world"] + (["custom"] if custom_available else [])
+    return {
+        "cuda": torch.cuda.is_available(),
+        "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
+        "models_supported": models_supported,
+        "custom_available": custom_available,
+        "custom_metrics": custom_metrics,
+    }
+
+
 def get_active_model(mode="oiv7", topic="all", custom_words=None):
     """
     Chỉ giữ 1 model active trên GPU tại một thời điểm để bảo vệ VRAM 4GB.
     """
     global _active_key, _active_model, _world_classes_sig
 
-    normalized_mode = "world" if str(mode).lower() == "world" else "oiv7"
+    raw_mode = str(mode or "oiv7").strip().lower()
+    if raw_mode == "world":
+        normalized_mode = "world"
+    elif raw_mode == "custom":
+        normalized_mode = "custom"
+    else:
+        normalized_mode = "oiv7"
+
     target_classes = get_world_classes(topic=topic, custom_words=custom_words) if normalized_mode == "world" else None
     classes_sig = tuple(target_classes) if target_classes is not None else None
 
     if _active_key != normalized_mode or _active_model is None:
+        if normalized_mode == "custom" and not CUSTOM_WEIGHTS.exists():
+            raise FileNotFoundError("Chưa có model tự huấn luyện yolov8-custom.pt.")
+
         if _active_model is not None:
             del _active_model
             _active_model = None
@@ -59,6 +92,11 @@ def get_active_model(mode="oiv7", topic="all", custom_words=None):
             print(f"[MODEL] Loading YOLO-World: {weight_path}")
             _active_model = YOLOWorld(weight_path)
             _active_key = "world"
+        elif normalized_mode == "custom":
+            weight_path = str(CUSTOM_WEIGHTS)
+            print(f"[MODEL] Loading YOLOv8-Custom: {weight_path}")
+            _active_model = YOLO(weight_path)
+            _active_key = "custom"
         else:
             weight_path = str(OIV7_WEIGHTS) if OIV7_WEIGHTS.exists() else "yolov8s-oiv7.pt"
             print(f"[MODEL] Loading YOLOv8-OIV7 (601 classes): {weight_path}")
@@ -69,16 +107,30 @@ def get_active_model(mode="oiv7", topic="all", custom_words=None):
         _active_model.set_classes(list(classes_sig))
         _world_classes_sig = classes_sig
 
-    model_used = "yolov8s-worldv2.pt" if normalized_mode == "world" else "yolov8s-oiv7.pt"
+    if normalized_mode == "world":
+        model_used = "yolov8s-worldv2.pt"
+    elif normalized_mode == "custom":
+        model_used = "yolov8-custom.pt"
+    else:
+        model_used = "yolov8s-oiv7.pt"
     return _active_model, model_used, normalized_mode
 
 
 def decode_base64_image(base64_str):
-    if "," in base64_str:
-        base64_str = base64_str.split(",", 1)[1]
-    img_bytes = base64.b64decode(base64_str)
-    img_array = np.frombuffer(img_bytes, np.uint8)
-    return cv2.imdecode(img_array, cv2.IMREAD_COLOR)
+    try:
+        if not isinstance(base64_str, str) or not base64_str.strip():
+            return None
+        if base64_str.startswith("data:") and not base64_str.startswith("data:image/"):
+            return None
+        if "," in base64_str:
+            base64_str = base64_str.split(",", 1)[1]
+        img_bytes = base64.b64decode(base64_str, validate=False)
+        if not img_bytes:
+            return None
+        img_array = np.frombuffer(img_bytes, np.uint8)
+        return cv2.imdecode(img_array, cv2.IMREAD_COLOR)
+    except Exception:
+        return None
 
 
 def encode_image_to_base64(img):
@@ -114,21 +166,22 @@ def draw_detections(img, detections):
     return img
 
 
-def predict(image_input, confidence_threshold=0.6, mode="oiv7", topic="all", custom_words=None):
+def predict(image_input, confidence_threshold=0.6, mode="oiv7", topic="all", custom_words=None, allow_file_path=False):
     """
-    Nhận ảnh → chạy model (OIV7 hoặc YOLO-World) → làm giàu từ vựng → phân nhóm chủ đề.
+    Nhận ảnh → chạy model (OIV7, YOLO-World hoặc Custom) → làm giàu từ vựng → phân nhóm chủ đề.
     """
     start_time = time.time()
 
-    if isinstance(image_input, str) and (image_input.startswith("data:") or len(image_input) > 260):
-        img = decode_base64_image(image_input)
-    elif isinstance(image_input, str):
-        img = cv2.imread(image_input)
+    if isinstance(image_input, str):
+        if allow_file_path and not image_input.startswith("data:") and len(image_input) <= 260 and Path(image_input).exists():
+            img = cv2.imread(image_input)
+        else:
+            img = decode_base64_image(image_input)
     else:
         img = image_input
 
     if img is None:
-        return {"error": "Không thể đọc ảnh", "detections": []}
+        return {"error": "Định dạng ảnh không hợp lệ hoặc không thể đọc ảnh", "status_code": 400, "detections": []}
 
     device = get_device()
     selected_topic = (topic or "all").strip().lower()
@@ -158,8 +211,8 @@ def predict(image_input, confidence_threshold=0.6, mode="oiv7", topic="all", cus
 
             vocab_info = enrich_word(raw_name, selected_topic=selected_topic)
 
-            # Nếu người dùng lọc chủ đề cụ thể ở chế độ OIV7, chỉ giữ nếu khớp hoặc ở topic=all
-            if active_mode == "oiv7" and selected_topic != "all" and vocab_info["topic"] != selected_topic:
+            # Nếu người dùng lọc chủ đề cụ thể ở chế độ OIV7/Custom, chỉ giữ từ thuộc chủ đề đó
+            if active_mode in ("oiv7", "custom") and selected_topic != "all" and vocab_info["topic"] != selected_topic:
                 continue
 
             detections.append({
