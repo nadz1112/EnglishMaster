@@ -58,6 +58,9 @@ public class ViewEnrolledCourseDetailsUiController {
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
         }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         if (courseId == null) return "redirect:/MainUI/ViewEnrolledCourse";
         response.setHeader("Cache-Control", "no-store");
         Progress progress;
@@ -82,6 +85,9 @@ public class ViewEnrolledCourseDetailsUiController {
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         try {
             Progress progress = progressServiceImp.getProgress(user.getId(), courseId);
             Course course = courseServiceImp.GetCourse(courseId);
@@ -101,8 +107,11 @@ public class ViewEnrolledCourseDetailsUiController {
                                          @RequestParam(required = false) Long lessonId,
                                          @RequestParam(required = false) String skill,
                                          Model model, HttpSession session, HttpServletResponse response) {
-        if (!(session.getAttribute("User") instanceof User user)) {
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
+        }
+        if (!"learner".equalsIgnoreCase(user.getRole()) && !"lecturer".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         if (courseId == null && lessonId == null) {
             return "redirect:/MainUI/ViewEnrolledCourse";
@@ -158,6 +167,12 @@ public class ViewEnrolledCourseDetailsUiController {
     @PostMapping("/MainUI/courses/{courseId}/lessons/{lessonId}/skills/{skill}/complete")
     public String completeSkill(@PathVariable Long courseId, @PathVariable Long lessonId, @PathVariable String skill,
                                 HttpSession session, RedirectAttributes redirect) {
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         Long userId = lessonAccess.requireAccess(courseId, lessonId, session);
         var available = findUnit(previews.load(courseId), lessonId).availableSkills();
         boolean completed = available.isEmpty() && CoursePreviewService.LESSON_SKILLS.getFirst().equals(skill)
@@ -186,6 +201,9 @@ public class ViewEnrolledCourseDetailsUiController {
        if (user == null || user.getId() == null) {
            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
        }
+       if (!"learner".equalsIgnoreCase(user.getRole())) {
+           return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+       }
        if( progressServiceImp.updateSessionProgress(courseId,user.getId(),sessionId)) {
 
            return ResponseEntity.ok("Progress updated successfully");
@@ -206,6 +224,9 @@ public class ViewEnrolledCourseDetailsUiController {
                                       Model model, HttpSession session, HttpServletResponse response) {
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
+        }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         response.setHeader("Cache-Control", "no-store");
         if (courseId == null && testId == null) return "MainUI/ViewTest";

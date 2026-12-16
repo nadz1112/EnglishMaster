@@ -32,8 +32,11 @@ public class FlashCardController {
                        @RequestParam(required = false) Long lessonId,
                        @RequestParam(defaultValue = "false") boolean preview,
                        Model model, HttpSession session) {
-        if (!(session.getAttribute("User") instanceof User user)) {
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
+        }
+        if (!"learner".equalsIgnoreCase(user.getRole()) && !"lecturer".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         if (courseId == null || lessonId == null) {
             return "redirect:/MainUI/ViewEnrolledCourse";

@@ -45,6 +45,9 @@ public class ExploreCourseController {
         if (user == null) {
             return "redirect:/User/LogIn";
         }
+        if (!canBrowseCourses(user)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         model.addAttribute("user", user);
         model.addAttribute("catalog", explore.load(user.getId(), filters));
         return "MainUI/ViewCourse";
@@ -56,6 +59,9 @@ public class ExploreCourseController {
         User user = user(session);
         if (user == null) {
             return "redirect:/User/LogIn";
+        }
+        if (!canBrowseCourses(user)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         if (!explore.setSaved(user.getId(), courseId, save)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -71,8 +77,12 @@ public class ExploreCourseController {
     @ResponseBody
     public ResponseEntity<Resource> legacyCover(@PathVariable Long courseId, HttpSession session,
                                                 HttpServletRequest request) throws IOException {
-        if (user(session) == null) {
+        User user = user(session);
+        if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        if (!canBrowseCourses(user)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         Query filter = Query.query(where("_id").is(courseId));
         filter.fields().include("imageAvatar", "imageAvatarGridFsId");
@@ -85,6 +95,10 @@ public class ExploreCourseController {
         }
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(mime)).cacheControl(CacheControl.noCache().cachePrivate())
                 .header("X-Content-Type-Options", "nosniff").body(new ByteArrayResource(image));
+    }
+
+    private static boolean canBrowseCourses(User user) {
+        return "learner".equalsIgnoreCase(user.getRole()) || "lecturer".equalsIgnoreCase(user.getRole());
     }
 
     private static User user(HttpSession session) {

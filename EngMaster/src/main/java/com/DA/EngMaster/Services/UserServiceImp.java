@@ -28,7 +28,20 @@ public class UserServiceImp implements UserService{
         try {
             if (user.getRole() == null) user.setRole("learner");
             if (user.getId() == null) {
-                if (user.getPassWord() == null || user.getPassWord().isBlank()) return false;
+                String userName = user.getUserName() == null ? null : user.getUserName().strip();
+                String email = user.getEmail() == null ? null : user.getEmail().strip();
+                if (userName == null || userName.isBlank()
+                        || user.getPassWord() == null || user.getPassWord().isBlank()) {
+                    return false;
+                }
+                if (repo.existsByUserNameIgnoreCase(userName)) {
+                    return false;
+                }
+                if (email != null && !email.isBlank() && repo.existsByEmailIgnoreCase(email)) {
+                    return false;
+                }
+                user.setUserName(userName);
+                user.setEmail(email);
                 user.setJoinedAt(new java.util.Date());
                 user.setPassWord(UserPasswords.encode(user.getPassWord()));
             }

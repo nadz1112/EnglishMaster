@@ -21,15 +21,19 @@ import java.util.*;
 public class ImageDetectionController {
 
     private static final int MAX_IMAGE_PAYLOAD_CHARS = 15_000_000;
+    private static final String AI_KEY_HEADER = "X-AI-Service-Key";
 
     private final String flaskUrl;
+    private final String aiServiceKey;
     private final RestTemplate restTemplate;
     private final PersonalVocabService personalVocabService;
 
     public ImageDetectionController(PersonalVocabService personalVocabService,
-                                    @Value("${ai.service.url}") String flaskUrl) {
+                                    @Value("${ai.service.url}") String flaskUrl,
+                                    @Value("${ai.service.key:}") String aiServiceKey) {
         this.personalVocabService = personalVocabService;
         this.flaskUrl = flaskUrl.replaceAll("/+$", "");
+        this.aiServiceKey = aiServiceKey == null ? "" : aiServiceKey.trim();
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(5000);
         factory.setReadTimeout(60000);
@@ -86,9 +90,22 @@ public class ImageDetectionController {
         return null;
     }
 
+    private HttpHeaders aiHeaders() {
+        HttpHeaders headers = new HttpHeaders();
+        if (!aiServiceKey.isEmpty()) {
+            headers.set(AI_KEY_HEADER, aiServiceKey);
+        }
+        return headers;
+    }
+
     private ResponseEntity<Map> proxyGet(String path) {
         try {
-            ResponseEntity<Map> flaskResponse = restTemplate.getForEntity(flaskUrl + path, Map.class);
+            ResponseEntity<Map> flaskResponse = restTemplate.exchange(
+                    flaskUrl + path,
+                    HttpMethod.GET,
+                    new HttpEntity<>(aiHeaders()),
+                    Map.class
+            );
             return ResponseEntity.ok(flaskResponse.getBody());
         } catch (ResourceAccessException e) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
@@ -123,7 +140,7 @@ public class ImageDetectionController {
         }
 
         try {
-            HttpHeaders headers = new HttpHeaders();
+            HttpHeaders headers = aiHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 

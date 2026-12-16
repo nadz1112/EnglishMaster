@@ -37,6 +37,9 @@ public class CourseTestController {
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         Query enrolled = Query.query(where("courseId").is(courseId).and("userId").is(user.getId()))
                 .with(Sort.by("_id"));
         Test test = mongo.findOne(Query.query(where("_id").is(testId).and("courseId").is(courseId)), Test.class);

@@ -6,6 +6,8 @@ import com.DA.EngMaster.Services.CourseServiceImp;
 import com.DA.EngMaster.Services.CourseCoverStorage;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -33,7 +35,7 @@ public class AddCourseUiController {
 // Dug Post để tạo mới
     @RequestMapping(value = "/MakeCourse", method = RequestMethod.POST)
     @ResponseBody
-    public Map<String, String> SaveCourse(
+    public ResponseEntity<Map<String, String>> SaveCourse(
             //nhận dữ liệu từ input form.
             @RequestParam("courseName") String courseName,
             @RequestParam("difficulty") String difficulty,
@@ -46,19 +48,21 @@ public class AddCourseUiController {
             Model model) {
 
         User user = (User) session.getAttribute("User");
-        System.out.println("Got to Make Course UI with user:" + user);
-
         Map<String, String> response = new HashMap<>();
 
         // Check if user is logged in
-        if (user == null) {
-            System.out.println("User is null");
+        if (user == null || user.getId() == null) {
             response.put("redirectUrl", "/User/LogIn");
-            return response;
+            response.put("error", "Chưa đăng nhập.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
-        if (user.getId() == null || !"lecturer".equals(user.getRole())) {
+        if (!"lecturer".equalsIgnoreCase(user.getRole())) {
             response.put("error", "Chỉ giảng viên có thể tạo khóa học.");
-            return response;
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+        }
+        if (courseName == null || courseName.isBlank()) {
+            response.put("error", "Tên khóa học không được để trống.");
+            return ResponseEntity.badRequest().body(response);
         }
 
         // Create and populate Course object
@@ -80,7 +84,7 @@ public class AddCourseUiController {
                 course.setCoverPublicId(cover.publicId());
             } catch (CourseCoverStorage.UploadFailure error) {
                 response.put("error", error.getMessage());
-                return response;
+                return ResponseEntity.badRequest().body(response);
             }
         } else {
             System.out.println("No file uploaded.");
@@ -96,17 +100,18 @@ public class AddCourseUiController {
                 response.put("redirectUrl", "/MakeCourse");
                 model.addAttribute("CreatedCourse", course);
                 session.setAttribute("Course", course);
+                return ResponseEntity.ok(response);
             } else {
                 covers.delete(course.getCoverPublicId());
                 System.out.println("Something went wrong while saving the course.");
                 response.put("error", "Failed to save the course.");
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
             }
         } catch (Exception e) {
             e.printStackTrace();
             response.put("error", "An error occurred: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
-
-        return response;
     }
 
 }

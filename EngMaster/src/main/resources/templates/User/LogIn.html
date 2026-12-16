@@ -9,12 +9,13 @@
     <link rel="stylesheet" th:href="@{/css/UserCss/Login.css}">
 </head>
 <body>
-<div class="container">
+<div class="container" th:classappend="${showRegister} ? 'active' : ''">
 
     <!-- Login Form -->
     <div class="form-box login">
         <form id="loginForm" class="login-form" enctype="multipart/form-data" th:object="${User}">
             <h1>Login</h1>
+            <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
             <div class="input-box">
                 <input type="text" placeholder="Username"  required id="username">
                 <i class="fa fa-user"></i>
@@ -51,17 +52,17 @@
             <div th:if="${errorMsg}" class="alert alert-danger" th:text="${errorMsg}"></div>
 
             <div class="input-box">
-                <input type="text" th:field="*{userName}" placeholder="Username" required>
+                <input type="text" th:field="*{userName}" placeholder="Username" minlength="3" maxlength="80" required>
                 <i class="fa fa-user"></i>
             </div>
 
             <div class="input-box">
-                <input type="email" th:field="*{email}" placeholder="Email" required>
+                <input type="email" th:field="*{email}" placeholder="Email" maxlength="254" required>
                 <i class="fa fa-envelope"></i>
             </div>
 
             <div class="input-box">
-                <input type="password" th:field="*{passWord}" placeholder="Password" required>
+                <input type="password" th:field="*{passWord}" placeholder="Password" minlength="6" maxlength="128" required>
                 <i class="fa fa-lock"></i>
             </div>
 
