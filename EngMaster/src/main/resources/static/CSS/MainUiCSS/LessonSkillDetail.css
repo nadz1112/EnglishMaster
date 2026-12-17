@@ -8,7 +8,7 @@
 .lesson-detail[data-skill="reading"] { --lesson-accent: #087e69; --lesson-tint: #dbf2ee; }
 .lesson-detail[data-skill="vocabulary"] { --lesson-accent: #5740ba; --lesson-tint: #e9e5fb; }
 .lesson-detail[data-skill="grammar"] { --lesson-accent: #115ca6; --lesson-tint: #e0eefb; }
-.lesson-header { height: auto; min-height: 48px; grid-template-columns: minmax(0, 1fr); }
+.lesson-header { height: auto; min-height: 48px; grid-template-columns: minmax(0, 1fr) auto; }
 .lesson-breadcrumb { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
 .lesson-breadcrumb > i { font-size: 9px; color: var(--muted); }
 .lesson-breadcrumb a:first-child { font-weight: 700; }
@@ -151,7 +151,7 @@
     .lesson-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-    .lesson-header { grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding-block: 6px; }
+    .lesson-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding-block: 6px; }
     .lesson-card { padding: 14px; }
     .lesson-breadcrumb { font-size: 12px; }
     .lesson-hero-books { display: none; }

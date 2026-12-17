@@ -4,7 +4,49 @@
     const input = dialog.querySelector('#wordInput');
     const status = dialog.querySelector('#vocab-status');
     const result = dialog.querySelector('#result');
-    const partsOfSpeech = {n: 'Danh từ', v: 'Động từ', adj: 'Tính từ', adv: 'Trạng từ'};
+    const englishUi = document.documentElement.lang === 'en';
+    const partsOfSpeech = englishUi
+        ? {n: 'Noun', v: 'Verb', adj: 'Adjective', adv: 'Adverb'}
+        : {n: 'Danh từ', v: 'Động từ', adj: 'Tính từ', adv: 'Trạng từ'};
+    const labels = englishUi ? {
+        expired: "Your session has expired. Please sign in again.",
+        busy: "The dictionary is receiving too many requests. Try again later.",
+        invalid: "The word or phrase is invalid.",
+        unavailable: "The dictionary is unavailable. Try again later.",
+        speechUnsupported: "This browser cannot play the pronunciation.",
+        playbackError: "The browser could not play the audio.",
+        listen: "Listen to pronunciation",
+        noPronunciation: "No pronunciation is available for this word.",
+        vietnamese: "Vietnamese meanings",
+        noVietnamese: "No Vietnamese meanings are available for this word.",
+        credit: "thichhoc.com English–Vietnamese dictionary",
+        sources: " · Extracted and repackaged from sources including WordNet 3.1, CMUdict, and Wiktionary.",
+        english: "English definitions",
+        noEnglish: "No English definitions are available.",
+        empty: "Enter an English word or phrase.",
+        loading: "Looking up the word…",
+        notFound: "Word not found. Check the spelling.",
+        headword: "Base form: "
+    } : {
+        expired: "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
+        busy: "Từ điển đang nhận nhiều yêu cầu. Hãy thử lại sau.",
+        invalid: "Từ hoặc cụm từ tìm kiếm không hợp lệ.",
+        unavailable: "Không thể kết nối với từ điển lúc này. Hãy thử lại sau.",
+        speechUnsupported: "Không thể phát âm từ này trên trình duyệt hiện tại.",
+        playbackError: "Trình duyệt không phát được âm thanh.",
+        listen: "Nghe phát âm",
+        noPronunciation: "Chưa có phát âm cho từ này.",
+        vietnamese: "Nghĩa tiếng Việt",
+        noVietnamese: "Chưa có nghĩa tiếng Việt cho từ này.",
+        credit: "Từ điển Anh–Việt thichhoc.com",
+        sources: " · Trích lọc và đóng gói lại. Nguồn gốc gồm WordNet 3.1, CMUdict và Wiktionary.",
+        english: "Định nghĩa tiếng Anh",
+        noEnglish: "Chưa có định nghĩa tiếng Anh.",
+        empty: "Hãy nhập một từ hoặc cụm từ tiếng Anh.",
+        loading: "Đang tra từ…",
+        notFound: "Không tìm thấy từ này. Hãy kiểm tra lại cách viết.",
+        headword: "Dạng gốc: "
+    };
     let currentLookup;
     let playingAudio;
     let utterance;
@@ -29,10 +71,10 @@
     }
 
     function errorMessage(error) {
-        if (error?.status === 401) return 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.';
-        if (error?.status === 429) return 'Từ điển đang nhận nhiều yêu cầu. Hãy thử lại sau.';
-        if (error?.status === 400) return 'Từ hoặc cụm từ tìm kiếm không hợp lệ.';
-        return 'Không thể kết nối với từ điển lúc này. Hãy thử lại sau.';
+        if (error?.status === 401) return labels.expired;
+        if (error?.status === 429) return labels.busy;
+        if (error?.status === 400) return labels.invalid;
+        return labels.unavailable;
     }
 
     function stopPronunciation() {
@@ -63,7 +105,7 @@
 
     function speak(word, playbackStatus) {
         if (!canSpeak()) {
-            playbackStatus.textContent = 'Không thể phát âm từ này trên trình duyệt hiện tại.';
+            playbackStatus.textContent = labels.speechUnsupported;
             return;
         }
         utterance = new SpeechSynthesisUtterance(word);
@@ -72,7 +114,7 @@
         spoken.onerror = () => {
             if (utterance === spoken) {
                 utterance = null;
-                playbackStatus.textContent = 'Trình duyệt không phát được âm thanh.';
+                playbackStatus.textContent = labels.playbackError;
             }
         };
         spoken.onend = () => {
@@ -99,7 +141,7 @@
             add(row, 'span', [...pronunciations].join(' · '), 'vocab-ipa');
         }
         if (audio || canSpeak()) {
-            const button = add(row, 'button', 'Nghe phát âm', 'vocab-audio');
+            const button = add(row, 'button', labels.listen, 'vocab-audio');
             button.type = 'button';
             const playbackStatus = add(row, 'span', '', 'vocab-playback-status');
             playbackStatus.setAttribute('role', 'status');
@@ -122,15 +164,15 @@
                 }
             });
         } else if (!pronunciations.size) {
-            add(row, 'span', 'Chưa có phát âm cho từ này.', 'vocab-muted');
+            add(row, 'span', labels.noPronunciation, 'vocab-muted');
         }
     }
 
     function addVietnameseMeanings(entry, error) {
         const section = add(result, 'section', '', 'vocab-section');
-        add(section, 'h4', 'Nghĩa tiếng Việt');
+        add(section, 'h4', labels.vietnamese);
         if (!entry) {
-            add(section, 'p', error ? errorMessage(error) : 'Chưa có nghĩa tiếng Việt cho từ này.', 'vocab-muted');
+            add(section, 'p', error ? errorMessage(error) : labels.noVietnamese, 'vocab-muted');
             return;
         }
         const groups = new Map();
@@ -144,12 +186,12 @@
             for (const meaning of meanings) add(list, 'li', meaning);
         }
         const credit = add(section, 'p', '', 'vocab-credit');
-        const link = add(credit, 'a', 'Từ điển Anh–Việt thichhoc.com');
+        const link = add(credit, 'a', labels.credit);
         link.href = 'https://github.com/thichhoc-org/thichhoc-dict/tree/v0.9.0';
         credit.append(' · ');
         const license = add(credit, 'a', 'CC BY-SA 4.0');
         license.href = 'https://creativecommons.org/licenses/by-sa/4.0/';
-        credit.append(' · Trích lọc và đóng gói lại. Nguồn gốc gồm WordNet 3.1, CMUdict và Wiktionary.');
+        credit.append(labels.sources);
     }
 
     function addEnglishMeanings(entries, error) {
@@ -167,9 +209,9 @@
             }
         }
         const section = add(result, 'details', '', 'vocab-section vocab-english');
-        add(section, 'summary', 'Định nghĩa tiếng Anh');
+        add(section, 'summary', labels.english);
         if (!groups.size) {
-            add(section, 'p', error ? errorMessage(error) : 'Chưa có định nghĩa tiếng Anh.', 'vocab-muted');
+            add(section, 'p', error ? errorMessage(error) : labels.noEnglish, 'vocab-muted');
             return;
         }
         for (const [part, definitions] of groups) {
@@ -190,14 +232,14 @@
         result.replaceChildren();
         const word = input.value.trim().toLowerCase();
         if (!word) {
-            status.textContent = 'Hãy nhập một từ hoặc cụm từ tiếng Anh.';
+            status.textContent = labels.empty;
             input.focus();
             return;
         }
 
         const request = new AbortController();
         currentLookup = request;
-        status.textContent = 'Đang tra từ…';
+        status.textContent = labels.loading;
         const timeout = setTimeout(() => request.abort(), 8000);
         const translation = new URL(form.dataset.translationUrl, document.baseURI);
         translation.searchParams.set('word', word);
@@ -214,14 +256,14 @@
         if (!viEntry && !enEntries?.length) {
             status.textContent = vi.status === 'rejected' || en.status === 'rejected'
                 ? errorMessage(vi.reason?.status ? vi.reason : en.reason ?? vi.reason)
-                : 'Không tìm thấy từ này. Hãy kiểm tra lại cách viết.';
+                : labels.notFound;
             return;
         }
 
         status.textContent = '';
         add(result, 'h3', enEntries?.[0]?.word || word);
         if (viEntry && viEntry.headword.toLowerCase() !== word) {
-            add(result, 'p', 'Dạng gốc: ' + viEntry.headword, 'vocab-muted');
+            add(result, 'p', labels.headword + viEntry.headword, 'vocab-muted');
         }
         addPronunciation(word, viEntry, enEntries);
         addVietnameseMeanings(viEntry, vi.reason);

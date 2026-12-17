@@ -7,6 +7,7 @@ import com.DA.EngMaster.Services.TeacherDashboardService;
 import com.DA.EngMaster.Services.VietnameseDictionary;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 
@@ -101,11 +103,11 @@ public class MainUiController {
     @GetMapping("/CheckGrammar")
     public String openCheckGrammar(Model model, HttpSession session)
     {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        session.setAttribute("User",user);
-
-        return "MainUI/CheckGrammar" ;
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
+            return "redirect:/User/LogIn";
+        }
+        model.addAttribute("User", user);
+        return "MainUI/CheckGrammar";
     }
     @GetMapping("/ChatAI")
     public String openChatWithAi(Model model, HttpSession session) {
@@ -122,11 +124,14 @@ public class MainUiController {
     @GetMapping("/ViewScore")
     public String OpenViewScore(Model model, HttpSession session)
     {
-        User user = (User) session.getAttribute("User");
-        model.addAttribute("User",user);
-        session.setAttribute("User",user);
-
-        return "MainUI/ViewScore" ;
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
+            return "redirect:/User/LogIn";
+        }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        model.addAttribute("User", user);
+        return "MainUI/ViewScore";
     }
 
     @GetMapping("/Logout")

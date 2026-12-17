@@ -26,11 +26,21 @@ public class LessonAccess {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
         Long userId = user.getId();
-        boolean owner = mongo.exists(Query.query(where("_id").is(courseId).and("creatorId").is(userId)),
-                Course.class);
-        if (!owner && !mongo.exists(Query.query(where("courseId").is(courseId).and("userId").is(userId)),
-                Progress.class)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        String role = user.getRole();
+        if ("lecturer".equalsIgnoreCase(role)) {
+            boolean owner = mongo.exists(Query.query(where("_id").is(courseId).and("creatorId").is(userId)),
+                    Course.class);
+            if (!owner) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            }
+        } else if ("learner".equalsIgnoreCase(role)) {
+            boolean enrolled = mongo.exists(Query.query(where("courseId").is(courseId).and("userId").is(userId)),
+                    Progress.class);
+            if (!enrolled) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            }
+        } else {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         if (!mongo.exists(Query.query(where("_id").is(lessonId).and("courseId").is(courseId)), Session.class)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);

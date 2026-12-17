@@ -48,6 +48,9 @@ public class ViewCourseDetailsUiController {
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
         }
+        if (!canBrowseCourses(user)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         if (courseId == null) return "redirect:/MainUI/ViewCourse";
         response.setHeader("Cache-Control", "no-store");
         var preview = previews.load(courseId);
@@ -65,6 +68,9 @@ public class ViewCourseDetailsUiController {
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
         }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         redirect.addAttribute("courseId", courseId);
         if (progressServiceImp.AddProgress(courseId, user.getId())) {
             return "redirect:/MainUI/ViewEnrolledCourseDetails";
@@ -79,6 +85,9 @@ public class ViewCourseDetailsUiController {
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
         }
+        if (!canBrowseCourses(user)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         if (!explore.setSaved(user.getId(), courseId, save)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
@@ -89,14 +98,19 @@ public class ViewCourseDetailsUiController {
     @GetMapping("/LoadSelectedCourse/{courseId}")
     @ResponseBody
     public ResponseEntity<JsonNode> ViewCourseDetails(@PathVariable Long courseId, HttpSession session) {
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if (!canBrowseCourses(user)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
         Course course = courseServiceImp.GetCourse(courseId);
         if (course == null) {
             return ResponseEntity.notFound().build();
         }
-        User user = (User) session.getAttribute("User");
         session.setAttribute("Course",course);
-        boolean enrolled = user != null && user.getId() != null && progressServiceImp.isEnrolled(courseId, user.getId());
+        boolean enrolled = progressServiceImp.isEnrolled(courseId, user.getId());
         ObjectNode payload = json.valueToTree(course);
         payload.put("status", enrolled);
         return ResponseEntity.ok().header("X-Course-Enrolled", Boolean.toString(enrolled))
@@ -105,11 +119,19 @@ public class ViewCourseDetailsUiController {
 
     @RequestMapping(value = "/EnrollInCourse/{CourseId}", method = RequestMethod.POST)
     @ResponseBody
-    public Map<String, String> EnrollInCourse(@PathVariable Long CourseId, HttpSession httpSession) {
+    public ResponseEntity<Map<String, String>> EnrollInCourse(@PathVariable Long CourseId, HttpSession httpSession) {
+        if (!(httpSession.getAttribute("User") instanceof User user) || user.getId() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        boolean enrolled = progressServiceImp.AddProgress(CourseId, user.getId());
+        return ResponseEntity.ok(Map.of("Response", enrolled ? "True" : "False"));
+    }
 
-        User user = (User) httpSession.getAttribute("User");
-        boolean enrolled = user != null && user.getId() != null && progressServiceImp.AddProgress(CourseId, user.getId());
-        return Map.of("Response", enrolled ? "True" : "False");
+    private static boolean canBrowseCourses(User user) {
+        return "learner".equalsIgnoreCase(user.getRole()) || "lecturer".equalsIgnoreCase(user.getRole());
     }
 
 }

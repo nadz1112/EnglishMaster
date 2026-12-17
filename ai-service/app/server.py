@@ -2,6 +2,7 @@
 # FILE: ai-service/app/server.py
 # ============================================================
 
+import hmac
 import os
 import sys
 
@@ -9,7 +10,6 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from flask import Flask, jsonify, render_template, request
-from flask_cors import CORS
 from inference import get_model_info, predict
 from vocab_enricher import get_topics_config
 
@@ -18,7 +18,21 @@ SPRING_BOOT_TEMPLATES = os.path.abspath(
 )
 
 app = Flask(__name__, template_folder=SPRING_BOOT_TEMPLATES)
-CORS(app)
+
+
+def _expected_service_key():
+    return os.environ.get("AI_SERVICE_KEY", "engmaster-local-ai-secret")
+
+
+@app.before_request
+def require_service_key():
+    if request.method == "GET" and request.path == "/health":
+        return None
+    expected = _expected_service_key()
+    provided = request.headers.get("X-AI-Service-Key", "")
+    if not expected or not hmac.compare_digest(provided, expected):
+        return jsonify({"success": False, "error": "Unauthorized"}), 401
+    return None
 
 
 @app.route("/api/topics", methods=["GET"])
@@ -92,7 +106,8 @@ def health():
 
 
 if __name__ == "__main__":
+    host = os.environ.get("AI_SERVICE_HOST", "127.0.0.1")
     print("=" * 50)
-    print(" Flask AI Service: http://localhost:5000")
+    print(f" Flask AI Service: http://{host}:5000")
     print("=" * 50)
-    app.run(debug=False, host="0.0.0.0", port=5000)
+    app.run(debug=False, host=host, port=5000)

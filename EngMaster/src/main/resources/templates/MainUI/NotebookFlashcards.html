@@ -1,22 +1,70 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <th:block th:replace="~{MainUI/fragments/Language :: assets}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Flashcards cá nhân · MasterEnglish</title>
+    <title>[[#{ui.personal.flashcards.masterenglish}]]</title>
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/FlashCard.css}">
     <script th:src="@{/JS/FlashCard.js}" defer></script>
+    <script th:src="@{/JS/NotebookFlashcards.js}" defer></script>
 </head>
-<body class="deck-preview">
+<body class="flashcard-page deck-preview">
 <main class="deck">
-    <a class="deck-back" th:href="@{/MainUI/Notebook}">← Sổ tay từ vựng</a>
-    <header class="deck-heading">
-        <h1>Flashcards cá nhân</h1>
-        <span class="deck-count" th:text="|${cards.size()} thẻ|"></span>
+    <div class="deck-toolbar deck-toolbar-standalone">
+        <a class="deck-back" th:href="@{/MainUI/Notebook}"><span aria-hidden="true">←</span> [[#{ui.vocabulary.notebook}]]</a>
+        <a th:replace="~{MainUI/fragments/Language :: switcher}"></a>
+    </div>
+    <header class="deck-heading deck-heading-actions">
+        <h1>[[#{ui.personal.flashcards}]]</h1>
+        <button type="button" class="deck-flip" data-card-add>[[#{ui.deck.add.card}]]</button>
     </header>
-    <p class="deck-empty" th:if="${cards.isEmpty()}">Chưa có từ vựng phù hợp để ôn tập.</p>
-    <ul th:replace="~{MainUI/FlashCard :: cards(${cards})}"></ul>
+    <p class="deck-empty" th:if="${cards.isEmpty()}">[[#{ui.no.vocabulary.matches.this.review}]]</p>
+    <th:block th:replace="~{MainUI/fragments/FlashcardDeck :: deck(${cards}, ${reviewKey})}"></th:block>
+    <details id="notebook-card-manager" class="deck-manager"
+             th:attr="data-flashcards-url=@{/MainUI/api/notebook/flashcards},data-notebook-url=@{/MainUI/api/notebook},data-review-key=${reviewKey}">
+        <summary>[[#{ui.deck.manage.cards}]] <span th:text="#{ui.0.cards(${notebookWords.size()})}"></span></summary>
+        <p class="deck-manager-error" data-card-list-error role="status" hidden></p>
+        <p th:if="${notebookWords.isEmpty()}" class="deck-manager-empty">[[#{ui.deck.manage.empty}]]</p>
+        <ul th:unless="${notebookWords.isEmpty()}" class="deck-manager-list">
+            <li th:each="word : ${notebookWords}" th:id="|notebook-card-${word.id}|"
+                th:attr="data-card-id=${word.id},data-word=${word.word},data-meaning=${word.meaningVi},data-ipa=${word.ipa},data-example=${word.exampleEn}">
+                <div class="deck-manager-word">
+                    <strong th:text="${word.word}"></strong>
+                    <span th:text="${word.meaningVi}"></span>
+                </div>
+                <div class="deck-manager-actions">
+                    <button type="button" class="deck-secondary" data-card-edit
+                            th:aria-label="#{ui.deck.edit.named(${word.word})}">[[#{ui.edit}]]</button>
+                    <button type="button" class="deck-secondary deck-delete" data-card-delete
+                            th:aria-label="#{ui.deck.delete.named(${word.word})}">[[#{ui.delete}]]</button>
+                </div>
+            </li>
+        </ul>
+    </details>
+    <dialog id="notebook-card-dialog" class="deck-editor" aria-labelledby="notebook-card-title">
+        <form data-card-form>
+            <h2 id="notebook-card-title"></h2>
+            <label>[[#{ui.deck.word}]]
+                <input name="word" required maxlength="120" autofocus>
+            </label>
+            <label>[[#{ui.deck.meaning.vi}]]
+                <textarea name="meaningVi" required maxlength="2000" rows="2"></textarea>
+            </label>
+            <label>[[#{ui.deck.ipa}]]
+                <input name="ipa" maxlength="120">
+            </label>
+            <label>[[#{ui.deck.example.en}]]
+                <textarea name="exampleEn" maxlength="2000" rows="2"></textarea>
+            </label>
+            <p class="deck-manager-error" data-card-form-error role="alert" hidden></p>
+            <div class="deck-manager-actions">
+                <button type="button" class="deck-secondary" data-card-cancel>[[#{ui.deck.cancel}]]</button>
+                <button type="submit" class="deck-flip">[[#{ui.save.changes}]]</button>
+            </div>
+        </form>
+    </dialog>
 </main>
 </body>
 </html>

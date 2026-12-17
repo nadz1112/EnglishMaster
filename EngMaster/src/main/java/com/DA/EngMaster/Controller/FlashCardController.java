@@ -32,8 +32,11 @@ public class FlashCardController {
                        @RequestParam(required = false) Long lessonId,
                        @RequestParam(defaultValue = "false") boolean preview,
                        Model model, HttpSession session) {
-        if (!(session.getAttribute("User") instanceof User user)) {
+        if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
+        }
+        if (!"learner".equalsIgnoreCase(user.getRole()) && !"lecturer".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         if (courseId == null || lessonId == null) {
             return "redirect:/MainUI/ViewEnrolledCourse";
@@ -46,7 +49,9 @@ public class FlashCardController {
 
         model.addAttribute("courseId", courseId);
         model.addAttribute("lesson", lesson);
-        model.addAttribute("preview", preview && "lecturer".equals(user.getRole()));
+        boolean editingPreview = preview && "lecturer".equals(user.getRole());
+        model.addAttribute("preview", editingPreview);
+        model.addAttribute("reviewKey", editingPreview ? "" : "course:" + user.getId() + ":" + courseId + ":" + lessonId);
         model.addAttribute("cards", mongo.find(Query.query(where("sessionId").is(lessonId)).with(Sort.by("_id")), Vocab.class));
         return "MainUI/FlashCard";
     }

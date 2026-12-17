@@ -1,0 +1,17 @@
+.ui-language-switch {
+    display: inline-grid;
+    place-items: center;
+    min-width: 38px;
+    min-height: 34px;
+    padding: 0 8px;
+    border: 1px solid #b8d9de;
+    border-radius: 20px;
+    background: #f5fbfc;
+    color: #183b67;
+    font: 650 13px/1 system-ui, sans-serif;
+    text-decoration: none;
+    flex: none;
+}
+
+.ui-language-switch:hover { background: #e3f4f7; }
+.ui-language-switch:focus-visible { outline: 2px solid #2b68c8; outline-offset: 2px; }

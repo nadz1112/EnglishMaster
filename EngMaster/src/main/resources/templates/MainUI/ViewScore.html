@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <th:block th:replace="~{MainUI/fragments/Language :: assets}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kết quả bài kiểm tra · MasterEnglish</title>
+    <title>[[#{ui.test.results.masterenglish}]]</title>
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/DashboardIcons.css}">
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewScore.css}">
@@ -16,56 +17,57 @@
             <span class="brand-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
             MasterEnglish
         </a>
+        <a th:replace="~{MainUI/fragments/Language :: switcher}"></a>
     </div>
 </header>
 
 <main class="result-main result-width">
-    <h1>Kết quả bài kiểm tra</h1>
+    <h1>[[#{ui.test.results}]]</h1>
     <div class="result-card">
         <div class="result-summary" id="resultSummary" hidden>
             <section class="score-panel" aria-labelledby="scoreTitle">
-                <h2 id="scoreTitle">Điểm của bạn</h2>
+                <h2 id="scoreTitle">[[#{ui.your.score}]]</h2>
                 <div class="score-ring" id="scoreRing">
                     <p class="score-value">
                         <strong id="scorePoints"></strong>
-                        <span>trên 100 điểm</span>
+                        <span>[[#{ui.out.of.100}]]</span>
                     </p>
                 </div>
             </section>
 
             <section class="result-breakdown" aria-labelledby="breakdownTitle">
-                <h2 id="breakdownTitle">Chi tiết bài làm</h2>
+                <h2 id="breakdownTitle">[[#{ui.submission.details}]]</h2>
                 <dl class="result-stats">
                     <div class="result-stat">
-                        <dt><i class="stat-icon fa-solid fa-list-check" aria-hidden="true"></i> Tổng số câu</dt>
+                        <dt><i class="stat-icon fa-solid fa-list-check" aria-hidden="true"></i> [[#{ui.total.questions}]]</dt>
                         <dd id="totalQuestions"></dd>
                     </div>
                     <div class="result-stat stat-correct">
-                        <dt><i class="stat-icon fa-solid fa-check" aria-hidden="true"></i> Trả lời đúng</dt>
+                        <dt><i class="stat-icon fa-solid fa-check" aria-hidden="true"></i> [[#{ui.correct.answers.2}]]</dt>
                         <dd id="correctAnswers"></dd>
                     </div>
                     <div class="result-stat stat-incorrect">
-                        <dt><i class="stat-icon fa-solid fa-xmark" aria-hidden="true"></i> Chưa đúng</dt>
+                        <dt><i class="stat-icon fa-solid fa-xmark" aria-hidden="true"></i> [[#{ui.incorrect}]]</dt>
                         <dd id="incorrectAnswers"></dd>
                     </div>
                 </dl>
-                <p class="result-note">Câu chưa đúng gồm câu trả lời sai và câu bỏ trống.</p>
+                <p class="result-note">[[#{ui.incorrect.answers.include.wrong.and.unanswered.questions}]]</p>
             </section>
         </div>
 
         <section class="result-empty" id="resultEmpty" aria-labelledby="emptyTitle">
             <div class="empty-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></div>
-            <h2 id="emptyTitle">Chưa có kết quả</h2>
-            <p>Hãy làm và nộp bài kiểm tra để xem điểm của bạn.</p>
+            <h2 id="emptyTitle">[[#{ui.no.results.yet}]]</h2>
+            <p>[[#{ui.take.and.submit.the.test.to.see.your.score}]]</p>
         </section>
 
-        <nav class="result-actions" aria-label="Thao tác sau bài kiểm tra">
+        <nav class="result-actions" th:aria-label="#{ui.actions.after.the.test}">
             <a class="result-button result-back" id="backToCourse" href="/MainUI" th:href="@{/MainUI}">
                 <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                <span id="backLabel">Về trang học tập</span>
+                <span id="backLabel">[[#{ui.back.to.learning}]]</span>
             </a>
             <a class="result-button result-retry" id="retryTest" href="/MainUI/ViewTest" th:href="@{/MainUI/ViewTest}">
-                <span id="retryLabel">Làm bài kiểm tra</span>
+                <span id="retryLabel">[[#{ui.take.the.test}]]</span>
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
         </nav>

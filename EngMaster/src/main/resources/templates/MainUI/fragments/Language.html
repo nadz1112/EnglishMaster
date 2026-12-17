@@ -1,0 +1,9 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="assets">
+    <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/Language.css}">
+    <script th:src="@{/JS/InterfaceLanguage.js}"></script>
+</th:block>
+<a xmlns:th="http://www.thymeleaf.org" th:fragment="switcher" th:if="${languageSwitchUrl != null}"
+   class="ui-language-switch" th:href="${languageSwitchUrl}"
+   th:aria-label="#{dashboard.language}" th:title="#{dashboard.language}">
+    <span th:lang="${nextLanguage}" th:text="${#strings.toUpperCase(nextLanguage)}">EN</span>
+</a>

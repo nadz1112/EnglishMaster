@@ -27,6 +27,6 @@ video?.addEventListener('error', () => {
     const message = document.createElement('p');
     message.className = 'lesson-empty';
     message.setAttribute('role', 'status');
-    message.textContent = 'Không phát được video. Hãy tải lại trang để thử lại.';
+    message.textContent = uiText("Could not play the video. Reload the page to try again.", "Không phát được video. Hãy tải lại trang để thử lại.");
     video.after(message);
 }, { once: true });

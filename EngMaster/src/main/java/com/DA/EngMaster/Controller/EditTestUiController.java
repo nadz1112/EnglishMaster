@@ -1,9 +1,8 @@
 package com.DA.EngMaster.Controller;
 
 import com.DA.EngMaster.Models.Test;
+import com.DA.EngMaster.Services.CourseOwnershipGuard;
 import com.DA.EngMaster.Services.TestServiceImp;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -16,22 +15,21 @@ import java.util.Map;
 @Controller
 public class EditTestUiController {
     private final TestServiceImp testServiceImp;
-    private final Map<String,String> response = new HashMap<>();
+    private final CourseOwnershipGuard ownership;
 
     @Autowired
-    public EditTestUiController(TestServiceImp testServiceImp)
+    public EditTestUiController(TestServiceImp testServiceImp, CourseOwnershipGuard ownership)
     {
         this.testServiceImp = testServiceImp;
-
-
+        this.ownership = ownership;
     }
 
     @RequestMapping(value = "/EditTest", method = RequestMethod.PUT)
     @ResponseBody
-    public Map<String,String> EditTest(@RequestBody Test UpdatedTest, HttpSession httpsession)
+    public Map<String,String> EditTest(@RequestBody(required = false) Test UpdatedTest, HttpSession httpsession)
     {
-
-        System.out.println("Updated test: "+UpdatedTest);
+        ownership.requireOwnedTest(UpdatedTest == null ? null : UpdatedTest.getId(), httpsession);
+        Map<String, String> response = new HashMap<>();
         Test test = testServiceImp.EditTest(UpdatedTest, UpdatedTest.getId());
         if(test != null )
         {
@@ -40,7 +38,7 @@ public class EditTestUiController {
 
             response.put("Test_id",test.getId().toString());
             response.put("Test_name",test.getTestName());
-            response.put("Test_num",test.getTestNumber().toString());
+            response.put("Test_num", test.getTestNumber() != null ? test.getTestNumber().toString() : "");
 
             response.put("Response", "True");
         }
@@ -54,8 +52,9 @@ public class EditTestUiController {
 
     @RequestMapping(value = "/Deltest/{id}", method = RequestMethod.DELETE)
     @ResponseBody
-    public Map<String,String> DelTest(@PathVariable Long id, Model model) {
-
+    public Map<String,String> DelTest(@PathVariable Long id, Model model, HttpSession httpsession) {
+        ownership.requireOwnedTest(id, httpsession);
+        Map<String, String> response = new HashMap<>();
         if(testServiceImp.DelTest(id))
         {
             response.put("Response","True");
@@ -65,20 +64,9 @@ public class EditTestUiController {
 
     @RequestMapping(value = "/OpenEditTestDetail/{id}", method = RequestMethod.GET)
     @ResponseBody
-    public ResponseEntity<Test> OpenEditSessionDetails(@PathVariable Long id, Model model) {
-
-        Test test = testServiceImp.FindTest(id);
-        System.out.println("Test in Edit Test Ui Controller: " +test);
+    public ResponseEntity<Test> OpenEditSessionDetails(@PathVariable Long id, Model model, HttpSession httpsession) {
+        Test test = ownership.requireOwnedTest(id, httpsession);
         model.addAttribute("Test",test);
-
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            String json = mapper.writeValueAsString(test);
-            System.out.println("Serialized JSON: " + json);
-        } catch (JsonProcessingException e) {
-            e.printStackTrace();
-        }
-
         return ResponseEntity.ok(test);
     }
 }

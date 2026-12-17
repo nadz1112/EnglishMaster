@@ -29,8 +29,11 @@ public class PersonalVocabService {
     }
 
     public List<PersonalVocab> getNotebook(Long userId, String topic, String query, String status) {
-        List<PersonalVocab> all = repo.findByUserIdOrderByCreatedAtDesc(userId);
-        return all.stream().filter(item -> {
+        return filterNotebook(repo.findByUserIdOrderByCreatedAtDesc(userId), topic, query, status);
+    }
+
+    public List<PersonalVocab> filterNotebook(List<PersonalVocab> words, String topic, String query, String status) {
+        return words.stream().filter(item -> {
             if (topic != null && !topic.isBlank() && !"all".equalsIgnoreCase(topic)) {
                 if (!topic.equalsIgnoreCase(item.getTopic())) {
                     return false;
@@ -54,6 +57,43 @@ public class PersonalVocabService {
             }
             return true;
         }).collect(Collectors.toList());
+    }
+
+    public record CardInput(String word, String meaningVi, String ipa, String exampleEn) {
+        public CardInput {
+            word = field(word, 120, true).toLowerCase(Locale.ROOT);
+            meaningVi = field(meaningVi, 2000, true);
+            ipa = field(ipa, 120, false);
+            exampleEn = field(exampleEn, 2000, false);
+        }
+
+        private static String field(String value, int limit, boolean required) {
+            String text = value == null ? "" : value.strip();
+            if (text.length() > limit || (required && text.isEmpty())) {
+                throw new IllegalArgumentException("Invalid flashcard field");
+            }
+            return text;
+        }
+    }
+
+    public PersonalVocab createCard(Long userId, CardInput card) {
+        var word = new PersonalVocab();
+        word.setUserId(userId);
+        word.setWord(card.word());
+        word.setMeaningVi(card.meaningVi());
+        word.setIpa(card.ipa());
+        word.setExampleEn(card.exampleEn());
+        word.setTopic("general");
+        word.setTopicLabel("Đời sống & Khác");
+        return repo.insert(word);
+    }
+
+    public Optional<PersonalVocab> updateCard(Long userId, Long id, CardInput card) {
+        var query = Query.query(where("_id").is(id).and("userId").is(userId));
+        var update = new Update().set("word", card.word()).set("meaningVi", card.meaningVi())
+                .set("ipa", card.ipa()).set("exampleEn", card.exampleEn());
+        return Optional.ofNullable(mongo.findAndModify(query, update,
+                FindAndModifyOptions.options().returnNew(true), PersonalVocab.class));
     }
 
     public Set<String> getSavedWordsLowercase(Long userId) {

@@ -35,7 +35,7 @@
     const fields = form.elements;
     const details = dialog.querySelector('[data-account-details]');
     const detailMessage = dialog.querySelector('[data-account-detail-message]');
-    const statusLabels = {active: 'Active', pending: 'Pending', locked: 'Locked'};
+    const statusLabels = {active: uiText("Active", "Hoạt động"), pending: uiText("Pending", "Chờ duyệt"), locked: uiText("Locked", "Đã khóa")};
     let detailRequest;
     dialog.addEventListener('close', () => {
         if (!dialog.open) detailRequest?.abort();
@@ -87,7 +87,7 @@
 
     function showForm(row) {
         editingId = row?.dataset.id;
-        title.textContent = editingId ? 'Edit Account' : 'Add Account';
+        title.textContent = editingId ? uiText("Edit Account", "Sửa tài khoản") : uiText("Add Account", "Thêm tài khoản");
         details.hidden = true;
         detailMessage.hidden = true;
         form.hidden = false;
@@ -112,24 +112,25 @@
         detailRequest?.abort();
         detailRequest = new AbortController();
         const {signal} = detailRequest;
-        title.textContent = 'Account Details';
+        title.textContent = uiText("Account Details", "Chi tiết tài khoản");
         form.hidden = true;
         details.hidden = true;
-        detailMessage.textContent = 'Loading account details…';
+        detailMessage.textContent = uiText("Loading account details…", "Đang tải thông tin tài khoản…");
         detailMessage.hidden = false;
         dialog.showModal();
 
         try {
             const response = await fetch(accountUrl(row), {signal});
-            if (!response.ok) throw new Error('Unable to load account details.');
+            if (!response.ok) throw new Error(uiText("Unable to load account details.", "Không thể tải thông tin tài khoản."));
             const account = await response.json();
             if (signal.aborted || !dialog.open) return;
 
             const items = [
-                ['Account ID', row.dataset.id], ['Name', account.userName], ['Email', account.email],
-                ['Role', account.role === 'lecturer' ? 'Lecturer' : 'Learner'],
-                ['Status', statusLabels[account.status]],
-                ['Joined Date', account.joinedAt ? new Date(account.joinedAt).toLocaleDateString() : null]
+                [uiText("Account ID", "Mã tài khoản"), row.dataset.id], [uiText("Name", "Họ và tên"), account.userName], ['Email', account.email],
+                [uiText("Role", "Vai trò"), account.role === 'lecturer' ? uiText("Lecturer", "Giảng viên") : uiText("Learner", "Học viên")],
+                [uiText("Status", "Trạng thái"), statusLabels[account.status]],
+                [uiText("Joined Date", "Ngày tham gia"), account.joinedAt
+                    ? new Date(account.joinedAt).toLocaleDateString(document.documentElement.lang) : null]
             ];
             details.replaceChildren();
             for (const [label, value] of items) {
@@ -142,7 +143,7 @@
             detailMessage.hidden = true;
             details.hidden = false;
         } catch {
-            if (!signal.aborted && dialog.open) detailMessage.textContent = 'Unable to load account details. Please try again.';
+            if (!signal.aborted && dialog.open) detailMessage.textContent = uiText("Unable to load account details. Please try again.", "Không thể tải thông tin tài khoản. Hãy thử lại.");
         }
     }
 
@@ -150,8 +151,8 @@
         const locked = row.dataset.status !== 'locked';
         const name = row.dataset.name;
         const prompt = locked
-            ? 'Lock ' + name + '? Their current sessions will end and they will be unable to sign in.'
-            : 'Unlock ' + name + ' and allow sign-in again?';
+            ? uiText("Lock ", "Khóa ") + name + uiText("? Their current sessions will end and they will be unable to sign in.", "? Phiên hiện tại sẽ kết thúc và tài khoản sẽ không thể đăng nhập.")
+            : uiText("Unlock ", "Mở khóa ") + name + uiText(" and allow sign-in again?", " và cho phép đăng nhập lại?");
         if (!confirm(prompt)) return;
 
         button.disabled = true;
@@ -162,14 +163,14 @@
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({locked})
             });
-            if (!response.ok) throw new Error('Unable to change account access.');
+            if (!response.ok) throw new Error(uiText("Unable to change account access.", "Không thể thay đổi quyền truy cập."));
             const {status} = await response.json();
             row.dataset.status = status;
             const badge = row.querySelector('.account-badge[data-status]');
             badge.dataset.status = status;
             badge.textContent = statusLabels[status];
-            badge.title = status === 'pending' ? 'Instructor application pending' : '';
-            const action = status === 'locked' ? 'Unlock account' : 'Lock account';
+            badge.title = status === 'pending' ? uiText("Instructor application pending", "Hồ sơ giảng viên đang chờ duyệt") : '';
+            const action = status === 'locked' ? uiText("Unlock account", "Mở khóa tài khoản") : uiText("Lock account", "Khóa tài khoản");
             button.setAttribute('aria-label', action);
             button.title = action;
             button.querySelector('i').className = 'fa-solid ' + (status === 'locked' ? 'fa-lock-open' : 'fa-lock');
@@ -179,10 +180,10 @@
                 sortBy('status', direction);
             }
             filter();
-            feedback.textContent = status === 'locked' ? name + ' was locked.' : name + ' was unlocked.';
+            feedback.textContent = status === 'locked' ? name + uiText(" was locked.", " đã bị khóa.") : name + uiText(" was unlocked.", " đã được mở khóa.");
             feedback.hidden = false;
         } catch {
-            feedback.textContent = 'Unable to change account access. Please try again.';
+            feedback.textContent = uiText("Unable to change account access. Please try again.", "Không thể thay đổi quyền truy cập. Hãy thử lại.");
             feedback.hidden = false;
         } finally {
             const restoreFocus = document.activeElement === document.body || document.activeElement === button;
@@ -192,15 +193,15 @@
     }
 
     async function deleteAccount(row, button) {
-        if (!confirm('Delete ' + row.dataset.name + ' and the data linked to this account?')) return;
+        if (!confirm(uiText("Delete ", "Xóa ") + row.dataset.name + uiText(" and the data linked to this account?", " và toàn bộ dữ liệu liên quan tới tài khoản này?"))) return;
         button.disabled = true;
         feedback.hidden = true;
         try {
             const result = await fetch(panel.dataset.deleteUrl + '/' + encodeURIComponent(row.dataset.id), {method: 'DELETE'});
-            if (!result.ok) throw new Error('Unable to delete this account.');
+            if (!result.ok) throw new Error(uiText("Unable to delete this account.", "Không thể xóa tài khoản này."));
             location.reload();
         } catch {
-            feedback.textContent = 'Unable to delete this account. Please try again.';
+            feedback.textContent = uiText("Unable to delete this account. Please try again.", "Không thể xóa tài khoản này. Hãy thử lại.");
             feedback.hidden = false;
             button.disabled = false;
         }
@@ -232,11 +233,11 @@
             if (!result.ok) {
                 const message = await result.text();
                 throw new Error(result.headers.get('content-type')?.startsWith('text/plain') && message
-                    ? message : 'Unable to save this account.');
+                    ? message : uiText("Unable to save this account.", "Không thể lưu tài khoản này."));
             }
             location.reload();
         } catch (error) {
-            dialogFeedback.textContent = error.message || 'Unable to save this account.';
+            dialogFeedback.textContent = error.message || uiText("Unable to save this account.", "Không thể lưu tài khoản này.");
             dialogFeedback.hidden = false;
             save.disabled = false;
         }

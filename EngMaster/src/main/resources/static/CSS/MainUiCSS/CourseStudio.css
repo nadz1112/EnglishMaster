@@ -144,7 +144,7 @@ button, select { cursor: pointer; }
 .studio-editor form { display: grid; gap: 13px; }
 .studio-form-note { color: #51677d; font-size: 13px; margin: 0 0 13px; }
 .studio-field { display: grid; gap: 5px; min-width: 0; }
-.studio-field label, .studio-context label { font-size: 13px; font-weight: 700; }
+.studio-field label, .studio-context label, #flashcard-lesson-label { font-size: 13px; font-weight: 700; }
 .studio-field small { font-size: 12px; color: #51677d; }
 .studio-audio {
     display: grid;
@@ -216,6 +216,36 @@ button, select { cursor: pointer; }
 }
 .studio-context { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 11px 15px; margin-bottom: 14px; }
 .studio-context select { width: auto; max-width: 100%; flex: 0 1 350px; }
+.studio-lesson-picker { position: relative; flex: 0 1 350px; max-width: 100%; min-width: 0; }
+.studio-lesson-picker summary {
+    padding: 10px 13px;
+    border: 1px solid var(--learning-border);
+    border-radius: 11px;
+    background: #fffeff;
+    color: #152744;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.studio-lesson-picker summary:focus-visible, .studio-lesson-picker a:focus-visible {
+    outline: 2px solid var(--accent, #2563eb);
+    outline-offset: -2px;
+}
+.studio-lesson-picker ul {
+    position: absolute;
+    inset: calc(100% + 4px) 0 auto;
+    z-index: 4;
+    max-height: 250px;
+    overflow: auto;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid var(--learning-border);
+    border-radius: 11px;
+    background: #fffeff;
+    box-shadow: 0 8px 24px #23466618;
+    list-style: none;
+}
+.studio-lesson-picker a { display: block; padding: 8px 9px; border-radius: 7px; overflow-wrap: anywhere; }
+.studio-lesson-picker a:hover, .studio-lesson-picker a[aria-current="page"] { background: #e7f4f5; }
 .studio-items header, .studio-course header, .studio-course footer { justify-content: space-between; }
 .studio-items header { margin-bottom: 13px; }
 .studio-items header h2 { margin: 0; }
@@ -238,13 +268,28 @@ button, select { cursor: pointer; }
 .studio-empty { padding: 22px 14px; text-align: center; color: #51677d; }
 .studio-items .studio-empty { background: #f3f9fb; border-radius: 10px; margin-bottom: 0; }
 .studio-library, .studio-shortcuts { display: grid; gap: 15px; }
-.studio-library { grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); }
-.studio-course { display: flex; flex-direction: column; gap: 10px; border-inline-start: 3px solid #749cef; }
+.studio-library {
+    grid-template-columns: repeat(auto-fill, min(100%, 22rem));
+    grid-auto-rows: 26rem;
+    justify-content: start;
+}
+.studio-course {
+    display: grid;
+    grid-template-rows: 36px 9.5rem auto minmax(0, 1fr) auto;
+    gap: 10px;
+    border-inline-start: 3px solid #749cef;
+}
 .studio-course h2, .studio-course p { margin: 0; }
+.studio-library-cover { overflow: hidden; border-radius: 10px; background: var(--learning-gradient); }
+.studio-library-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .studio-course-cover { width: 100%; max-height: 175px; object-fit: cover; border-radius: 10px; }
 .studio-field .studio-course-cover { max-width: 320px; }
-.studio-course p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.studio-course footer { margin-top: auto; flex-wrap: wrap; }
+.studio-course :is(h2, p) { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.studio-course h2 { -webkit-line-clamp: 2; }
+.studio-course p { -webkit-line-clamp: 3; align-self: start; max-height: 100%; }
+.studio-course footer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.studio-course footer .studio-badge { grid-column: 1 / -1; justify-self: start; }
+.studio-course footer .studio-button { justify-content: center; text-align: center; }
 .studio-report + .studio-report { margin-top: 16px; }
 .studio-report-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .studio-report-heading h2 { margin: 0; font-size: 17px; }

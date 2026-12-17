@@ -3,16 +3,16 @@
 <body>
 <aside class="teacher-sidebar lesson-sidebar" id="teacher-sidebar" th:fragment="sidebar(courseId, lessonId, active)">
     <a th:replace="~{MainUI/fragments/Dashboard :: brand}"></a>
-    <nav class="teacher-nav" aria-label="Điều hướng bài học">
-        <a th:href="@{/MainUI}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Dashboard</a>
-        <th:block th:replace="~{:: item('all', 'Bài học', 'fa-clipboard-check', ${courseId}, ${lessonId}, ${active})}"></th:block>
-        <th:block th:replace="~{:: item('video', 'Video bài giảng', 'fa-circle-play', ${courseId}, ${lessonId}, ${active})}"></th:block>
-        <th:block th:replace="~{:: item('listening', 'Nghe', 'fa-headphones', ${courseId}, ${lessonId}, ${active})}"></th:block>
-        <th:block th:replace="~{:: item('reading', 'Đọc', 'fa-file-lines', ${courseId}, ${lessonId}, ${active})}"></th:block>
-        <th:block th:replace="~{:: item('vocabulary', 'Từ vựng', 'fa-book-open', ${courseId}, ${lessonId}, ${active})}"></th:block>
-        <th:block th:replace="~{:: item('flashcards', 'Flashcards', 'fa-clone', ${courseId}, ${lessonId}, ${active})}"></th:block>
-        <th:block th:replace="~{:: item('grammar', 'Ngữ pháp', 'fa-book-open', ${courseId}, ${lessonId}, ${active})}"></th:block>
-        <th:block th:replace="~{:: item('tests', 'Bài kiểm tra', 'fa-list-check', ${courseId}, ${lessonId}, ${active})}"></th:block>
+    <nav class="teacher-nav" th:aria-label="#{ui.lesson.navigation}">
+        <a th:href="@{/MainUI}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>[[#{dashboard.nav.dashboard}]]</a>
+        <th:block th:replace="~{:: item('all', #{ui.lesson}, 'fa-clipboard-check', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('video', #{ui.lecture.video}, 'fa-circle-play', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('listening', #{ui.listen}, 'fa-headphones', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('reading', #{ui.read}, 'fa-file-lines', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('vocabulary', #{ui.vocabulary}, 'fa-book-open', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('flashcards', #{ui.flashcards}, 'fa-clone', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('grammar', #{ui.grammar}, 'fa-book-open', ${courseId}, ${lessonId}, ${active})}"></th:block>
+        <th:block th:replace="~{:: item('tests', #{ui.test}, 'fa-list-check', ${courseId}, ${lessonId}, ${active})}"></th:block>
     </nav>
 </aside>
 <template th:if="${false}">

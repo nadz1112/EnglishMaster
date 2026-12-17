@@ -16,7 +16,7 @@
         current = index;
         cards[current].hidden = false;
         meter.value = current + 1;
-        position.textContent = (current + 1) + ' / ' + cards.length + ' từ';
+        position.textContent = (current + 1) + ' / ' + cards.length + uiText(" words", " từ");
         previous.disabled = current === 0;
         next.disabled = current === cards.length - 1;
     }
@@ -31,7 +31,7 @@
         flip.addEventListener('click', () => {
             definition.hidden = !definition.hidden;
             flip.setAttribute('aria-expanded', String(!definition.hidden));
-            flip.textContent = definition.hidden ? 'Xem nghĩa' : 'Ẩn nghĩa';
+            flip.textContent = definition.hidden ? uiText("Show meaning", "Xem nghĩa") : uiText("Hide meaning", "Ẩn nghĩa");
         });
         const speak = card.querySelector('[data-pronounce]');
         if ('speechSynthesis' in window) {
@@ -77,7 +77,7 @@
         term.textContent = (index + 1) + '. ' + word.name;
         const select = document.createElement('select');
         select.required = true;
-        select.add(new Option('Chọn nghĩa', ''));
+        select.add(new Option(uiText("Choose a meaning", "Chọn nghĩa"), ''));
         for (const meaning of meanings) select.add(new Option(meaning, meaning));
         label.append(term, select);
         questions.append(label);
@@ -95,7 +95,7 @@
             select.closest('label').dataset.correct = String(match);
             if (match) correct++;
         });
-        score.textContent = correct + ' / ' + answers.length + ' câu đúng.';
+        score.textContent = correct + ' / ' + answers.length + uiText(" correct.", " câu đúng.");
     });
     practice.hidden = false;
     document.querySelector('[data-vocabulary-practice-link]').hidden = false;

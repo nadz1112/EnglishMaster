@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <th:block th:replace="~{MainUI/fragments/Language :: assets}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Grammar Check | MasterEnglish</title>
+    <title>[[#{ui.grammar.check.masterenglish}]]</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
     <link th:href="@{/CSS/MainUiCSS/LearningTheme.css}" rel="stylesheet">
     <link th:href="@{/CSS/MainUiCSS/CheckGrammar.css}" rel="stylesheet">
@@ -13,9 +14,9 @@
 <div class="grammar-layout">
     <aside class="grammar-sidebar">
         <div class="grammar-brand"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> MasterEnglish</div>
-        <nav aria-label="Grammar tools">
+        <nav th:aria-label="#{ui.grammar.tools}">
             <a class="grammar-nav-current" th:href="@{/MainUI/CheckGrammar}" aria-current="page">
-                <i class="fa-solid fa-square-check" aria-hidden="true"></i> Grammar Check
+                <i class="fa-solid fa-square-check" aria-hidden="true"></i> [[#{ui.grammar.check}]]
             </a>
         </nav>
         <img class="grammar-sidebar-art" th:src="@{/Img/grammar-sidebar-illustration.png}"
@@ -24,33 +25,34 @@
 
     <main class="grammar-workspace">
         <header class="grammar-header">
-            <a class="grammar-back" th:href="@{/MainUI}" aria-label="Back to Dashboard" title="Back to Dashboard">
+            <a class="grammar-back" th:href="@{/MainUI}" th:aria-label="#{ui.back.to.dashboard}" th:title="#{ui.back.to.dashboard}">
                 <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
             </a>
             <span class="grammar-heading-icon"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></span>
             <div>
-                <h1>Grammar Check</h1>
-                <p>Check your English writing and get suggestions.</p>
+                <h1>[[#{ui.grammar.check}]]</h1>
+                <p>[[#{ui.check.your.english.writing.and.get.suggestions}]]</p>
             </div>
+            <a th:replace="~{MainUI/fragments/Language :: switcher}"></a>
         </header>
 
         <form id="grammar-form">
             <div class="grammar-panels">
                 <section class="grammar-panel" aria-labelledby="input-heading">
                     <div class="grammar-panel-heading">
-                        <h2 id="input-heading"><label for="inputText">Input Text</label></h2>
+                        <h2 id="input-heading"><label for="inputText">[[#{ui.input.text}]]</label></h2>
                         <span id="grammar-count" class="grammar-count">0 / 1000</span>
                     </div>
                     <div class="grammar-editor">
                         <textarea id="inputText" maxlength="1000" rows="7" lang="en-US"
-                                  placeholder="Type or paste your English text here to check grammar…"></textarea>
+                                  th:placeholder="#{ui.type.or.paste.your.english.text.here.to.check.grammar}"></textarea>
                         <div class="grammar-editor-actions">
-                            <button id="grammar-attach" class="grammar-icon-button" type="button" aria-label="Attach a text file" title="Attach a TXT file">
+                            <button id="grammar-attach" class="grammar-icon-button" type="button" th:aria-label="#{ui.attach.a.text.file}" th:title="#{ui.attach.a.txt.file}">
                                 <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
                             </button>
                             <input id="grammar-file" type="file" accept=".txt,text/plain" hidden>
                             <button id="grammar-voice" class="grammar-secondary" type="button" aria-pressed="false">
-                                <i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> <span>Voice Input</span>
+                                <i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> <span>[[#{ui.voice.input}]]</span>
                             </button>
                         </div>
                     </div>
@@ -58,23 +60,23 @@
 
                 <section class="grammar-panel grammar-result-panel" aria-labelledby="result-heading">
                     <div class="grammar-panel-heading">
-                        <h2 id="result-heading">Analysis Result</h2>
+                        <h2 id="result-heading">[[#{ui.analysis.result}]]</h2>
                         <div class="grammar-result-actions">
                             <button id="grammar-copy" class="grammar-secondary" type="button" disabled>
-                                <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+                                <i class="fa-regular fa-copy" aria-hidden="true"></i> [[#{ui.copy}]]
                             </button>
                             <button id="grammar-share" class="grammar-secondary" type="button" disabled>
-                                <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share
+                                <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> [[#{ui.share}]]
                             </button>
                         </div>
                     </div>
-                    <div id="result-output" tabindex="0" aria-label="Grammar analysis" class="grammar-result">
+                    <div id="result-output" tabindex="0" th:aria-label="#{ui.grammar.analysis}" class="grammar-result">
                         <div id="grammar-empty" class="grammar-empty">
                             <span class="grammar-empty-icon" aria-hidden="true">
                                 <i class="fa-solid fa-list-check"></i>
                                 <i class="fa-solid fa-magnifying-glass"></i>
                             </span>
-                            <strong>Your result will appear here</strong>
+                            <strong>[[#{ui.your.result.will.appear.here}]]</strong>
                         </div>
                         <div id="grammar-report" hidden></div>
                     </div>
@@ -83,7 +85,7 @@
             <div class="grammar-submit">
                 <button id="check-btn" type="submit" disabled>
                     <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-                    <span>Check Grammar</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    <span>[[#{dashboard.tools.grammar}]]</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </button>
                 <p id="grammar-status" role="status"></p>
             </div>
@@ -91,14 +93,14 @@
 
         <footer class="grammar-tips">
             <div>
-                <h2><i class="fa-regular fa-lightbulb" aria-hidden="true"></i> Tips for better writing</h2>
+                <h2><i class="fa-regular fa-lightbulb" aria-hidden="true"></i> [[#{ui.tips.for.better.writing}]]</h2>
                 <ul>
-                    <li>Check subject–verb agreement</li>
-                    <li>Keep sentences clear and concise</li>
-                    <li>Review punctuation</li>
+                    <li>[[#{ui.check.subject.verb.agreement}]]</li>
+                    <li>[[#{ui.keep.sentences.clear.and.concise}]]</li>
+                    <li>[[#{ui.review.punctuation}]]</li>
                 </ul>
             </div>
-            <small>Text is checked by <a href="https://languagetool.org/">LanguageTool</a>.</small>
+            <small>[[#{ui.text.is.checked.by}]] <a href="https://languagetool.org/">LanguageTool</a>.</small>
         </footer>
     </main>
 </div>

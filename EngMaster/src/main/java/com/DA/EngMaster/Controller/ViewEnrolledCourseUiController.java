@@ -51,6 +51,9 @@ public class ViewEnrolledCourseUiController {
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
         }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         response.setHeader("Cache-Control", "no-store");
         model.addAttribute("user", user);
         model.addAttribute("library", learnerDashboard.library(user.getId(), filters));
@@ -63,6 +66,9 @@ public class ViewEnrolledCourseUiController {
                            RedirectAttributes redirect) {
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return "redirect:/User/LogIn";
+        }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         if (!progress.isEnrolled(courseId, user.getId()) || !explore.setSaved(user.getId(), courseId, save)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -82,6 +88,9 @@ public class ViewEnrolledCourseUiController {
 
         if (!(session.getAttribute("User") instanceof User user) || user.getId() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if (!"learner".equalsIgnoreCase(user.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
         // Fetch enrolled courses with pagination
         PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Math.max(1, Math.min(size, 50)));

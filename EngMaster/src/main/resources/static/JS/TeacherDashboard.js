@@ -49,11 +49,11 @@ for (const dialog of document.querySelectorAll('.teacher-dialog')) {
     });
 }
 
-document.querySelector('.period-form select')?.addEventListener('change', event => {
-    event.target.form.requestSubmit();
-});
+for (const period of document.querySelectorAll('.period-form select')) {
+    period.addEventListener('change', () => period.form.requestSubmit());
+}
 
-const relativeTime = new Intl.RelativeTimeFormat('en', {numeric: 'auto'});
+const relativeTime = new Intl.RelativeTimeFormat(document.documentElement.lang, {numeric: 'auto'});
 for (const time of document.querySelectorAll('.activity-list time[datetime]')) {
     const minutesAgo = Math.floor((Date.now() - Date.parse(time.dateTime)) / 60000);
     if (minutesAgo >= 0 && minutesAgo < 60) {

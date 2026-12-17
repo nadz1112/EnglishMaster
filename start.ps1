@@ -182,13 +182,20 @@ if ($CheckOnly) {
     exit 0
 }
 
+if ([string]::IsNullOrWhiteSpace($env:AI_SERVICE_KEY)) {
+    $secretBytes = New-Object byte[] 32
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($secretBytes)
+    $env:AI_SERVICE_KEY = ([System.BitConverter]::ToString($secretBytes) -replace '-', '').ToLowerInvariant()
+}
+
 # 4. Separate windows mode
 if ($SeparateWindows) {
     Write-Host "[INFO] Starting AI service in a separate window..."
+    $aiLaunchCmd = "`$env:AI_SERVICE_KEY = '$($env:AI_SERVICE_KEY)'; & '$VenvPython' '$AiScript'"
     Start-Process powershell.exe -WorkingDirectory $AiDir -ArgumentList @(
         "-NoExit",
         "-Command",
-        "& '$VenvPython' '$AiScript'"
+        $aiLaunchCmd
     ) | Out-Null
 
     Write-Host "[INFO] Waiting for AI service on http://127.0.0.1:5000/health ..."
@@ -200,7 +207,7 @@ if ($SeparateWindows) {
     }
 
     Write-Host "[INFO] Starting Spring Boot on port $Port in a separate window..."
-    $javaLaunchCmd = "`$env:JAVA_HOME = '$($jdkInfo.Home)'; `$env:PATH = '$($jdkInfo.Home)\bin;' + `$env:PATH; & '$Mvnw' spring-boot:run '-Dspring-boot.run.arguments=--server.port=$Port'"
+    $javaLaunchCmd = "`$env:JAVA_HOME = '$($jdkInfo.Home)'; `$env:PATH = '$($jdkInfo.Home)\bin;' + `$env:PATH; `$env:AI_SERVICE_KEY = '$($env:AI_SERVICE_KEY)'; & '$Mvnw' spring-boot:run '-Dspring-boot.run.arguments=--server.port=$Port'"
     Start-Process powershell.exe -WorkingDirectory $JavaDir -ArgumentList @(
         "-NoExit",
         "-Command",
