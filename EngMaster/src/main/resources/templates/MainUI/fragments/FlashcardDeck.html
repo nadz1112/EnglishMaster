@@ -1,0 +1,59 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="deck(cards, reviewKey)">
+    <section class="deck-review" th:unless="${cards.isEmpty()}" th:attr="data-review-key=${reviewKey}" hidden>
+        <div class="deck-progress">
+            <label for="deck-progress">[[#{ui.deck.progress}]]</label>
+            <span data-deck-count aria-live="polite" aria-atomic="true"></span>
+            <progress id="deck-progress" value="0" th:max="${cards.size()}"></progress>
+        </div>
+        <div class="deck-stage" data-deck-stage>
+            <div class="deck-stage-bar">
+                <span class="deck-side" data-deck-face-label>[[#{ui.deck.front}]]</span>
+                <button type="button" class="deck-sound" data-deck-sound th:aria-label="#{ui.deck.listen}"
+                        th:title="#{ui.deck.listen}" hidden>
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m2.5-8.5a7.8 7.8 0 0 1 0 11"/>
+                    </svg>
+                </button>
+            </div>
+            <ul class="deck-list" aria-live="polite" aria-atomic="true">
+                <li class="deck-card" th:each="card : ${cards}" th:attr="data-card-id=${card.id},data-spoken-word=${card.vocabulary}" hidden>
+                    <div class="deck-face" data-face="front">
+                        <strong th:text="${card.cardFront()}"></strong>
+                        <span class="deck-phonetic" th:if="${!#strings.isEmpty(card.phonetic)}" th:text="${card.phonetic}"></span>
+                    </div>
+                    <div class="deck-face" data-face="back" hidden>
+                        <strong th:text="${card.cardBack()}"></strong>
+                        <span class="deck-example" th:if="${!#strings.isEmpty(card.flashcardExample)}" th:text="${card.flashcardExample}"></span>
+                    </div>
+                </li>
+            </ul>
+            <button type="button" class="deck-flip" data-deck-flip>[[#{ui.deck.reveal}]]</button>
+        </div>
+        <fieldset class="deck-rating" data-deck-rating hidden>
+            <legend>[[#{ui.deck.rate}]]</legend>
+            <button type="button" data-rating="again">
+                <strong>[[#{ui.deck.again}]]</strong><span>[[#{ui.deck.minute.one}]]</span>
+            </button>
+            <button type="button" data-rating="hard">
+                <strong>[[#{ui.deck.hard}]]</strong><span>[[#{ui.deck.minute.five}]]</span>
+            </button>
+            <button type="button" data-rating="good">
+                <strong>[[#{ui.deck.good}]]</strong><span>[[#{ui.deck.minute.ten}]]</span>
+            </button>
+            <button type="button" data-rating="easy">
+                <strong>[[#{ui.deck.easy}]]</strong><span>[[#{ui.deck.days.four}]]</span>
+            </button>
+        </fieldset>
+        <div class="deck-finish" data-deck-finish hidden>
+            <h2 data-deck-finish-title></h2>
+            <p data-deck-next-review></p>
+            <div class="deck-finish-actions">
+                <button type="button" class="deck-flip" data-deck-due hidden>[[#{ui.deck.review.due}]]</button>
+                <button type="button" class="deck-secondary" data-deck-restart>[[#{ui.deck.review.all}]]</button>
+            </div>
+        </div>
+        <p class="deck-feedback" data-deck-feedback role="status" hidden></p>
+    </section>
+    <noscript th:unless="${cards.isEmpty()}"><p class="deck-empty">[[#{ui.deck.javascript}]]</p></noscript>
+</th:block>

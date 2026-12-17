@@ -16,6 +16,8 @@ import com.DA.EngMaster.Services.LessonVideoStorage;
 import com.DA.EngMaster.Services.CourseResultsService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.BeanWrapperImpl;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
@@ -56,14 +58,16 @@ public class CourseStudioController {
     private final CourseCoverStorage covers;
     private final CourseResultsService results;
     private final LessonVideoStorage videos;
+    private final MessageSource messages;
 
     public CourseStudioController(MongoTemplate mongo, MongoCascadeDelete cascade, CourseCoverStorage covers,
-                                  CourseResultsService results, LessonVideoStorage videos) {
+                                  CourseResultsService results, LessonVideoStorage videos, MessageSource messages) {
         this.mongo = mongo;
         this.cascade = cascade;
         this.covers = covers;
         this.results = results;
         this.videos = videos;
+        this.messages = messages;
     }
 
     @GetMapping({"", "/{courseId}"})
@@ -111,14 +115,14 @@ public class CourseStudioController {
 
         if ("delete".equals(action)) {
             delete(section, course, lesson, test, editId);
-            redirect.addFlashAttribute("notice", "Đã xóa nội dung.");
+            redirect.addFlashAttribute("notice", message("ui.studio.deleted"));
             if (section == Section.OVERVIEW) {
                 redirect.addAttribute("tab", "courses");
                 return "redirect:" + ROOT;
             }
         } else if ("save".equals(action)) {
             try {
-                Map<String, Object> values = validated(section, form);
+                Map<String, Object> values = validated(section, editId, form);
                 if (section == Section.OVERVIEW) {
                     boolean newCourse = course == null;
                     courseId = saveCourse(course, user, values, courseImage);
@@ -135,7 +139,7 @@ public class CourseStudioController {
                 } else {
                     saveItem(section, course, lesson, test, editId, values);
                 }
-                redirect.addFlashAttribute("notice", "Đã lưu thay đổi.");
+                redirect.addFlashAttribute("notice", message("ui.studio.saved"));
             } catch (InvalidForm | CourseCoverStorage.UploadFailure error) {
                 model.addAttribute("formError", error.getMessage());
                 model.addAttribute("submitted", form);
@@ -172,11 +176,11 @@ public class CourseStudioController {
             model.addAttribute("formError", ex.getMessage());
             return render(courseId, "video", lessonId, null, null, 0, user, model);
         } catch (IOException ex) {
-            model.addAttribute("formError", "Không đọc được tệp video. Hãy chọn lại tệp và thử lại.");
+            model.addAttribute("formError", message("ui.studio.video.read.error"));
             return render(courseId, "video", lessonId, null, null, 0, user, model);
         }
-        redirect.addFlashAttribute("notice", removeVideo && (videoFile == null || videoFile.isEmpty())
-                ? "Đã xóa video bài giảng." : "Đã tải video bài giảng lên Cloudinary.");
+        redirect.addFlashAttribute("notice", message(removeVideo && (videoFile == null || videoFile.isEmpty())
+                ? "ui.studio.video.deleted" : "ui.studio.video.saved"));
         redirect.addAttribute("tab", "video");
         redirect.addAttribute("lessonId", lessonId);
         return "redirect:" + ROOT + "/" + courseId;
@@ -289,7 +293,7 @@ public class CourseStudioController {
     private void updateLessonAudio(Long lessonId, MultipartFile file, boolean remove, Update update) throws IOException {
         if (file != null && !file.isEmpty()) {
             if (file.getSize() > LessonAudio.MAX_BYTES) {
-                throw new InvalidForm("Tệp âm thanh tối đa 10 MB.");
+                throw new InvalidForm(message("ui.studio.audio.size"));
             }
             byte[] content = file.getBytes();
             String contentType = audioContentType(content);
@@ -301,7 +305,7 @@ public class CourseStudioController {
         }
     }
 
-    private static String audioContentType(byte[] content) {
+    private String audioContentType(byte[] content) {
         if (content.length >= 12) {
             String header = new String(content, 0, 12, StandardCharsets.ISO_8859_1);
             if (header.startsWith("RIFF") && header.endsWith("WAVE")) {
@@ -321,7 +325,7 @@ public class CourseStudioController {
                 return "audio/mpeg";
             }
         }
-        throw new InvalidForm("Chọn tệp MP3, WAV, M4A, OGG hoặc WebM hợp lệ.");
+        throw new InvalidForm(message("ui.studio.audio.format"));
     }
 
     private void saveItem(Section section, Course course, Session lesson, Test test, Long editId,
@@ -346,17 +350,20 @@ public class CourseStudioController {
                 apply(item, values);
                 mongo.save(item);
             }
-            case VOCABULARY -> {
+            case VOCABULARY, FLASHCARDS -> {
                 if (editId == null) {
                     var item = new Vocab();
                     item.setSession(lesson);
                     apply(item, values);
+                    if (section == Section.FLASHCARDS) {
+                        item.setVocabulary(item.getFlashcardFront());
+                        item.setMeaning(item.getFlashcardBack());
+                    }
                     mongo.save(item);
                 } else {
                     updateVocab(lesson, editId, values);
                 }
             }
-            case FLASHCARDS -> updateVocab(lesson, editId, values);
             case GRAMMAR -> {
                 Grammar item = editId == null ? new Grammar() : owned(Grammar.class, "sessionId", lesson.getId(), editId);
                 item.setSession(lesson);
@@ -409,25 +416,27 @@ public class CourseStudioController {
         }
     }
 
-    private static Map<String, Object> validated(Section section, Map<String, String> form) {
+    private Map<String, Object> validated(Section section, Long editId, Map<String, String> form) {
         Map<String, Object> values = new LinkedHashMap<>();
         for (Field field : section.fields) {
             String value = form.getOrDefault(field.name(), "").strip();
-            if (field.required() && value.isEmpty()) {
-                throw new InvalidForm("Nhập " + field.label().toLowerCase(java.util.Locale.ROOT) + ".");
+            String label = messages.getMessage("ui.field." + field.name(), null, field.label(),
+                    LocaleContextHolder.getLocale());
+            if (section.requires(field, editId) && value.isEmpty()) {
+                throw new InvalidForm(message("ui.studio.field.required", label));
             }
             if (value.length() > field.maxLength()) {
-                throw new InvalidForm(field.label() + " tối đa " + field.maxLength() + " ký tự.");
+                throw new InvalidForm(message("ui.studio.field.length", label, field.maxLength()));
             }
             if (!field.options().isEmpty() && !field.options().contains(value)) {
-                throw new InvalidForm("Kiểm tra lại " + field.label().toLowerCase(java.util.Locale.ROOT) + ".");
+                throw new InvalidForm(message("ui.studio.field.option", label));
             }
             values.put(field.name(), field.kind().equals("number") ? positiveNumber(value) : value);
         }
         if (section == Section.QUESTIONS || section.skill() != null) {
             List<Object> choices = ANSWERS.stream().map(values::get).toList();
             if (choices.stream().distinct().count() != ANSWERS.size()) {
-                throw new InvalidForm("Nhập bốn đáp án khác nhau.");
+                throw new InvalidForm(message("ui.studio.answers.unique"));
             }
             if (section == Section.QUESTIONS) {
                 values.put("correctAnswer", values.get("answer" + values.get("correctAnswer")));
@@ -440,13 +449,13 @@ public class CourseStudioController {
                     throw new IllegalArgumentException();
                 }
             } catch (IllegalArgumentException ex) {
-                throw new InvalidForm("Nhập liên kết audio HTTPS hợp lệ.");
+                throw new InvalidForm(message("ui.studio.audio.url"));
             }
         }
         return values;
     }
 
-    private static int positiveNumber(String value) {
+    private int positiveNumber(String value) {
         try {
             int number = Integer.parseInt(value);
             if (number >= 1) {
@@ -455,7 +464,11 @@ public class CourseStudioController {
         } catch (NumberFormatException ignored) {
             // Show the same validation message for missing and invalid numbers.
         }
-        throw new InvalidForm("Số thứ tự phải là số nguyên dương.");
+        throw new InvalidForm(message("ui.studio.order.positive"));
+    }
+
+    private String message(String key, Object... args) {
+        return messages.getMessage(key, args, LocaleContextHolder.getLocale());
     }
 
     private static User lecturer(HttpSession session) {
@@ -634,6 +647,11 @@ public class CourseStudioController {
         public String icon() { return icon; }
         public String color() { return color; }
         public List<Field> fields() { return fields; }
+
+        public boolean requires(Field field, Long editId) {
+            return field.required() || (this == FLASHCARDS && editId == null
+                    && ("flashcardFront".equals(field.name()) || "flashcardBack".equals(field.name())));
+        }
 
         public String skill() {
             return switch (this) {

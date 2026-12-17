@@ -3,6 +3,8 @@ package com.DA.EngMaster.Controller;
 import com.DA.EngMaster.Models.User;
 import com.DA.EngMaster.Services.TranslationService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -16,9 +18,11 @@ import java.io.IOException;
 @Controller
 public class TranslateController {
     private final TranslationService translations;
+    private final MessageSource messages;
 
-    public TranslateController(TranslationService translations) {
+    public TranslateController(TranslationService translations, MessageSource messages) {
         this.translations = translations;
+        this.messages = messages;
     }
 
     @GetMapping({"/MainUI/VoiceToText", "/MainUI/TextToVoice"})
@@ -40,27 +44,28 @@ public class TranslateController {
     @PostMapping("/MainUI/Translate/result")
     public ResponseEntity<?> translate(@RequestBody Request request, HttpSession session) {
         if (!(session.getAttribute("User") instanceof User)) {
-            return error(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã hết. Hãy đăng nhập lại.");
+            return error(HttpStatus.UNAUTHORIZED, "ui.translation.session");
         }
         if (request.text() == null || request.text().isBlank()
                 || request.text().length() > TranslationService.MAX_LENGTH
                 || !TranslationService.supports(request.source()) || !TranslationService.supports(request.target())) {
-            return error(HttpStatus.BAD_REQUEST, "Hãy kiểm tra ngôn ngữ và độ dài của văn bản.");
+            return error(HttpStatus.BAD_REQUEST, "ui.translation.invalid");
         }
 
         try {
             return ResponseEntity.ok(new Result(translations.translate(request.text(), request.source(), request.target())));
         } catch (TranslationService.QuotaExceeded e) {
-            return error(HttpStatus.TOO_MANY_REQUESTS, "Dịch vụ đã đạt giới hạn dịch. Hãy thử lại sau.");
+            return error(HttpStatus.TOO_MANY_REQUESTS, "ui.translation.limit");
         } catch (IOException e) {
-            return error(HttpStatus.BAD_GATEWAY, "Dịch vụ dịch hiện không phản hồi. Hãy thử lại sau.");
+            return error(HttpStatus.BAD_GATEWAY, "ui.translation.unavailable");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return error(HttpStatus.SERVICE_UNAVAILABLE, "Yêu cầu dịch đã bị gián đoạn. Hãy thử lại.");
+            return error(HttpStatus.SERVICE_UNAVAILABLE, "ui.translation.interrupted");
         }
     }
 
-    private ResponseEntity<ErrorMessage> error(HttpStatus status, String message) {
+    private ResponseEntity<ErrorMessage> error(HttpStatus status, String key) {
+        String message = messages.getMessage(key, null, LocaleContextHolder.getLocale());
         return ResponseEntity.status(status).body(new ErrorMessage(message));
     }
 

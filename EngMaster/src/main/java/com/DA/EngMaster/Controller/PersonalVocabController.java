@@ -5,6 +5,8 @@ import com.DA.EngMaster.Models.User;
 import com.DA.EngMaster.Models.Vocab;
 import com.DA.EngMaster.Services.PersonalVocabService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -50,8 +52,10 @@ public class PersonalVocabController {
         User user = (User) session.getAttribute("User");
         if (user == null) return "redirect:/User/LogIn";
         if (!isLearner(user)) return "redirect:/MainUI";
-        var cards = personalVocabService.getNotebook(user.getId(), topic, q, status).stream().map(word -> {
+        var notebook = personalVocabService.getNotebook(user.getId(), "all", "", "all");
+        var cards = personalVocabService.filterNotebook(notebook, topic, q, status).stream().map(word -> {
             var card = new Vocab();
+            card.setId(word.getId());
             card.setVocabulary(word.getWord());
             card.setMeaning(word.getMeaningVi());
             card.setPhonetic(word.getIpa());
@@ -59,6 +63,8 @@ public class PersonalVocabController {
             return card;
         }).toList();
         model.addAttribute("cards", cards);
+        model.addAttribute("notebookWords", notebook);
+        model.addAttribute("reviewKey", "notebook:" + user.getId());
         return "MainUI/NotebookFlashcards";
     }
 
@@ -81,7 +87,7 @@ public class PersonalVocabController {
         }
 
         List<PersonalVocab> all = personalVocabService.getNotebook(user.getId(), "all", "", "all");
-        List<PersonalVocab> filtered = personalVocabService.getNotebook(user.getId(), topic, q, status);
+        List<PersonalVocab> filtered = personalVocabService.filterNotebook(all, topic, q, status);
         long masteredCount = all.stream().filter(PersonalVocab::isMastered).count();
 
         return ResponseEntity.ok(Map.of(
@@ -92,6 +98,40 @@ public class PersonalVocabController {
                 "items", filtered
         ));
     }
+
+    @PostMapping(path = "/api/notebook/flashcards", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> createFlashcard(@RequestBody FlashcardForm form, HttpSession session) {
+        return saveFlashcard(null, form, session);
+    }
+
+    @PutMapping(path = "/api/notebook/flashcards/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> editFlashcard(@PathVariable Long id, @RequestBody FlashcardForm form,
+                                                            HttpSession session) {
+        return saveFlashcard(id, form, session);
+    }
+
+    private ResponseEntity<Map<String, String>> saveFlashcard(Long id, FlashcardForm form, HttpSession session) {
+        User user = (User) session.getAttribute("User");
+        if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (!isLearner(user)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        try {
+            var card = new PersonalVocabService.CardInput(form.word(), form.meaningVi(), form.ipa(), form.exampleEn());
+            if (id == null) {
+                var created = personalVocabService.createCard(user.getId(), card);
+                return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", created.getId().toString()));
+            }
+            return ResponseEntity.of(personalVocabService.updateCard(user.getId(), id, card)
+                    .map(updated -> Map.of("id", updated.getId().toString())));
+        } catch (IllegalArgumentException invalid) {
+            return ResponseEntity.badRequest().build();
+        } catch (DuplicateKeyException duplicate) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+    }
+
+    public record FlashcardForm(String word, String meaningVi, String ipa, String exampleEn) {}
 
     @PostMapping("/api/notebook")
     @ResponseBody

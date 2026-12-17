@@ -27,7 +27,7 @@
         if (!expand) return;
         const shown = visibleUnits();
         expand.hidden = shown.length === 0;
-        expand.textContent = shown.every(unit => unit.open) ? 'Thu gọn tất cả' : 'Mở rộng tất cả';
+        expand.textContent = shown.every(unit => unit.open) ? uiText("Collapse all", "Thu gọn tất cả") : uiText("Expand all", "Mở rộng tất cả");
     }
 
     for (const tab of tabs) tab.addEventListener('click', () => showPanel(tab.dataset.previewTab));
@@ -45,7 +45,7 @@
             for (const unit of units) {
                 unit.hidden = skill !== 'all' && !(unit.dataset.skills || '').split(' ').includes(skill);
             }
-            headingLabel.textContent = skill === 'all' ? 'Danh sách Unit' : 'Unit có phần ' + button.textContent.trim();
+            headingLabel.textContent = skill === 'all' ? uiText("Unit list", "Danh sách Unit") : uiText("Units with ", "Unit có phần ") + button.textContent.trim();
             noUnits.hidden = showTests || visibleUnits().length > 0;
             updateExpand();
             showPanel('content');

@@ -4,6 +4,8 @@ import com.DA.EngMaster.Models.BecomeLecRequest;
 import com.DA.EngMaster.Models.User;
 import com.DA.EngMaster.Services.RequestService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,9 +23,11 @@ public class LecturerApplicationController {
     private static final long MAX_CV_BYTES = 10 * 1024 * 1024;
     private static final Set<String> DEGREES = Set.of("bachelor", "master", "doctorate");
     private final RequestService requests;
+    private final MessageSource messages;
 
-    public LecturerApplicationController(RequestService requests) {
+    public LecturerApplicationController(RequestService requests, MessageSource messages) {
         this.requests = requests;
+        this.messages = messages;
     }
 
     @PostMapping("/BecomeLec")
@@ -36,13 +40,13 @@ public class LecturerApplicationController {
         if (!hasText(fullName, 120) || !hasText(email, 254) || !email.strip().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")
                 || !hasText(phone, 30) || !DEGREES.contains(degree) || experience < 0 || experience > 80
                 || !hasText(specialization, 240) || certifications.length() > 240 || !hasText(coverLetter, 2000)) {
-            return ResponseEntity.badRequest().body("Please check the required fields and try again.");
+            return ResponseEntity.badRequest().body(message("ui.application.invalid"));
         }
         if (!confirmed) {
-            return ResponseEntity.badRequest().body("Please confirm that the information is accurate.");
+            return ResponseEntity.badRequest().body(message("ui.application.confirm"));
         }
         if (!isPdf(cv)) {
-            return ResponseEntity.badRequest().body("Choose a PDF file of up to 10 MB.");
+            return ResponseEntity.badRequest().body(message("ui.application.pdf"));
         }
         var request = new BecomeLecRequest();
         request.setFullName(fullName.strip());
@@ -54,9 +58,13 @@ public class LecturerApplicationController {
         request.setCertifications(certifications.strip());
         request.setCoverLetter(coverLetter.strip());
         if (requests.saveRequest(request, cv, user.getId())) {
-            return ResponseEntity.ok("Your application has been submitted.");
+            return ResponseEntity.ok(message("ui.application.submitted"));
         }
-        return ResponseEntity.internalServerError().body("Unable to save your application. Please try again.");
+        return ResponseEntity.internalServerError().body(message("ui.application.error"));
+    }
+
+    private String message(String key) {
+        return messages.getMessage(key, null, LocaleContextHolder.getLocale());
     }
 
     @GetMapping("/GetRequest")

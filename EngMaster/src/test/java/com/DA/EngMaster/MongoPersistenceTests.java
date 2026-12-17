@@ -170,7 +170,33 @@ class MongoPersistenceTests {
                             .content("{\"word\":\"chair\",\"meaning_vi\":\"ghế\",\"topic\":\"classroom\"}"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.item.mastered").value(true));
             mvc.perform(get("/MainUI/Notebook/Flashcards").param("status", "mastered").sessionAttr("User", learner))
-                    .andExpect(status().isOk()).andExpect(content().string(containsString("chair")));
+                    .andExpect(status().isOk()).andExpect(content().string(containsString("chair")))
+                    .andExpect(content().string(containsString("data-card-edit")));
+
+            String flashcards = notebook + "/flashcards";
+            String edit = """
+                    {"word":"armchair","meaningVi":"ghế bành","ipa":"/ˈɑːmtʃeər/","exampleEn":"Sit in the armchair."}
+                    """;
+            mvc.perform(put(flashcards + "/" + id).sessionAttr("User", other)
+                            .contentType(APPLICATION_JSON).content(edit))
+                    .andExpect(status().isNotFound());
+            mvc.perform(put(flashcards + "/" + id).sessionAttr("User", learner)
+                            .contentType(APPLICATION_JSON).content(edit))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(Long.toString(id)));
+            mvc.perform(get(notebook).sessionAttr("User", learner))
+                    .andExpect(jsonPath("$.items[0].word").value("armchair"))
+                    .andExpect(jsonPath("$.items[0].topic").value("classroom"))
+                    .andExpect(jsonPath("$.items[0].mastered").value(true));
+
+            String newCard = "{\"word\":\" Desk \",\"meaningVi\":\"bàn làm việc\"}";
+            mvc.perform(post(flashcards).contentType(APPLICATION_JSON).content(newCard))
+                    .andExpect(status().isUnauthorized());
+            var created = mvc.perform(post(flashcards).sessionAttr("User", learner)
+                            .contentType(APPLICATION_JSON).content(newCard))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsByteArray();
+            var createdId = json.readTree(created).path("id").asText();
+            assertThat(createdId).isNotEqualTo(Long.toString(id)).isNotBlank();
+            mvc.perform(delete(notebook + "/" + createdId).sessionAttr("User", learner)).andExpect(status().isOk());
             mvc.perform(delete(notebook + "/" + id).sessionAttr("User", other)).andExpect(status().isNotFound());
             mvc.perform(delete(notebook + "/" + id).sessionAttr("User", learner)).andExpect(status().isOk());
             mvc.perform(get(notebook).sessionAttr("User", learner)).andExpect(jsonPath("$.total").value(0));
@@ -258,7 +284,7 @@ class MongoPersistenceTests {
                         .andExpect(jsonPath("$.email").value(email)).andExpect(jsonPath("$.status").value("locked"))
                         .andExpect(jsonPath("$.passWord").doesNotExist()).andExpect(jsonPath("$.accessRevision").doesNotExist());
                 mvc.perform(get("/MainUI/ManageAccount").sessionAttr("User", admin))
-                        .andExpect(status().isOk()).andExpect(content().string(containsString("Unlock account")));
+                        .andExpect(status().isOk()).andExpect(content().string(containsString("Mở khóa tài khoản")));
                 mvc.perform(get("/MainUI").accept(TEXT_HTML).session(first))
                         .andExpect(redirectedUrl("/User/LogIn"));
                 assertThat(first.isInvalid()).isTrue();
@@ -299,16 +325,16 @@ class MongoPersistenceTests {
             mvc.perform(get("/GetAccounts").sessionAttr("User", learner)).andExpect(status().isForbidden());
             mvc.perform(delete("/DeleteUser/" + learner.getId())).andExpect(status().isUnauthorized());
             mvc.perform(get("/MainUI/ManageAccount").sessionAttr("User", admin))
-                    .andExpect(status().isOk()).andExpect(content().string(containsString("Account Management")))
+                    .andExpect(status().isOk()).andExpect(content().string(containsString("Quản lý tài khoản")))
                     .andExpect(content().string(containsString("pending@example.test")))
                     .andExpect(content().string(containsString("data-status=\"pending\"")))
-                    .andExpect(content().string(not(containsString("Course Management"))))
-                    .andExpect(content().string(not(containsString("Analytics"))))
-                    .andExpect(content().string(not(containsString("Settings"))));
+                    .andExpect(content().string(not(containsString("Quản lý khóa học"))))
+                    .andExpect(content().string(not(containsString("Thống kê"))))
+                    .andExpect(content().string(not(containsString("Cài đặt"))));
             mvc.perform(get("/MainUI/AdminDashboard").sessionAttr("User", admin)).andExpect(status().isOk())
-                    .andExpect(content().string(containsString("Admin tasks")));
+                    .andExpect(content().string(containsString("Tác vụ quản trị")));
             mvc.perform(get("/MainUI/AdminPage").sessionAttr("User", admin)).andExpect(status().isOk())
-                    .andExpect(content().string(containsString("Instructor Applications")));
+                    .andExpect(content().string(containsString("Hồ sơ giảng viên")));
 
             String account = """
                     {"userName":"new-lecturer","email":"new@example.test","role":"lecturer","password":"test-password"}
@@ -426,7 +452,7 @@ class MongoPersistenceTests {
             String detail = "/MainUI/ViewSessionDetail";
             String resumeLink = detail + "?courseId=" + course.getId() + "&amp;lessonId=" + lessonId;
             mvc.perform(get("/MainUI/ViewEnrolledCourse").sessionAttr("User", learner))
-                    .andExpect(status().isOk()).andExpect(content().string(containsString("Continue Learning")))
+                    .andExpect(status().isOk()).andExpect(content().string(containsString("Tiếp tục học")))
                     .andExpect(content().string(containsString(resumeLink + "\"")));
             mvc.perform(get("/MainUI/ViewEnrolledCourseDetails").param("courseId", course.getId().toString())
                             .sessionAttr("User", learner))
@@ -442,7 +468,7 @@ class MongoPersistenceTests {
                 mvc.perform(get(detail).param("courseId", course.getId().toString()).param("lessonId", lessonId)
                                 .param("skill", entry.getKey()).sessionAttr("User", learner))
                         .andExpect(status().isOk()).andExpect(content().string(containsString(entry.getValue())))
-                        .andExpect(content().string(containsString("Tiến độ Unit 1")))
+                        .andExpect(content().string(containsString("Tiến độ bài 1")))
                         .andExpect(content().string(containsString("0 / 5 nội dung")))
                         .andExpect(content().string(containsString("data-lesson-nav=\"flashcards\"")))
                         .andExpect(content().string(not(containsString("skill=speaking"))))
@@ -753,9 +779,12 @@ class MongoPersistenceTests {
             mvc.perform(get(deck).param("courseId", courseId).param("lessonId", lessonId).sessionAttr("User", enrolledLearner))
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("văn phòng")))
-                    .andExpect(content().string(containsString("1 thẻ")));
+                    .andExpect(content().string(containsString("id=\"deck-progress\"")))
+                    .andExpect(content().string(not(containsString("data-card-add"))));
             mvc.perform(get(path).param("tab", "flashcards").param("lessonId", lessonId).sessionAttr("User", lecturer))
-                    .andExpect(status().isOk()).andExpect(content().string(containsString("office")));
+                    .andExpect(status().isOk()).andExpect(content().string(containsString("office")))
+                    .andExpect(content().string(containsString("Thêm flashcard")))
+                    .andExpect(content().string(not(containsString("Mở bài"))));
             mvc.perform(get(path).param("tab", "flashcards").param("lessonId", lessonId)
                             .param("editId", Long.toString(vocabId)).sessionAttr("User", lecturer))
                     .andExpect(status().isOk()).andExpect(content().string(containsString("Mặt sau")));
@@ -786,6 +815,19 @@ class MongoPersistenceTests {
             mvc.perform(post(path).param("tab", "flashcards").param("lessonId", secondLessonId)
                             .param("editId", Long.toString(vocabId)).param("flashcardBack", "wrong unit")
                             .sessionAttr("User", lecturer)).andExpect(status().isNotFound());
+            mvc.perform(post(path).param("tab", "flashcards").param("lessonId", secondLessonId)
+                            .param("flashcardFront", "platform").sessionAttr("User", lecturer))
+                    .andExpect(status().isOk()).andExpect(content().string(containsString("Vui lòng nhập Mặt sau")));
+            mvc.perform(post(path).param("tab", "flashcards").param("lessonId", secondLessonId)
+                            .param("flashcardFront", "platform").param("flashcardBack", "sân ga")
+                            .sessionAttr("User", enrolledLearner)).andExpect(status().isForbidden());
+            saveStudio(path, "flashcards", lecturer, Map.of("lessonId", secondLessonId,
+                    "flashcardFront", "platform", "flashcardBack", "sân ga", "flashcardExample", "Wait on the platform."));
+            mvc.perform(get(deck).param("courseId", courseId).param("lessonId", secondLessonId).sessionAttr("User", enrolledLearner))
+                    .andExpect(status().isOk()).andExpect(content().string(containsString("Wait on the platform.")))
+                    .andExpect(content().string(containsString("sân ga")));
+            assertThat(sessions.findById(secondLesson).orElseThrow().getVocab())
+                    .anyMatch(word -> "platform".equals(word.getVocabulary()) && "sân ga".equals(word.getMeaning()));
             assertThat(sessions.findById(lesson.getId()).orElseThrow().getVocab().getFirst().getMeaning())
                     .isEqualTo("văn phòng");
 
@@ -1023,9 +1065,9 @@ class MongoPersistenceTests {
             String page = "/MainUI/ViewEnrolledCourse";
             mvc.perform(get(page)).andExpect(redirectedUrl("/User/LogIn"));
             mvc.perform(get(page).sessionAttr("User", first)).andExpect(status().isOk())
-                    .andExpect(content().string(containsString("My Enrolled Courses")))
+                    .andExpect(content().string(containsString("Khóa học đã đăng ký")))
                     .andExpect(content().string(containsString("50%")))
-                    .andExpect(content().string(containsString("Review Course")))
+                    .andExpect(content().string(containsString("Ôn lại khóa học")))
                     .andExpect(content().string(containsString("Travel quiz")))
                     .andExpect(content().string(containsString("courseId=102#study-tests")));
             mvc.perform(get(page).param("q", "english").param("level", "B1").param("status", "in-progress")

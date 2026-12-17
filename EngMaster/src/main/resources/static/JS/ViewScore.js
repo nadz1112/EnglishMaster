@@ -10,7 +10,7 @@ if (courseId) {
     backLink.search = new URLSearchParams({courseId});
     backLink.pathname = backLink.pathname.replace(/\/MainUI\/?$/, "/MainUI/ViewEnrolledCourseDetails");
     backLink.hash = "study-tests";
-    document.getElementById("backLabel").textContent = "Về khóa học";
+    document.getElementById("backLabel").textContent = uiText("Back to course", "Về khóa học");
 }
 
 if (resultKey) retryLink.search = new URLSearchParams({courseId, testId});
@@ -42,14 +42,14 @@ if (result) {
         const points = Number.isFinite(result.points) && result.points >= 0 && result.points <= 100
             ? result.points
             : (total ? (correct / total) * 100 : 0);
-        document.getElementById("scorePoints").textContent = new Intl.NumberFormat("vi-VN", {
+        document.getElementById("scorePoints").textContent = new Intl.NumberFormat(document.documentElement.lang, {
             maximumFractionDigits: 1
         }).format(points);
         document.getElementById("scoreRing").style.setProperty("--score-fill", `${points}%`);
         document.getElementById("totalQuestions").textContent = total;
         document.getElementById("correctAnswers").textContent = correct;
         document.getElementById("incorrectAnswers").textContent = total - correct;
-        document.getElementById("retryLabel").textContent = "Làm lại bài";
+        document.getElementById("retryLabel").textContent = uiText("Retake test", "Làm lại bài");
         document.getElementById("resultEmpty").hidden = true;
         document.getElementById("resultSummary").hidden = false;
     }

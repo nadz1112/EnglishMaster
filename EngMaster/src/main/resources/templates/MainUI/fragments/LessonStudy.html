@@ -3,10 +3,10 @@
 <body>
 <div th:fragment="vocabulary(words)" class="lesson-vocabulary" data-vocabulary>
     <div class="vocabulary-navigation" hidden data-vocabulary-navigation>
-        <button class="lesson-button" type="button" data-word-previous aria-label="Từ trước">‹</button>
-        <progress th:max="${words.size()}" value="1" aria-label="Vị trí từ đang học"></progress>
+        <button class="lesson-button" type="button" data-word-previous th:aria-label="#{ui.previous.word}">‹</button>
+        <progress th:max="${words.size()}" value="1" th:aria-label="#{ui.current.word.position}"></progress>
         <span data-word-position aria-live="polite"></span>
-        <button class="lesson-button" type="button" data-word-next aria-label="Từ tiếp theo">›</button>
+        <button class="lesson-button" type="button" data-word-next th:aria-label="#{ui.next.word}">›</button>
     </div>
     <article class="vocabulary-card" th:each="word : ${words}" data-word>
         <div class="vocabulary-word">
@@ -15,7 +15,7 @@
                 <span class="vocabulary-phonetic" th:unless="${#strings.isEmpty(word.phonetic)}" th:text="${word.phonetic}"></span>
             </div>
             <button class="lesson-button vocabulary-speak" type="button" data-pronounce hidden
-                    th:attr="data-pronounce=${word.vocabulary}" aria-label="Nghe phát âm">
+                    th:attr="data-pronounce=${word.vocabulary}" th:aria-label="#{ui.listen.to.pronunciation}">
                 <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
             </button>
         </div>
@@ -23,19 +23,19 @@
             <strong th:text="${word.meaning}"></strong>
             <p th:unless="${#strings.isEmpty(word.flashcardExample)}" th:text="${word.flashcardExample}"></p>
         </div>
-        <button class="lesson-button vocabulary-flip" type="button" data-vocabulary-flip hidden>Xem nghĩa</button>
+        <button class="lesson-button vocabulary-flip" type="button" data-vocabulary-flip hidden>[[#{ui.show.meaning}]]</button>
     </article>
     <section id="vocabulary-practice" class="lesson-study-section" data-vocabulary-practice hidden>
-        <h3><i class="fa-solid fa-list-check" aria-hidden="true"></i> Bài tập chọn nghĩa</h3>
-        <p>Chọn nghĩa đúng cho mỗi từ.</p>
+        <h3><i class="fa-solid fa-list-check" aria-hidden="true"></i> [[#{ui.choose.the.meaning}]]</h3>
+        <p>[[#{ui.choose.the.correct.meaning.for.each.word}]]</p>
         <form>
             <div data-vocabulary-questions></div>
-            <button type="submit" class="lesson-button">Kiểm tra đáp án</button>
+            <button type="submit" class="lesson-button">[[#{ui.check.answers}]]</button>
             <p role="status"></p>
         </form>
     </section>
     <section id="vocabulary-list" class="lesson-study-section">
-        <h3><i class="fa-solid fa-list-ul" aria-hidden="true"></i> Danh sách từ</h3>
+        <h3><i class="fa-solid fa-list-ul" aria-hidden="true"></i> [[#{ui.word.list}]]</h3>
         <dl class="vocabulary-list">
             <div th:each="word, index : ${words}">
                 <dt>
@@ -52,22 +52,22 @@
     <article class="grammar-topic" th:each="topic : ${topics}">
         <h3 th:text="${topic.grammarname}"></h3>
         <section class="grammar-part grammar-usage" th:unless="${#strings.isEmpty(topic.usage)}">
-            <h4><i class="fa-solid fa-bullseye" aria-hidden="true"></i> Cách dùng</h4>
+            <h4><i class="fa-solid fa-bullseye" aria-hidden="true"></i> [[#{ui.usage}]]</h4>
             <p th:text="${topic.usage}"></p>
         </section>
         <section class="grammar-part" th:unless="${#strings.isEmpty(topic.formula)}">
-            <h4><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Cấu trúc</h4>
+            <h4><i class="fa-solid fa-layer-group" aria-hidden="true"></i> [[#{ui.structure}]]</h4>
             <p class="grammar-formula" th:text="${topic.formula}"></p>
         </section>
         <section class="grammar-part" th:unless="${#strings.isEmpty(topic.example)}">
-            <h4><i class="fa-solid fa-comments" aria-hidden="true"></i> Ví dụ</h4>
+            <h4><i class="fa-solid fa-comments" aria-hidden="true"></i> [[#{ui.example}]]</h4>
             <p th:text="${topic.example}"></p>
         </section>
     </article>
     <section id="grammar-practice" class="lesson-study-section"
              th:if="${!topics.?[!#strings.isEmpty(formula)].isEmpty()}">
-        <h3><i class="fa-solid fa-list-check" aria-hidden="true"></i> Ôn tập cấu trúc</h3>
-        <p>Nhớ lại cấu trúc của mỗi chủ điểm rồi mở đáp án để đối chiếu.</p>
+        <h3><i class="fa-solid fa-list-check" aria-hidden="true"></i> [[#{ui.review.structures}]]</h3>
+        <p>[[#{ui.recall.the.structure.for.each.topic.then.reveal.the.answer}]]</p>
         <details class="lesson-text" th:each="topic : ${topics}" th:unless="${#strings.isEmpty(topic.formula)}">
             <summary th:text="${topic.grammarname}"></summary>
             <p th:text="${topic.formula}"></p>

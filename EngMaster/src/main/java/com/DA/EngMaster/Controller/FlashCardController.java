@@ -49,7 +49,9 @@ public class FlashCardController {
 
         model.addAttribute("courseId", courseId);
         model.addAttribute("lesson", lesson);
-        model.addAttribute("preview", preview && "lecturer".equals(user.getRole()));
+        boolean editingPreview = preview && "lecturer".equals(user.getRole());
+        model.addAttribute("preview", editingPreview);
+        model.addAttribute("reviewKey", editingPreview ? "" : "course:" + user.getId() + ":" + courseId + ":" + lessonId);
         model.addAttribute("cards", mongo.find(Query.query(where("sessionId").is(lessonId)).with(Sort.by("_id")), Vocab.class));
         return "MainUI/FlashCard";
     }

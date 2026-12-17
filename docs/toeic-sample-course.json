@@ -1,0 +1,650 @@
+{
+  "version": 1,
+  "course": {
+    "courseName": "TOEIC",
+    "difficulty": "medium",
+    "level": "A2",
+    "description": "Khóa học mẫu luyện TOEIC Listening & Reading qua 7 dạng bài, từ mô tả ảnh đến đọc hiểu văn bản. Học viên luyện từ vựng theo ngữ cảnh công việc, ôn ngữ pháp, làm bài tập có giải thích và hoàn thành bài kiểm tra tổng hợp. Phù hợp với người học từ A2 muốn xây nền tảng."
+  },
+  "units": [
+    {
+      "title": "Unit 1 · Part 1: Mô tả ảnh",
+      "description": "Nhận diện người, đồ vật, vị trí và hành động trong ảnh. Bài mẫu dùng mô tả khung cảnh để luyện trước khi bổ sung ảnh hoặc video.",
+      "skill": "listening",
+      "transcript": "Scene 1. Two employees are standing beside a printer. One of them is holding a stack of papers. Scene 2. Several chairs are arranged around a table. No one is sitting in the room.",
+      "words": [
+        [
+          "beside",
+          "bên cạnh",
+          "The printer is beside the door."
+        ],
+        [
+          "stack",
+          "chồng, xấp",
+          "She is holding a stack of papers."
+        ],
+        [
+          "arrange",
+          "sắp xếp",
+          "The chairs are arranged around the table."
+        ],
+        [
+          "printer",
+          "máy in",
+          "Two employees are standing beside the printer."
+        ]
+      ],
+      "grammar": [
+        "Hiện tại tiếp diễn và câu bị động",
+        "am/is/are + V-ing; am/is/are + past participle",
+        "A woman is holding a folder. The chairs are arranged around the table.",
+        "Dùng tiếp diễn để tả hành động đang xảy ra và bị động để mô tả cách đồ vật được bố trí."
+      ],
+      "questions": [
+        [
+          "In scene 1, what is one employee holding?",
+          [
+            "A jacket",
+            "A stack of papers",
+            "A laptop",
+            "A cup"
+          ],
+          1,
+          "Trong cảnh 1, một người đang cầm một xấp giấy."
+        ],
+        [
+          "How are the chairs arranged in scene 2?",
+          [
+            "Against a wall",
+            "In a line outside",
+            "Around a table",
+            "Beside a printer"
+          ],
+          2,
+          "Cụm around a table cho biết vị trí của ghế."
+        ]
+      ]
+    },
+    {
+      "title": "Unit 2 · Part 2: Hỏi và đáp",
+      "description": "Luyện chọn câu đáp tự nhiên cho câu hỏi về thời gian, địa điểm và lời đề nghị trong công việc.",
+      "skill": "listening",
+      "transcript": "One. When will the new badges be ready? Two. Could you send me the updated schedule? Three. Where should I leave this parcel?",
+      "words": [
+        [
+          "badge",
+          "thẻ đeo, thẻ ra vào",
+          "Please wear your badge in the office."
+        ],
+        [
+          "updated",
+          "đã cập nhật",
+          "I'll send the updated schedule."
+        ],
+        [
+          "schedule",
+          "lịch trình",
+          "The schedule changed this morning."
+        ],
+        [
+          "parcel",
+          "bưu kiện",
+          "Leave the parcel at reception."
+        ]
+      ],
+      "grammar": [
+        "Câu hỏi Wh- và lời nhờ",
+        "When/Where + auxiliary + subject + verb?; Could you + verb?",
+        "Could you send me the schedule?",
+        "Xác định loại thông tin được hỏi hoặc hành động được yêu cầu trước khi chọn câu đáp."
+      ],
+      "questions": [
+        [
+          "When will the new badges be ready?",
+          [
+            "By Thursday afternoon.",
+            "At the reception desk.",
+            "The badges are blue.",
+            "Two new employees."
+          ],
+          0,
+          "When hỏi thời gian, nên By Thursday afternoon là câu đáp phù hợp."
+        ],
+        [
+          "Could you send me the updated schedule?",
+          [
+            "The meeting room is upstairs.",
+            "Yes, I sent them yesterday.",
+            "At the end of the hallway.",
+            "Of course. I'll email it now."
+          ],
+          3,
+          "Câu đáp đồng ý thực hiện lời nhờ gửi lịch."
+        ],
+        [
+          "Where should I leave this parcel?",
+          [
+            "It weighs two kilos.",
+            "At the reception desk, please.",
+            "Tomorrow before nine.",
+            "By express delivery."
+          ],
+          1,
+          "Where hỏi địa điểm, nên reception desk là nơi cần tìm."
+        ]
+      ]
+    },
+    {
+      "title": "Unit 3 · Part 3: Hội thoại tại nơi làm việc",
+      "description": "Xác định lý do cuộc gọi, vấn đề được nêu và việc người nói sẽ làm tiếp theo.",
+      "skill": "listening",
+      "transcript": "Woman: Hello, this is Lily from Northgate Office Supplies. I'm calling about your delivery. Our driver had a problem with his van, so the printer won't arrive this morning. Man: Could it arrive before two? We need it for an afternoon workshop. Woman: Yes. I can send it with another driver. I'll email a tracking link in a few minutes.",
+      "words": [
+        [
+          "delivery",
+          "việc giao hàng",
+          "I'm calling about your delivery."
+        ],
+        [
+          "workshop",
+          "buổi thực hành, hội thảo",
+          "We have an afternoon workshop."
+        ],
+        [
+          "tracking link",
+          "liên kết theo dõi",
+          "I'll email a tracking link."
+        ],
+        [
+          "delay",
+          "sự chậm trễ",
+          "The delay affected the delivery."
+        ]
+      ],
+      "grammar": [
+        "Tương lai với will và won’t",
+        "subject + will/won’t + base verb",
+        "I'll email a tracking link. The printer won't arrive this morning.",
+        "Nhận diện lời hứa và sự thay đổi kế hoạch qua will hoặc won’t."
+      ],
+      "questions": [
+        [
+          "Why is Lily calling?",
+          [
+            "To order a new printer",
+            "To explain a change in delivery",
+            "To invite the man to a workshop",
+            "To ask for a tracking link"
+          ],
+          1,
+          "Lily gọi để báo máy in sẽ giao muộn hơn kế hoạch."
+        ],
+        [
+          "Why does the man need the printer before two?",
+          [
+            "The office closes at two.",
+            "Another driver needs it.",
+            "There is an afternoon workshop.",
+            "He wants to return it."
+          ],
+          2,
+          "Người đàn ông nói họ cần máy in cho buổi thực hành chiều."
+        ],
+        [
+          "What will Lily send next?",
+          [
+            "An invoice",
+            "A workshop schedule",
+            "A new address",
+            "A tracking link"
+          ],
+          3,
+          "Câu cuối nêu việc Lily sẽ gửi liên kết theo dõi."
+        ]
+      ]
+    },
+    {
+      "title": "Unit 4 · Part 4: Thông báo và lời nhắn",
+      "description": "Nghe thông báo ngắn và ghi lại thời gian, địa điểm, yêu cầu quan trọng.",
+      "skill": "listening",
+      "transcript": "Attention, staff. The safety demonstration originally scheduled for ten o'clock in Room 204 will begin at eleven in the main hall. The room change is necessary because more people registered than expected. Bring your employee badge. Anyone who cannot attend should email the training team by four o'clock today.",
+      "words": [
+        [
+          "demonstration",
+          "buổi trình diễn, hướng dẫn",
+          "The safety demonstration starts at eleven."
+        ],
+        [
+          "main hall",
+          "hội trường chính",
+          "Please go to the main hall."
+        ],
+        [
+          "register",
+          "đăng ký",
+          "More people registered than expected."
+        ],
+        [
+          "attend",
+          "tham dự",
+          "Email us if you cannot attend."
+        ]
+      ],
+      "grammar": [
+        "Giới từ chỉ thời gian và hạn chót",
+        "at + giờ; by + hạn chót",
+        "The session begins at eleven. Email us by four.",
+        "Phân biệt giờ diễn ra sự kiện với thời hạn hoàn thành yêu cầu."
+      ],
+      "questions": [
+        [
+          "When will the demonstration begin?",
+          [
+            "At ten",
+            "At eleven",
+            "At two",
+            "At four"
+          ],
+          1,
+          "Mười giờ là lịch cũ. Thời gian mới là mười một giờ."
+        ],
+        [
+          "Where will the demonstration take place?",
+          [
+            "In Room 204",
+            "In the parking area",
+            "In the main hall",
+            "At reception"
+          ],
+          2,
+          "Thông báo cho biết địa điểm mới là hội trường chính."
+        ],
+        [
+          "What should employees do if they cannot attend?",
+          [
+            "Call the main hall.",
+            "Return their badge.",
+            "Register for Room 204.",
+            "Email the training team by four."
+          ],
+          3,
+          "Câu cuối yêu cầu gửi email cho nhóm đào tạo trước bốn giờ."
+        ]
+      ]
+    },
+    {
+      "title": "Unit 5 · Part 5: Hoàn thành câu",
+      "description": "Dùng từ loại, hòa hợp chủ ngữ–động từ và liên từ để hoàn thành câu ngắn.",
+      "skill": "reading",
+      "passage": "Read each sentence and choose the word or phrase that completes it. Look at the words before and after the blank. Decide whether you need a noun, a verb, an adjective, or an adverb.",
+      "words": [
+        [
+          "quarterly",
+          "hàng quý",
+          "We prepare a quarterly report."
+        ],
+        [
+          "submit",
+          "nộp, gửi",
+          "Please submit your report on Friday."
+        ],
+        [
+          "accurate",
+          "chính xác",
+          "The figures must be accurate."
+        ],
+        [
+          "efficiently",
+          "một cách hiệu quả",
+          "The team works efficiently."
+        ]
+      ],
+      "grammar": [
+        "Từ loại và vị trí trong câu",
+        "adjective + noun; verb + adverb; plural subject + base verb",
+        "The report is accurate. The team works efficiently.",
+        "Tìm từ loại dựa trên vị trí trong câu. Xác định chủ ngữ trước khi chọn động từ."
+      ],
+      "questions": [
+        [
+          "The analysts work ___ to finish the quarterly report.",
+          [
+            "efficient",
+            "efficiency",
+            "efficiently",
+            "efficienter"
+          ],
+          2,
+          "Cần trạng từ efficiently để bổ nghĩa cho work."
+        ],
+        [
+          "The new printers ___ less paper than the old model.",
+          [
+            "uses",
+            "use",
+            "using",
+            "to use"
+          ],
+          1,
+          "Chủ ngữ printers là số nhiều nên dùng use."
+        ],
+        [
+          "Please submit the form by Friday ___ we can process your request.",
+          [
+            "instead of",
+            "as well as",
+            "even though",
+            "so that"
+          ],
+          3,
+          "So that nối mệnh đề diễn tả mục đích."
+        ]
+      ]
+    },
+    {
+      "title": "Unit 6 · Part 6: Hoàn thành đoạn văn",
+      "description": "Đọc cả câu trước và sau chỗ trống để chọn từ nối, thì và cụm từ phù hợp.",
+      "skill": "reading",
+      "passage": "To: Office staff\nSubject: Meeting-room booking\nStarting Monday, all meeting-room bookings must be made online. This change will make it easier to see which rooms are [1]. To book a room, select a date and enter the number of guests. [2], check the equipment list before you confirm. If your plans change, please [3] the booking so another team can use the room.",
+      "words": [
+        [
+          "booking",
+          "việc đặt chỗ",
+          "Make your booking online."
+        ],
+        [
+          "available",
+          "còn trống, có sẵn",
+          "Room B is available after lunch."
+        ],
+        [
+          "equipment",
+          "thiết bị",
+          "Check the equipment list."
+        ],
+        [
+          "cancel",
+          "hủy",
+          "Please cancel the booking if you cannot attend."
+        ]
+      ],
+      "grammar": [
+        "Trình tự thao tác trong hướng dẫn",
+        "First / Then / Finally + imperative",
+        "First, choose a time. Then, confirm the booking.",
+        "Từ nối theo trình tự giúp xác định một thao tác đứng trước hay sau thao tác khác."
+      ],
+      "questions": [
+        [
+          "Choose the best word for [1].",
+          [
+            "available",
+            "availablely",
+            "availability",
+            "avail"
+          ],
+          0,
+          "Sau are cần tính từ available để mô tả phòng còn trống."
+        ],
+        [
+          "Choose the best connector for [2].",
+          [
+            "Otherwise",
+            "Although",
+            "Then",
+            "Despite"
+          ],
+          2,
+          "Then diễn tả bước tiếp theo sau khi chọn ngày và nhập số khách."
+        ],
+        [
+          "Choose the best verb for [3].",
+          [
+            "print",
+            "cancel",
+            "repeat",
+            "deliver"
+          ],
+          1,
+          "Cancel phù hợp vì việc hủy đặt chỗ giúp nhóm khác sử dụng phòng."
+        ]
+      ]
+    },
+    {
+      "title": "Unit 7 · Part 7: Đọc hiểu email và thông báo",
+      "description": "Đối chiếu email với thông báo để tìm thông tin, suy ra hành động tiếp theo và phân biệt các chính sách.",
+      "skill": "reading",
+      "passage": "Email from Mina: Our design team will visit the Harbor Training Center on June 18. The first session starts at 9:30 a.m. Please arrive by 9:15 and bring a laptop. Send your lunch preference to me by June 14.\n\nNotice from the training center: Visitors should check in at the north entrance. Lockers are available at no charge. Parking next to the north entrance is reserved for staff. Visitor parking is behind the main building.",
+      "words": [
+        [
+          "check in",
+          "làm thủ tục vào",
+          "Visitors must check in at the north entrance."
+        ],
+        [
+          "preference",
+          "lựa chọn ưu tiên",
+          "Send your lunch preference by Friday."
+        ],
+        [
+          "reserved",
+          "được dành riêng",
+          "This parking space is reserved for staff."
+        ],
+        [
+          "at no charge",
+          "miễn phí",
+          "Lockers are available at no charge."
+        ]
+      ],
+      "grammar": [
+        "Mệnh lệnh và lời khuyên trong thông báo",
+        "Please + verb; subject + should + verb",
+        "Please arrive by 9:15. Visitors should check in at the north entrance.",
+        "Tách yêu cầu của người tổ chức khỏi quy định chung của địa điểm."
+      ],
+      "questions": [
+        [
+          "What must team members bring?",
+          [
+            "A laptop",
+            "A printed lunch menu",
+            "A locker key",
+            "A parking permit"
+          ],
+          0,
+          "Email yêu cầu mang theo máy tính xách tay."
+        ],
+        [
+          "Where should a visitor park?",
+          [
+            "At the north entrance",
+            "Beside the staff lockers",
+            "In front of the main building",
+            "Behind the main building"
+          ],
+          3,
+          "Thông báo dành khu gần cổng bắc cho nhân viên và chỉ khách đến phía sau tòa nhà."
+        ],
+        [
+          "Why should team members arrive by 9:15?",
+          [
+            "The center closes at 9:30.",
+            "The first session starts fifteen minutes later.",
+            "Lunch orders close at 9:30.",
+            "Visitor parking opens at 9:30."
+          ],
+          1,
+          "Giờ bắt đầu là 9:30, tức 15 phút sau giờ yêu cầu có mặt."
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "title": "Bài kiểm tra tổng hợp TOEIC mẫu",
+      "questions": [
+        [
+          "A mechanic is ___ a bicycle beside the shop.",
+          [
+            "repair",
+            "repaired",
+            "repairing",
+            "repairs"
+          ],
+          2
+        ],
+        [
+          "Choose the best response: When does the orientation begin?",
+          [
+            "In Conference Room B.",
+            "At nine tomorrow.",
+            "Three new employees.",
+            "For the marketing team."
+          ],
+          1
+        ],
+        [
+          "Choose the best response: Could you reserve a table for four?",
+          [
+            "At the end of the road.",
+            "It has four seats.",
+            "The tables are wooden.",
+            "Certainly. What time?"
+          ],
+          3
+        ],
+        [
+          "Our office will ___ closed on Monday.",
+          [
+            "be",
+            "being",
+            "been",
+            "is"
+          ],
+          0
+        ],
+        [
+          "The delivery arrived ___ than we expected.",
+          [
+            "late",
+            "later",
+            "latest",
+            "lately"
+          ],
+          1
+        ],
+        [
+          "The training material is available ___ no charge.",
+          [
+            "in",
+            "on",
+            "for",
+            "at"
+          ],
+          3
+        ],
+        [
+          "We are looking for a candidate who can work ___.",
+          [
+            "independent",
+            "independence",
+            "independently",
+            "independents"
+          ],
+          2
+        ],
+        [
+          "Neither of the rooms ___ free this morning.",
+          [
+            "is",
+            "were being",
+            "has been to",
+            "are have"
+          ],
+          0
+        ],
+        [
+          "Please submit your expense report ___ Friday.",
+          [
+            "among",
+            "over",
+            "by",
+            "inside"
+          ],
+          2
+        ],
+        [
+          "The meeting was moved online ___ several participants were traveling.",
+          [
+            "during",
+            "because",
+            "instead of",
+            "despite of"
+          ],
+          1
+        ],
+        [
+          "The IT team will update the network after 6 p.m. Please save your work and sign out by 5:45 p.m. What should staff do?",
+          [
+            "Turn on a new computer.",
+            "Contact the visitors.",
+            "Attend an IT meeting.",
+            "Save their work and sign out."
+          ],
+          3
+        ],
+        [
+          "Parking near the front door is reserved for delivery vans. Visitors should park on Oak Street. Where should visitors park?",
+          [
+            "On Oak Street",
+            "By the front door",
+            "In the delivery area",
+            "At the north gate"
+          ],
+          0
+        ],
+        [
+          "The event starts at 2 p.m. Registration closes at noon. What must happen before noon?",
+          [
+            "The event must end.",
+            "Attendees must register.",
+            "The staff must leave.",
+            "The speakers must arrive."
+          ],
+          1
+        ],
+        [
+          "A listing says: The room is available Tuesday and Thursday, but Thursday is already reserved. Which day can you book?",
+          [
+            "Monday",
+            "Friday",
+            "Tuesday",
+            "Thursday"
+          ],
+          2
+        ],
+        [
+          "Message: I can't attend the morning session, so I have booked the afternoon session instead. What did the writer do?",
+          [
+            "Requested a refund",
+            "Moved the morning session for everyone",
+            "Canceled both sessions",
+            "Booked a later session"
+          ],
+          3
+        ],
+        [
+          "The printer was fixed yesterday. ___, it stopped working again this morning.",
+          [
+            "However",
+            "Because",
+            "During",
+            "Before"
+          ],
+          0
+        ]
+      ]
+    }
+  ]
+}

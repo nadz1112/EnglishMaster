@@ -35,7 +35,10 @@ function getTestData() {
 function updateProgress() {
     const answeredCount = Object.keys(userAnswers).length;
     progress.value = answeredCount;
-    progressText.textContent = `${answeredCount}/${questions.length} câu đã trả lời`;
+    progressText.textContent = uiText(
+        `${answeredCount}/${questions.length} questions answered`,
+        `${answeredCount}/${questions.length} câu đã trả lời`
+    );
     questions.forEach((question, index) => {
         const button = questionButtons.children[index];
         const answered = Object.hasOwn(userAnswers, question.id);
@@ -45,7 +48,8 @@ function updateProgress() {
         } else {
             button.removeAttribute("aria-current");
         }
-        button.setAttribute("aria-label", `Câu ${index + 1}, ${answered ? "đã trả lời" : "chưa trả lời"}`);
+        const answerState = answered ? uiText("answered", "đã trả lời") : uiText("unanswered", "chưa trả lời");
+        button.setAttribute("aria-label", `${uiText("Question", "Câu")} ${index + 1}, ${answerState}`);
     });
 }
 
@@ -103,7 +107,7 @@ function showQuestion(index, moveFocus = false) {
 function setSubmitting(value) {
     submitting = value;
     submitButton.disabled = value;
-    submitLabel.textContent = value ? "Đang nộp bài…" : "Nộp bài";
+    submitLabel.textContent = value ? uiText("Submitting…", "Đang nộp bài…") : uiText("Submit", "Nộp bài");
     questionBody.querySelectorAll("input").forEach(input => {
         input.disabled = value || expired;
     });
@@ -118,7 +122,7 @@ async function submitTest() {
     if (submitting || !testData?.id || !courseId) return;
 
     setSubmitting(true);
-    showSubmissionMessage(expired ? "Đã hết thời gian làm bài." : "");
+    showSubmissionMessage(expired ? uiText("Time is up.", "Đã hết thời gian làm bài.") : "");
     try {
         const response = await fetch(`/MainUI/courses/${courseId}/tests/${testData.id}/submit`, {
             method: "POST",
@@ -133,8 +137,8 @@ async function submitTest() {
         window.location.href = "/MainUI/ViewScore?" + new URLSearchParams({courseId, testId: testData.id});
     } catch {
         showSubmissionMessage(expired
-            ? "Đã hết thời gian. Chưa nộp được bài kiểm tra. Hãy thử lại."
-            : "Chưa nộp được bài kiểm tra. Hãy thử lại.");
+            ? uiText("Time is up. The test could not be submitted. Try again.", "Đã hết thời gian. Chưa nộp được bài kiểm tra. Hãy thử lại.")
+            : uiText("The test could not be submitted. Try again.", "Chưa nộp được bài kiểm tra. Hãy thử lại."));
         setSubmitting(false);
     }
 }
@@ -191,8 +195,11 @@ submitButton.addEventListener("click", () => {
     }
     const remaining = questions.length - Object.keys(userAnswers).length;
     document.getElementById("submitSummary").textContent = remaining
-        ? `Bạn còn ${remaining} câu chưa trả lời. Bạn có muốn nộp bài ngay không?`
-        : "Bạn đã trả lời tất cả các câu hỏi. Sau khi nộp, bạn sẽ được chuyển đến trang kết quả.";
+        ? uiText(
+            `You have ${remaining} unanswered questions. Submit now?`,
+            `Bạn còn ${remaining} câu chưa trả lời. Bạn có muốn nộp bài ngay không?`
+        )
+        : uiText("You answered every question. Submit to see your results.", "Bạn đã trả lời tất cả các câu hỏi. Sau khi nộp, bạn sẽ được chuyển đến trang kết quả.");
     submitDialog.showModal();
 });
 

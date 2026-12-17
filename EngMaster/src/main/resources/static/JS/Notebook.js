@@ -1,4 +1,3 @@
-let currentItems = [];
 let latestLoad = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -7,19 +6,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const statusFilter = document.getElementById("status-filter");
     const flashcardBtn = document.getElementById("flashcard-btn");
 
-    searchInput.addEventListener("input", loadNotebook);
-    topicFilter.addEventListener("change", loadNotebook);
-    statusFilter.addEventListener("change", loadNotebook);
-
-    flashcardBtn.addEventListener("click", () => {
-        if (!currentItems.length) return;
+    const flashcardsUrl = new URL(flashcardBtn.href);
+    function refreshNotebook() {
         const filters = new URLSearchParams({
             q: searchInput.value.trim(), topic: topicFilter.value, status: statusFilter.value
         });
-        window.location.href = flashcardBtn.dataset.url + "?" + filters;
-    });
+        flashcardsUrl.search = filters.toString();
+        flashcardBtn.href = flashcardsUrl.href;
+        loadNotebook();
+    }
+    searchInput.addEventListener("input", refreshNotebook);
+    topicFilter.addEventListener("change", refreshNotebook);
+    statusFilter.addEventListener("change", refreshNotebook);
 
-    loadNotebook();
+    refreshNotebook();
 });
 
 async function loadNotebook() {
@@ -39,23 +39,22 @@ async function loadNotebook() {
         document.getElementById("stat-learning").textContent = data.learningCount ?? 0;
         document.getElementById("stat-mastered").textContent = data.masteredCount ?? 0;
 
-        currentItems = data.items || [];
-        document.getElementById("flashcard-btn").disabled = !currentItems.length;
+        const items = data.items || [];
         const empty = document.getElementById("notebook-empty");
-        empty.hidden = currentItems.length > 0;
+        empty.hidden = items.length > 0;
         if (!empty.hidden) {
             const hasWords = Number(data.total) > 0;
             document.getElementById("notebook-empty-title").textContent = hasWords
-                ? "Không tìm thấy từ phù hợp" : "Bạn chưa lưu từ nào";
+                ? uiText("No matching words", "Không tìm thấy từ phù hợp") : uiText("You have no saved words", "Bạn chưa lưu từ nào");
             document.getElementById("notebook-empty-hint").textContent = hasWords
-                ? "Thử từ khóa khác hoặc điều chỉnh bộ lọc."
-                : "Nhận diện đồ vật trong ảnh để thêm từ mới vào sổ tay.";
+                ? uiText("Try another search or adjust the filters.", "Thử từ khóa khác hoặc điều chỉnh bộ lọc.")
+                : uiText("Recognize objects in photos to add words to your notebook.", "Nhận diện đồ vật trong ảnh để thêm từ mới vào sổ tay.");
             document.getElementById("notebook-detect-link").hidden = hasWords;
         }
         document.getElementById("notebook-status").hidden = true;
-        renderNotebook(currentItems);
+        renderNotebook(items);
     } catch {
-        if (load === latestLoad) showNotebookError("Không tải được sổ tay. Hãy tải lại trang để thử lại.");
+        if (load === latestLoad) showNotebookError(uiText("Could not load the notebook. Reload the page to try again.", "Không tải được sổ tay. Hãy tải lại trang để thử lại."));
     }
 }
 
@@ -69,8 +68,10 @@ function renderNotebook(items) {
         const mastered = Boolean(item.mastered);
         card.classList.toggle("mastered", mastered);
         card.querySelector(".nb-word").textContent = item.word ?? "";
-        card.querySelector(".nb-pos").textContent = item.partOfSpeech || "noun";
-        card.querySelector(".nb-topic").textContent = item.topicLabel || item.topic || "Khác";
+        const partOfSpeech = card.querySelector(".nb-pos");
+        partOfSpeech.textContent = item.partOfSpeech ?? "";
+        partOfSpeech.hidden = !item.partOfSpeech;
+        card.querySelector(".nb-topic").textContent = item.topicLabel || item.topic || uiText("Other", "Khác");
         card.querySelector(".nb-ipa").textContent = item.ipa || "";
         card.querySelector(".nb-meaning").textContent = item.meaningVi || "";
         if (item.exampleEn || item.exampleVi) {
@@ -84,7 +85,7 @@ function renderNotebook(items) {
         const toggle = card.querySelector(".toggle");
         toggle.classList.toggle("done", mastered);
         toggle.setAttribute("aria-pressed", String(mastered));
-        toggle.textContent = mastered ? "Đã thuộc" : "Đánh dấu thuộc";
+        toggle.textContent = mastered ? uiText("Mastered", "Đã thuộc") : uiText("Mark as mastered", "Đánh dấu thuộc");
         toggle.addEventListener("click", () => toggleWord(item.id, !mastered, toggle));
         card.querySelector(".del").addEventListener("click", () => deleteWord(item.id));
         grid.appendChild(card);
@@ -105,7 +106,7 @@ async function toggleWord(id, mastered, button) {
 }
 
 async function deleteWord(id) {
-    if (!confirm("Xóa từ vựng này khỏi sổ tay?")) return;
+    if (!confirm(uiText("Remove this word from the notebook?", "Xóa từ vựng này khỏi sổ tay?"))) return;
     await updateNotebook(`/MainUI/api/notebook/${id}`, { method: "DELETE" });
 }
 
@@ -115,7 +116,7 @@ async function updateNotebook(url, options) {
         if (!res.ok) throw new Error("Could not update notebook");
         await loadNotebook();
     } catch {
-        showNotebookError("Không cập nhật được sổ tay. Hãy thử lại.");
+        showNotebookError(uiText("Could not update the notebook. Try again.", "Không cập nhật được sổ tay. Hãy thử lại."));
     }
 }
 

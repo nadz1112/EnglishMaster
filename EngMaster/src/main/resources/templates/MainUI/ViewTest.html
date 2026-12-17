@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <th:block th:replace="~{MainUI/fragments/Language :: assets}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${activeTest != null ? activeTest.name() + ' · MasterEnglish' : 'Bài kiểm tra · MasterEnglish'}">Bài kiểm tra · MasterEnglish</title>
+    <title th:text="${activeTest != null ? activeTest.name() + ' · MasterEnglish' : #messages.msg('ui.test.masterenglish')}">Bài kiểm tra · MasterEnglish</title>
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/DashboardIcons.css}">
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/ViewTest.css}">
@@ -15,15 +16,16 @@
 </head>
 <body>
 <header class="test-header">
-    <nav class="test-header-inner test-width" aria-label="Điều hướng bài kiểm tra">
+    <nav class="test-header-inner test-width" th:aria-label="#{ui.test.navigation}">
         <a th:href="${activeCourseId != null} ? @{/MainUI/ViewEnrolledCourseDetails(courseId=${activeCourseId})} : @{/MainUI}">
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-            <span>Về khóa học</span>
+            <span>[[#{ui.back.to.course}]]</span>
         </a>
         <a th:href="@{/MainUI/Logout}">
-            <span>Đăng xuất</span>
+            <span>[[#{dashboard.logout}]]</span>
             <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
         </a>
+        <a th:replace="~{MainUI/fragments/Language :: switcher}"></a>
     </nav>
 </header>
 
@@ -31,8 +33,8 @@
     <div class="test-intro">
         <div class="test-emblem" aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></div>
         <div>
-            <p>Bài kiểm tra</p>
-            <h1 id="testName" th:text="${activeTest != null ? activeTest.name() : 'Bài kiểm tra tiếng Anh'}">Bài kiểm tra tiếng Anh</h1>
+            <p>[[#{ui.tests}]]</p>
+            <h1 id="testName" th:text="${activeTest != null ? activeTest.name() : #messages.msg('ui.english.test')}">Bài kiểm tra tiếng Anh</h1>
         </div>
     </div>
 
@@ -40,46 +42,46 @@
         <section class="test-timer" aria-labelledby="timerTitle">
             <div class="timer-icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></div>
             <div>
-                <h2 id="timerTitle">Thời gian còn lại</h2>
+                <h2 id="timerTitle">[[#{ui.time.remaining}]]</h2>
                 <p id="timer" role="timer">–:–</p>
             </div>
         </section>
 
         <section class="test-card question-card" aria-labelledby="currentQuestionTitle">
             <div class="question-heading">
-                <h2 id="currentQuestionTitle">Câu hỏi</h2>
-                <span id="questionType" class="question-type" hidden>Trắc nghiệm</span>
+                <h2 id="currentQuestionTitle">[[#{ui.questions}]]</h2>
+                <span id="questionType" class="question-type" hidden>[[#{ui.multiple.choice}]]</span>
             </div>
             <div class="question-body" id="questionBody">
-                <p class="test-empty">Không có câu hỏi cho bài kiểm tra này.</p>
+                <p class="test-empty">[[#{ui.there.are.no.questions.in.this.test}]]</p>
             </div>
             <div class="question-actions">
                 <button class="test-button secondary-button" id="prevQuestionBtn" type="button" disabled>
-                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Câu trước
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> [[#{ui.previous.question}]]
                 </button>
                 <button class="test-button secondary-button" id="nextQuestionBtn" type="button" disabled>
-                    Câu tiếp <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    [[#{ui.next.question}]] <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </button>
             </div>
         </section>
 
         <section class="test-card test-overview" aria-labelledby="overviewTitle">
-            <h2 id="overviewTitle">Tiến độ làm bài</h2>
-            <p id="progressText" class="progress-text">0/0 câu đã trả lời</p>
-            <progress id="testProgress" value="0" max="1" aria-label="Tiến độ trả lời"></progress>
+            <h2 id="overviewTitle">[[#{ui.test.progress}]]</h2>
+            <p id="progressText" class="progress-text">[[#{ui.0.0.questions.answered}]]</p>
+            <progress id="testProgress" value="0" max="1" th:aria-label="#{ui.answer.progress}"></progress>
 
-            <nav class="question-navigation" aria-label="Chuyển đến câu hỏi">
+            <nav class="question-navigation" th:aria-label="#{ui.jump.to.question}">
                 <div class="question-grid" id="questionButtons"></div>
                 <ul class="question-legend" aria-hidden="true">
-                    <li><span class="legend-dot current-dot"></span> Đang xem</li>
-                    <li><span class="legend-dot answered-dot"></span> Đã trả lời</li>
-                    <li><span class="legend-dot"></span> Chưa trả lời</li>
+                    <li><span class="legend-dot current-dot"></span> [[#{ui.current}]]</li>
+                    <li><span class="legend-dot answered-dot"></span> [[#{ui.answered}]]</li>
+                    <li><span class="legend-dot"></span> [[#{ui.unanswered}]]</li>
                 </ul>
             </nav>
             <p class="submission-message" id="submissionMessage" role="status" hidden></p>
             <button class="test-button primary-button submit-button" id="submitTest" type="button" disabled>
                 <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-                <span id="submitLabel">Nộp bài</span>
+                <span id="submitLabel">[[#{ui.submit}]]</span>
             </button>
         </section>
     </div>
@@ -87,11 +89,11 @@
 
 <dialog class="submit-dialog" id="submitDialog" aria-labelledby="submitTitle" aria-describedby="submitSummary">
     <form method="dialog">
-        <h2 id="submitTitle">Nộp bài kiểm tra?</h2>
+        <h2 id="submitTitle">[[#{ui.submit.the.test}]]</h2>
         <p id="submitSummary"></p>
         <div class="dialog-actions">
-            <button class="test-button secondary-button" value="cancel" autofocus>Làm tiếp</button>
-            <button class="test-button primary-button" value="confirm">Nộp bài</button>
+            <button class="test-button secondary-button" value="cancel" autofocus>[[#{ui.keep.working}]]</button>
+            <button class="test-button primary-button" value="confirm">[[#{ui.submit}]]</button>
         </div>
     </form>
 </dialog>

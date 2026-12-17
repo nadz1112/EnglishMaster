@@ -1,33 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Learner Dashboard | MasterEnglish</title>
+    <title th:text="#{dashboard.learner.title} + ' | MasterEnglish'">Learner Dashboard | MasterEnglish</title>
     <th:block th:replace="~{MainUI/fragments/Dashboard :: assets}"></th:block>
 </head>
 <body>
 <div class="teacher-layout">
     <aside class="teacher-sidebar" id="teacher-sidebar">
         <a th:replace="~{MainUI/fragments/Dashboard :: brand}"></a>
-        <nav class="teacher-nav" aria-label="Learning navigation">
+        <nav class="teacher-nav" th:aria-label="#{dashboard.learner.nav}">
             <a class="is-active" th:href="@{/MainUI}" aria-current="page">
-                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Dashboard
+                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i><span th:text="#{dashboard.nav.dashboard}">Dashboard</span>
             </a>
             <a th:if="${learner}" th:href="@{/MainUI/ViewEnrolledCourse}">
-                <i class="fa-solid fa-book-open" aria-hidden="true"></i>My Courses
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i><span th:text="#{dashboard.courses.mine}">My Courses</span>
             </a>
             <a th:if="${learner}" th:href="@{/MainUI/ViewCourse}">
-                <i class="fa-solid fa-compass" aria-hidden="true"></i>Explore Courses
+                <i class="fa-solid fa-compass" aria-hidden="true"></i><span th:text="#{dashboard.learner.explore}">Explore Courses</span>
             </a>
             <a th:if="${learner}" th:href="@{/MainUI/ViewCourse(saved=true)}">
-                <i class="fa-solid fa-bookmark" aria-hidden="true"></i>Saved
+                <i class="fa-solid fa-bookmark" aria-hidden="true"></i><span th:text="#{dashboard.learner.saved}">Saved</span>
             </a>
             <button type="button" data-dialog="account-dialog">
-                <i class="fa-solid fa-gear" aria-hidden="true"></i>Settings
+                <i class="fa-solid fa-gear" aria-hidden="true"></i><span th:text="#{dashboard.settings}">Settings</span>
             </button>
             <a class="teacher-logout" th:href="@{/MainUI/Logout}">
-                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>Log Out
+                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span th:text="#{dashboard.logout}">Log Out</span>
             </a>
         </nav>
     </aside>
@@ -35,51 +35,51 @@
     <div class="teacher-workspace">
         <header th:replace="~{MainUI/fragments/Dashboard :: toolbar(${!learningOverview.recent().isEmpty()})}"></header>
         <main class="teacher-main">
-            <section th:replace="~{MainUI/fragments/Dashboard :: welcome('Continue your courses and build your English skills.')}"></section>
-            <section class="teacher-features" aria-label="Learning tools">
+            <section th:replace="~{MainUI/fragments/Dashboard :: welcome(#{dashboard.learner.welcome})}"></section>
+            <section class="teacher-features" th:aria-label="#{dashboard.learner.tools}">
                 <th:block th:replace="~{MainUI/fragments/Dashboard :: tools}"></th:block>
                 <th:block th:if="${learner}">
-                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ViewCourse},'fa-compass','tone-orange','Join a Course','Explore courses by level and find your next course.')}"></a>
-                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ViewEnrolledCourse},'fa-circle-play','tone-teal','My Courses','Resume lessons and review your progress.')}"></a>
-                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ImageDetection},'fa-camera','tone-green','Nhận diện đồ vật','Tải ảnh lên để học từ vựng theo ngữ cảnh.')}"></a>
-                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/Notebook},'fa-book-open','tone-purple','Sổ tay từ vựng','Lưu từ đã nhận diện và ôn tập bằng flashcards.')}"></a>
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ViewCourse},'fa-compass','tone-orange',#{dashboard.learner.join},#{dashboard.learner.join.desc})}"></a>
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ViewEnrolledCourse},'fa-circle-play','tone-teal',#{dashboard.courses.mine},#{dashboard.learner.courses.desc})}"></a>
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ImageDetection},'fa-camera','tone-green',#{dashboard.learner.detect},#{dashboard.learner.detect.desc})}"></a>
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/Notebook},'fa-book-open','tone-purple',#{dashboard.learner.notebook},#{dashboard.learner.notebook.desc})}"></a>
                 </th:block>
-                <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ChatAI},'fa-comments','tone-indigo','Chat With AI','Practise English and ask your AI Tutor questions.')}"></a>
+                <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/ChatAI},'fa-comments','tone-indigo',#{dashboard.chat},#{dashboard.learner.chat.desc})}"></a>
                 <th:block th:if="${learner}">
-                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/FormLec},'fa-graduation-cap','tone-blue','Become a Lecturer','Apply to teach courses on MasterEnglish.')}"></a>
+                    <a th:replace="~{MainUI/fragments/Dashboard :: tool(@{/MainUI/FormLec},'fa-graduation-cap','tone-blue',#{dashboard.learner.become},#{dashboard.learner.become.desc})}"></a>
                 </th:block>
-                <p class="feature-empty" id="feature-empty" role="status" hidden>No features match your search.</p>
+                <p class="feature-empty" id="feature-empty" role="status" hidden th:text="#{dashboard.search.empty}">No features match your search.</p>
             </section>
 
             <div class="teacher-insights" th:if="${learner}">
                 <section class="teacher-panel" id="overview" aria-labelledby="overview-title">
                     <div class="panel-heading">
-                        <h2 id="overview-title"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Quick Overview</h2>
+                        <h2 id="overview-title"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span th:text="#{dashboard.overview}">Quick Overview</span></h2>
                     </div>
                     <div class="overview-metrics">
                         <a class="metric" th:href="@{/MainUI/ViewEnrolledCourse}">
                             <span class="metric-icon tone-blue"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
-                            <span><strong th:text="${learningOverview.courseCount()}">0</strong><span>My Courses</span></span>
+                            <span><strong th:text="${learningOverview.courseCount()}">0</strong><span th:text="#{dashboard.courses.mine}">My Courses</span></span>
                         </a>
                         <div class="metric">
                             <span class="metric-icon tone-purple"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></span>
-                            <span><strong th:text="${learningOverview.completedLessons()}">0</strong><span>Lessons Completed</span></span>
+                            <span><strong th:text="${learningOverview.completedLessons()}">0</strong><span th:text="#{dashboard.learner.lessons}">Lessons Completed</span></span>
                         </div>
                         <div class="metric">
                             <span class="metric-icon tone-orange"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
-                            <span><strong th:text="${learningOverview.completedTests()}">0</strong><span>Tests Submitted</span></span>
+                            <span><strong th:text="${learningOverview.completedTests()}">0</strong><span th:text="#{dashboard.learner.tests}">Tests Submitted</span></span>
                         </div>
                         <div class="metric">
                             <span class="metric-icon tone-green"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
-                            <span><strong th:text="${learningOverview.completionRate() == null ? '—' : learningOverview.completionRate() + '%'}">—</strong><span>Overall Progress</span></span>
+                            <span><strong th:text="${learningOverview.completionRate() == null ? '—' : learningOverview.completionRate() + '%'}">—</strong><span th:text="#{dashboard.learner.progress}">Overall Progress</span></span>
                         </div>
                     </div>
                 </section>
                 <section class="teacher-panel activity-panel" aria-labelledby="activity-title">
                     <div class="panel-heading">
-                        <h2 id="activity-title"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i>Recent Courses</h2>
+                        <h2 id="activity-title"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span th:text="#{dashboard.learner.recent}">Recent Courses</span></h2>
                         <button class="text-button" type="button" data-dialog="activity-dialog" th:if="${!learningOverview.recent().isEmpty()}">
-                            View All <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.view.all}">View All</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </button>
                     </div>
                     <th:block th:replace="~{:: recentCourses(3)}"></th:block>
@@ -90,16 +90,16 @@
 </div>
 
 <dialog class="teacher-dialog" id="activity-dialog" aria-labelledby="recent-activity-title">
-    <div class="dialog-heading"><h2 id="recent-activity-title">Recent Courses</h2><form method="dialog"><button class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form></div>
+    <div class="dialog-heading"><h2 id="recent-activity-title" th:text="#{dashboard.learner.recent}">Recent Courses</h2><form method="dialog"><button class="icon-button" th:aria-label="#{dashboard.close}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form></div>
     <th:block th:replace="~{:: recentCourses(12)}"></th:block>
 </dialog>
 
-<dialog th:replace="~{MainUI/fragments/Dashboard :: account(${learner ? 'Learner' : user.role})}"></dialog>
+<dialog th:replace="~{MainUI/fragments/Dashboard :: account(${learner} ? #{dashboard.role.learner} : ${user.role})}"></dialog>
 <th:block th:replace="~{MainUI/fragments/Vocabulary :: lookup}"></th:block>
 
 <th:block th:remove="all">
     <th:block th:fragment="recentCourses(limit)">
-        <p class="empty-message" th:if="${learningOverview.recent().isEmpty()}">Your recent courses will appear here.</p>
+        <p class="empty-message" th:if="${learningOverview.recent().isEmpty()}" th:text="#{dashboard.learner.recent.empty}">Your recent courses will appear here.</p>
         <ul class="activity-list learning-activity" th:unless="${learningOverview.recent().isEmpty()}">
             <th:block th:each="entry, item : ${learningOverview.recent()}">
                 <li th:if="${item.index < limit}">

@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<section th:fragment="applications" class="admin-panel admin-data" aria-label="Instructor applications"
+<section th:fragment="applications" class="admin-panel admin-data" th:aria-label="#{ui.instructor.applications.2}"
          th:attr="data-applications-url=@{/GetRequest},data-accept-url=@{/AcceptRequest},data-decline-url=@{/DeleteRequest}">
-    <h2 class="admin-panel-title">Instructor Applications</h2>
+    <h2 class="admin-panel-title">[[#{ui.instructor.applications}]]</h2>
     <div class="admin-table-wrap">
         <table class="admin-table approval-table">
-            <thead><tr><th scope="col">Name</th><th scope="col">Email / Phone</th><th scope="col">Education</th>
-                <th scope="col">Experience</th><th scope="col">Specialization</th><th scope="col">Actions</th></tr></thead>
+            <thead><tr><th scope="col">[[#{ui.name}]]</th><th scope="col">[[#{ui.email.phone}]]</th><th scope="col">[[#{ui.education}]]</th>
+                <th scope="col">[[#{ui.experience}]]</th><th scope="col">[[#{ui.specialization}]]</th><th scope="col">[[#{ui.actions}]]</th></tr></thead>
             <tbody id="applications-table"></tbody>
         </table>
     </div>
-    <p class="admin-empty" data-application-status role="status">Loading applications…</p>
+    <p class="admin-empty" data-application-status role="status">[[#{ui.loading.applications}]]</p>
     <dialog class="admin-dialog" data-application-dialog aria-labelledby="application-dialog-title">
-        <header><h2 id="application-dialog-title">Application Details</h2><button class="admin-icon" type="button" data-dialog-close aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+        <header><h2 id="application-dialog-title">[[#{ui.application.details}]]</h2><button class="admin-icon" type="button" data-dialog-close th:aria-label="#{dashboard.close}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
         <dl data-application-details></dl>
-        <button type="button" class="admin-primary" data-download-cv><i class="fa-solid fa-file-lines" aria-hidden="true"></i>Download CV</button>
+        <button type="button" class="admin-primary" data-download-cv><i class="fa-solid fa-file-lines" aria-hidden="true"></i>[[#{ui.download.cv}]]</button>
     </dialog>
 </section>
 </body>

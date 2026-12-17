@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <th:block th:replace="~{MainUI/fragments/Language :: assets}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Apply to Become a Lecturer · MasterEnglish</title>
+    <title>[[#{ui.apply.to.become.a.lecturer.masterenglish}]]</title>
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/DashboardIcons.css}">
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/LearningTheme.css}">
     <link rel="stylesheet" th:href="@{/CSS/MainUiCSS/TeacherDashboard.css}">
@@ -15,19 +16,19 @@
 <div class="teacher-layout lecturer-application">
     <aside class="teacher-sidebar" id="teacher-sidebar">
         <a th:replace="~{MainUI/fragments/Dashboard :: brand}"></a>
-        <nav class="teacher-nav" aria-label="Learning navigation">
-            <a th:href="@{/MainUI}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Dashboard</a>
-            <a th:href="@{/MainUI/ViewEnrolledCourse}"><i class="fa-solid fa-book-open" aria-hidden="true"></i>My Courses</a>
-            <a th:href="@{/MainUI/ViewCourse}"><i class="fa-solid fa-compass" aria-hidden="true"></i>Explore Courses</a>
-            <a th:href="@{/MainUI/ViewCourse(saved=true)}"><i class="fa-solid fa-bookmark" aria-hidden="true"></i>Saved</a>
-            <a class="is-active" aria-current="page" th:href="@{/MainUI/FormLec}"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>Become a Lecturer</a>
-            <button type="button" data-dialog="account-dialog"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</button>
-            <a class="teacher-logout" th:href="@{/MainUI/Logout}"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>Log Out</a>
+        <nav class="teacher-nav" th:aria-label="#{dashboard.learner.nav}">
+            <a th:href="@{/MainUI}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>[[#{dashboard.nav.dashboard}]]</a>
+            <a th:href="@{/MainUI/ViewEnrolledCourse}"><i class="fa-solid fa-book-open" aria-hidden="true"></i>[[#{dashboard.courses.mine}]]</a>
+            <a th:href="@{/MainUI/ViewCourse}"><i class="fa-solid fa-compass" aria-hidden="true"></i>[[#{dashboard.learner.explore}]]</a>
+            <a th:href="@{/MainUI/ViewCourse(saved=true)}"><i class="fa-solid fa-bookmark" aria-hidden="true"></i>[[#{dashboard.learner.saved}]]</a>
+            <a class="is-active" aria-current="page" th:href="@{/MainUI/FormLec}"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>[[#{dashboard.learner.become}]]</a>
+            <button type="button" data-dialog="account-dialog"><i class="fa-solid fa-gear" aria-hidden="true"></i>[[#{dashboard.settings}]]</button>
+            <a class="teacher-logout" th:href="@{/MainUI/Logout}"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>[[#{dashboard.logout}]]</a>
         </nav>
     </aside>
     <div class="teacher-workspace">
         <header class="teacher-header application-mobile-bar">
-            <button class="icon-button menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="teacher-sidebar">
+            <button class="icon-button menu-toggle" type="button" th:aria-label="#{dashboard.nav.toggle}" aria-expanded="false" aria-controls="teacher-sidebar">
                 <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
             <a th:href="@{/MainUI}">MasterEnglish</a>
@@ -37,103 +38,104 @@
             <section class="teacher-hero application-hero" aria-labelledby="application-title">
                 <span class="application-emblem"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
                 <div class="hero-copy">
-                    <h1 id="application-title">Apply to Become a Lecturer</h1>
-                    <p>Fill in your information and submit your application for review.</p>
+                    <h1 id="application-title">[[#{ui.apply.to.become.a.lecturer}]]</h1>
+                    <p>[[#{ui.fill.in.your.information.and.submit.your.application.for.review}]]</p>
                 </div>
+                <a th:replace="~{MainUI/fragments/Language :: switcher}"></a>
                 <img class="hero-books" th:src="@{/Img/teacher-dashboard-books.webp}" width="576" height="384" alt="">
             </section>
             <div class="application-grid">
                 <section class="application-panel" aria-labelledby="information-title">
-                    <h2 id="information-title"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Application Information</h2>
+                    <h2 id="information-title"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> [[#{ui.application.information}]]</h2>
                     <form id="lecturer-form" method="post" th:action="@{/BecomeLec}" enctype="multipart/form-data">
                         <div class="application-fields">
                             <div class="application-field">
-                                <label for="full-name"><i class="fa-solid fa-user" aria-hidden="true"></i> Full Name <span aria-hidden="true">*</span></label>
-                                <input id="full-name" name="fullName" autocomplete="name" placeholder="Enter your full name" maxlength="120" required>
+                                <label for="full-name"><i class="fa-solid fa-user" aria-hidden="true"></i> [[#{ui.full.name}]] <span aria-hidden="true">*</span></label>
+                                <input id="full-name" name="fullName" autocomplete="name" th:placeholder="#{ui.enter.your.full.name}" maxlength="120" required>
                             </div>
                             <div class="application-field">
                                 <label for="email"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email <span aria-hidden="true">*</span></label>
-                                <input id="email" type="email" name="email" autocomplete="email" placeholder="Enter your email address" maxlength="254" th:value="${user.email}" required>
+                                <input id="email" type="email" name="email" autocomplete="email" th:placeholder="#{ui.enter.your.email.address}" maxlength="254" th:value="${user.email}" required>
                             </div>
                             <div class="application-field">
-                                <label for="phone"><i class="fa-solid fa-phone" aria-hidden="true"></i> Phone Number <span aria-hidden="true">*</span></label>
-                                <input id="phone" type="tel" name="phone" autocomplete="tel" placeholder="Enter your phone number" maxlength="30" required>
+                                <label for="phone"><i class="fa-solid fa-phone" aria-hidden="true"></i> [[#{ui.phone.number}]] <span aria-hidden="true">*</span></label>
+                                <input id="phone" type="tel" name="phone" autocomplete="tel" th:placeholder="#{ui.enter.your.phone.number}" maxlength="30" required>
                             </div>
                             <div class="application-field">
-                                <label for="degree"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Educational Level <span aria-hidden="true">*</span></label>
+                                <label for="degree"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> [[#{ui.educational.level}]] <span aria-hidden="true">*</span></label>
                                 <select id="degree" name="degree" required>
-                                    <option value="">Select your degree</option>
-                                    <option value="bachelor">Bachelor's Degree</option>
-                                    <option value="master">Master's Degree</option>
-                                    <option value="doctorate">Doctorate</option>
+                                    <option value="">[[#{ui.select.your.degree}]]</option>
+                                    <option value="bachelor">[[#{ui.bachelor.s.degree}]]</option>
+                                    <option value="master">[[#{ui.master.s.degree}]]</option>
+                                    <option value="doctorate">[[#{ui.doctorate}]]</option>
                                 </select>
                             </div>
                             <div class="application-field">
-                                <label for="experience"><i class="fa-solid fa-briefcase" aria-hidden="true"></i> Teaching Experience (years) <span aria-hidden="true">*</span></label>
-                                <input id="experience" type="number" name="experience" min="0" max="80" placeholder="Enter number of years" required>
+                                <label for="experience"><i class="fa-solid fa-briefcase" aria-hidden="true"></i> [[#{ui.teaching.experience.years}]] <span aria-hidden="true">*</span></label>
+                                <input id="experience" type="number" name="experience" min="0" max="80" th:placeholder="#{ui.enter.number.of.years}" required>
                             </div>
                             <div class="application-field">
-                                <label for="cv"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Upload CV (PDF) <span aria-hidden="true">*</span></label>
+                                <label for="cv"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> [[#{ui.upload.cv.pdf}]] <span aria-hidden="true">*</span></label>
                                 <label class="application-upload" for="cv">
                                     <input id="cv" type="file" name="cv" accept=".pdf,application/pdf" aria-describedby="cv-hint" required>
                                     <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
-                                    <span><strong id="cv-name">Choose a PDF file or drop it here</strong><small id="cv-hint">PDF only, max 10 MB</small></span>
+                                    <span><strong id="cv-name">[[#{ui.choose.a.pdf.file.or.drop.it.here}]]</strong><small id="cv-hint">[[#{ui.pdf.only.max.10.mb}]]</small></span>
                                 </label>
                             </div>
                             <div class="application-field">
-                                <label for="specialization"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Specialization / Subjects You Can Teach <span aria-hidden="true">*</span></label>
-                                <input id="specialization" name="specialization" placeholder="E.g. General English, IELTS, Business English" maxlength="240" required>
+                                <label for="specialization"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> [[#{ui.specialization.subjects.you.can.teach}]] <span aria-hidden="true">*</span></label>
+                                <input id="specialization" name="specialization" th:placeholder="#{ui.e.g.general.english.ielts.business.english}" maxlength="240" required>
                             </div>
                             <div class="application-field">
-                                <label for="certifications"><i class="fa-solid fa-award" aria-hidden="true"></i> Certifications <small>(optional)</small></label>
-                                <input id="certifications" name="certifications" placeholder="E.g. TESOL, IELTS, CELTA" maxlength="240">
+                                <label for="certifications"><i class="fa-solid fa-award" aria-hidden="true"></i> [[#{ui.certifications}]] <small>[[#{ui.optional}]]</small></label>
+                                <input id="certifications" name="certifications" th:placeholder="#{ui.e.g.tesol.ielts.celta}" maxlength="240">
                             </div>
                             <div class="application-field application-wide">
-                                <label for="cover-letter"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Cover Letter <span aria-hidden="true">*</span></label>
+                                <label for="cover-letter"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> [[#{ui.cover.letter}]] <span aria-hidden="true">*</span></label>
                                 <textarea id="cover-letter" name="coverLetter" rows="3" maxlength="2000" aria-describedby="cover-count"
-                                          placeholder="Tell us about your teaching approach and why you want to become a lecturer at MasterEnglish." required></textarea>
+                                          th:placeholder="#{ui.tell.us.about.your.teaching.approach.and.why.you.want}" required></textarea>
                                 <span class="application-counter" id="cover-count">0 / 2000</span>
                             </div>
                         </div>
                         <label class="application-confirm"><input type="checkbox" name="confirmed" value="true" required>
-                            <span>I confirm that the information provided is accurate and complete. <b aria-hidden="true">*</b></span>
+                            <span>[[#{ui.i.confirm.that.the.information.provided.is.accurate.and.complete}]] <b aria-hidden="true">*</b></span>
                         </label>
                         <p id="application-message" role="status" hidden></p>
                         <div class="application-actions">
-                            <a class="application-button secondary" th:href="@{/MainUI}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Main UI</a>
-                            <button type="submit" class="application-button primary" id="submitBtt"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Submit Application</button>
+                            <a class="application-button secondary" th:href="@{/MainUI}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> [[#{ui.back.to.main.ui}]]</a>
+                            <button type="submit" class="application-button primary" id="submitBtt"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> [[#{ui.submit.application}]]</button>
                         </div>
                     </form>
                 </section>
                 <aside class="application-panel application-overview" aria-labelledby="overview-title">
-                    <h2 id="overview-title"><i class="fa-solid fa-clock" aria-hidden="true"></i> Application Overview</h2>
+                    <h2 id="overview-title"><i class="fa-solid fa-clock" aria-hidden="true"></i> [[#{ui.application.overview}]]</h2>
                     <section>
                         <span class="overview-icon"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></span>
-                        <div><h3>Application Review</h3><p>An administrator will review your information, CV and teaching experience.</p></div>
+                        <div><h3>[[#{ui.application.review}]]</h3><p>[[#{ui.an.administrator.will.review.your.information.cv.and.teaching.experience}]]</p></div>
                     </section>
                     <section>
                         <span class="overview-icon"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span>
-                        <div><h3>Required Documents</h3><ul><li>CV in PDF format, up to 10 MB.</li><li>List teaching or language certifications if you have them.</li></ul></div>
+                        <div><h3>[[#{ui.required.documents}]]</h3><ul><li>[[#{ui.cv.in.pdf.format.up.to.10.mb}]]</li><li>[[#{ui.list.teaching.or.language.certifications.if.you.have.them}]]</li></ul></div>
                     </section>
                     <section>
                         <span class="overview-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
-                        <div><h3>What Lecturers Can Do</h3>
+                        <div><h3>[[#{ui.what.lecturers.can.do}]]</h3>
                             <ul class="application-benefits">
-                                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Create English courses and organize them into units.</li>
-                                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Add practice activities and quizzes.</li>
-                                <li><i class="fa-solid fa-check" aria-hidden="true"></i> Track learners’ progress and test results.</li>
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i> [[#{ui.create.english.courses.and.organize.them.into.units}]]</li>
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i> [[#{ui.add.practice.activities.and.quizzes}]]</li>
+                                <li><i class="fa-solid fa-check" aria-hidden="true"></i> [[#{ui.track.learners.progress.and.test.results}]]</li>
                             </ul>
                         </div>
                     </section>
                     <div class="application-art">
                         <img class="application-illustration" th:src="@{/Img/lecturer-application.png}" width="355" height="197"
-                             alt="A teacher holding an English book. Join our team and make English learning better for everyone!">
+                             th:alt="#{ui.a.teacher.holding.an.english.book.join.our.team.and}">
                     </div>
                 </aside>
             </div>
         </main>
     </div>
 </div>
-<dialog th:replace="~{MainUI/fragments/Dashboard :: account('Learner')}"></dialog>
+<dialog th:replace="~{MainUI/fragments/Dashboard :: account(#{dashboard.role.learner})}"></dialog>
 </body>
 </html>

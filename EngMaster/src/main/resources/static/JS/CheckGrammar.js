@@ -25,10 +25,11 @@
     function refresh() {
         count.textContent = input.value.length + ' / ' + input.maxLength;
         check.disabled = !input.value.trim() || Boolean(request) || Boolean(recognition);
-        check.querySelector('span').textContent = request ? 'Checking…' : 'Check Grammar';
+        check.querySelector('span').textContent = request
+            ? uiText('Checking…', 'Đang kiểm tra…') : uiText('Check Grammar', 'Kiểm tra ngữ pháp');
         copyButton.disabled = shareButton.disabled = !summary;
         voice.setAttribute('aria-pressed', String(Boolean(recognition)));
-        voice.querySelector('span').textContent = recognition ? 'Stop Recording' : 'Voice Input';
+        voice.querySelector('span').textContent = recognition ? uiText("Stop Recording", "Dừng thu âm") : uiText("Voice Input", "Nhập bằng giọng nói");
     }
 
     function invalidate() {
@@ -87,7 +88,7 @@
         return {
             label,
             ruleId: match.rule?.id,
-            message: match.message || 'Review this part of your text.',
+            message: match.message || uiText("Review this part of your text.", "Kiểm tra lại phần văn bản này."),
             before: valid ? (start ? '…' : '') + text.slice(start, offset) : '',
             original: valid ? text.slice(offset, offset + length) : '',
             after: valid ? text.slice(offset + length, end) + (end < text.length ? '…' : '') : '',
@@ -98,7 +99,7 @@
 
     function addCorrection(list, issue, expanded) {
         const row = add(list, 'li', 'grammar-correction');
-        add(row, 'span', 'grammar-issue-badge' + (issue.label === 'Style' ? ' is-style' : ''), issue.label);
+        add(row, 'span', 'grammar-issue-badge' + (issue.label === 'Style' ? ' is-style' : ''), issueLabel(issue.label));
         const content = add(row, 'div', 'grammar-issue-content');
         if (issue.replacements.length) {
             const comparison = add(content, 'div', 'grammar-comparison');
@@ -110,7 +111,7 @@
             const corrected = add(comparison, 'span');
             corrected.append(issue.before);
             if (issue.replacements[0] === '') {
-                add(corrected, 'span', 'grammar-corrected', '(remove)');
+                add(corrected, 'span', 'grammar-corrected', uiText('(remove)', '(xóa)'));
             } else {
                 add(corrected, 'mark', 'grammar-corrected', issue.replacements[0]);
             }
@@ -119,8 +120,21 @@
         if (expanded || !issue.replacements.length) add(content, 'p', 'grammar-issue-message', issue.message);
         if (expanded && issue.replacements.length > 1) {
             add(content, 'p', 'grammar-issue-message',
-                'Other options: ' + issue.replacements.slice(1).map(value => value || '(remove)').join(', '));
+                uiText("Other options: ", "Gợi ý khác: ")
+                + issue.replacements.slice(1).map(value => value || uiText('(remove)', '(xóa)')).join(', '));
         }
+    }
+
+    function issueLabel(label) {
+        const vietnamese = {
+            Grammar: 'Ngữ pháp',
+            Spelling: 'Chính tả',
+            Style: 'Văn phong',
+            Punctuation: 'Dấu câu',
+            Capitalization: 'Viết hoa',
+            Typography: 'Trình bày'
+        };
+        return uiText(label, vietnamese[label] ?? label);
     }
 
     function addChips(parent, words, label) {
@@ -138,7 +152,7 @@
                 capitalization.push({
                     offset,
                     length: 1,
-                    message: 'The personal pronoun “I” should be uppercase.',
+                    message: uiText("The personal pronoun “I” should be uppercase.", "Đại từ nhân xưng “I” phải được viết hoa."),
                     replacements: [{value: 'I'}],
                     rule: {id: 'I_LOWERCASE', issueType: 'typographical', category: {id: 'CASING'}}
                 });
@@ -153,74 +167,77 @@
         const words = text.match(/[a-z]+(?:['’][a-z]+)*/gi) ?? [];
         const penalty = issues.reduce((total, issue) => total + (issue.label === 'Style' ? .5 : 1), 0);
         const score = Math.max(0, Math.round(100 - penalty * 100 / Math.max(words.length, 12)));
-        const countText = issues.length ? issues.length + (issues.length === 1 ? ' suggestion' : ' suggestions') : 'No issues found in this text.';
-        const headline = score >= 90 ? 'Great!' : score >= 75 ? 'Good work!' : 'Keep improving!';
+        const countText = issues.length
+            ? issues.length + uiText(issues.length === 1 ? ' suggestion' : ' suggestions', ' gợi ý')
+            : uiText('No issues found in this text.', 'Không tìm thấy lỗi trong văn bản này.');
+        const headline = score >= 90 ? uiText('Great!', 'Tuyệt vời!')
+            : score >= 75 ? uiText('Good work!', 'Làm tốt lắm!') : uiText('Keep improving!', 'Hãy tiếp tục luyện tập!');
         const scoreCard = add(report, 'section', 'grammar-score-card');
         const ring = add(scoreCard, 'div', 'grammar-score-ring');
         ring.style.setProperty('--score-progress', score + '%');
         const figures = add(ring, 'div', 'grammar-score-number');
         add(figures, 'strong', '', score);
         add(figures, 'span', '', '/100');
-        ring.setAttribute('aria-label', 'Estimated score: ' + score + ' out of 100');
+        ring.setAttribute('aria-label', uiText("Estimated score: ", "Điểm ước tính: ") + score + uiText(' out of 100', ' trên 100'));
         const scoreCopy = add(scoreCard, 'div', 'grammar-score-copy');
-        add(scoreCopy, 'small', '', 'Estimated writing score');
+        add(scoreCopy, 'small', '', uiText("Estimated writing score", "Điểm viết ước tính"));
         add(scoreCopy, 'h3', '', headline);
         add(scoreCopy, 'p', '', countText);
 
-        const corrections = section('Corrections & Suggestions', 'fa-wand-magic-sparkles', 'grammar-corrections');
+        const corrections = section(uiText('Corrections & Suggestions', 'Lỗi và gợi ý sửa'), 'fa-wand-magic-sparkles', 'grammar-corrections');
         if (issues.length) {
             const preview = add(corrections, 'ol', 'grammar-correction-list grammar-correction-preview');
             const featured = [...issues.filter(issue => issue.label === 'Grammar'),
                 ...issues.filter(issue => issue.label !== 'Grammar')];
             for (const issue of featured.slice(0, 2)) addCorrection(preview, issue, false);
             const details = add(corrections, 'details', 'grammar-report-details');
-            add(details, 'summary', '', 'See details');
+            add(details, 'summary', '', uiText("See details", "Xem chi tiết"));
             const expanded = add(details, 'ol', 'grammar-correction-list');
             for (const issue of issues) addCorrection(expanded, issue, true);
             details.addEventListener('toggle', () => {
                 preview.hidden = details.open;
-                details.querySelector('summary').textContent = details.open ? 'Hide details' : 'See details';
+                details.querySelector('summary').textContent = details.open ? uiText("Hide details", "Ẩn chi tiết") : uiText("See details", "Xem chi tiết");
             });
         } else {
-            add(corrections, 'p', 'grammar-issue-message', 'No corrections suggested.');
+            add(corrections, 'p', 'grammar-issue-message', uiText("No corrections suggested.", "Không có đề xuất chỉnh sửa."));
         }
 
-        const vocabulary = section('Vocabulary & Grammar', 'fa-book-open', 'grammar-vocabulary');
+        const vocabulary = section(uiText('Vocabulary & Grammar', 'Từ vựng và ngữ pháp'), 'fa-book-open', 'grammar-vocabulary');
         const keywords = [...new Set(words.filter(word => word.length > 3).map(word => word.toLowerCase()))];
-        const labels = [...new Set(issues.map(issue => issue.label))];
-        if (labels.length) addChips(vocabulary, labels, 'Areas checked in the suggestions');
+        const labels = [...new Set(issues.map(issue => issueLabel(issue.label)))];
+        if (labels.length) addChips(vocabulary, labels, uiText("Areas checked in the suggestions", "Nội dung đã kiểm tra"));
         if (keywords.length) {
-            addChips(vocabulary, keywords.slice(0, 6), 'Words from your text');
+            addChips(vocabulary, keywords.slice(0, 6), uiText("Words from your text", "Từ trong văn bản"));
             if (keywords.length > 6) {
                 const more = add(vocabulary, 'details', 'grammar-report-details');
-                add(more, 'summary', '', 'Show more');
-                addChips(more, keywords.slice(6), 'More words from your text');
+                add(more, 'summary', '', uiText("Show more", "Xem thêm"));
+                addChips(more, keywords.slice(6), uiText("More words from your text", "Các từ khác trong văn bản"));
             }
         } else if (!labels.length) {
-            add(vocabulary, 'p', 'grammar-issue-message', 'No vocabulary highlights for this text.');
+            add(vocabulary, 'p', 'grammar-issue-message', uiText("No vocabulary highlights for this text.", "Không có từ vựng nổi bật trong văn bản này."));
         }
         const tips = {
-            Grammar: 'Read each sentence aloud and check that its subject and verb agree.',
-            Spelling: 'Read unfamiliar words slowly, then check their spelling in a dictionary.',
-            Style: 'Use short, direct sentences. Keep words that add meaning.',
-            Punctuation: 'Read where each sentence pauses and check the punctuation there.',
-            Capitalization: 'Capitalize the first word of a sentence and proper names.',
-            Typography: 'Check for extra spaces and misplaced punctuation.'
+            Grammar: uiText("Read each sentence aloud and check that its subject and verb agree.", "Đọc to từng câu và kiểm tra sự hòa hợp giữa chủ ngữ và động từ."),
+            Spelling: uiText("Read unfamiliar words slowly, then check their spelling in a dictionary.", "Đọc chậm các từ lạ rồi kiểm tra chính tả trong từ điển."),
+            Style: uiText("Use short, direct sentences. Keep words that add meaning.", "Dùng câu ngắn, trực tiếp và giữ những từ cần thiết."),
+            Punctuation: uiText("Read where each sentence pauses and check the punctuation there.", "Đọc và kiểm tra dấu câu ở mỗi chỗ ngắt."),
+            Capitalization: uiText("Capitalize the first word of a sentence and proper names.", "Viết hoa từ đầu câu và tên riêng."),
+            Typography: uiText("Check for extra spaces and misplaced punctuation.", "Kiểm tra khoảng trắng thừa và dấu câu đặt sai chỗ.")
         };
         const tipText = issues.some(issue => issue.ruleId === 'NON3PRS_VERB')
-            ? 'Use the base verb form after “I”, “you”, “we”, and “they”: “I help.”'
+            ? uiText("Use the base verb form after “I”, “you”, “we”, and “they”: “I help.”", "Dùng động từ nguyên mẫu sau “I”, “you”, “we” và “they”. Ví dụ “I help.”")
             : issues[0]?.ruleId === 'EN_A_VS_AN'
                 ? 'Choose “a” or “an” based on the sound that starts the next word.'
-                : tips[issues[0]?.label] ?? 'Read the text aloud once to catch unclear phrasing or missing words.';
-        const tip = section('Writing Tip', 'fa-lightbulb', 'grammar-writing-tip');
+                : tips[issues[0]?.label] ?? uiText("Read the text aloud once to catch unclear phrasing or missing words.", "Đọc to cả đoạn một lần để phát hiện cụm từ khó hiểu hoặc từ còn thiếu.");
+        const tip = section(uiText("Writing Tip", "Mẹo viết"), 'fa-lightbulb', 'grammar-writing-tip');
         add(tip, 'p', 'grammar-issue-message', tipText);
 
         summary = [
-            'Estimated writing score: ' + score + '/100',
+            uiText("Estimated writing score: ", "Điểm viết ước tính: ") + score + '/100',
             countText,
             ...issues.map(issue => issue.message + (issue.replacements.length
                 ? ' — Try: ' + issue.replacements.map(value => value || '(remove this text)').join(', ') : '')),
-            'Writing Tip: ' + tipText
+            uiText("Writing Tip: ", "Mẹo viết: ") + tipText
         ].join('\n');
         empty.hidden = true;
         report.hidden = false;
@@ -242,7 +259,7 @@
         const active = new AbortController();
         request = active;
         const timeout = setTimeout(() => active.abort(), 10000);
-        message('Checking your text…');
+        message(uiText("Checking your text…", "Đang kiểm tra văn bản…"));
         refresh();
         try {
             const {analysisText, capitalization} = prepareGrammarText(text);
@@ -254,7 +271,7 @@
             });
             if (request !== active) return;
             if (response.status === 429) {
-                message('The grammar checker is busy. Try again in a minute.', true);
+                message(uiText("The grammar checker is busy. Try again in a minute.", "Công cụ kiểm tra ngữ pháp đang bận. Hãy thử lại sau một phút."), true);
                 return;
             }
             if (!response.ok) throw new Error('Grammar service unavailable');
@@ -263,9 +280,9 @@
             if (!Array.isArray(data.matches)) throw new Error('Invalid grammar response');
             const matches = [...data.matches, ...capitalization].sort((a, b) => a.offset - b.offset);
             showMatches(matches, text);
-            message(matches.length ? 'Grammar check complete.' : 'No issues found.');
+            message(matches.length ? uiText("Grammar check complete.", "Đã kiểm tra ngữ pháp.") : uiText("No issues found.", "Không tìm thấy lỗi."));
         } catch {
-            if (request === active) message('Could not check grammar. Please try again.', true);
+            if (request === active) message(uiText("Could not check grammar. Please try again.", "Không thể kiểm tra ngữ pháp. Hãy thử lại."), true);
         } finally {
             clearTimeout(timeout);
             if (request === active) {
@@ -286,9 +303,9 @@
     async function copy() {
         try {
             await navigator.clipboard.writeText(summary);
-            message('Analysis copied.');
+            message(uiText("Analysis copied.", "Đã sao chép kết quả."));
         } catch {
-            message('Could not copy. You can select the analysis and copy it manually.', true);
+            message(uiText("Could not copy. You can select the analysis and copy it manually.", "Không thể sao chép. Bạn có thể bôi đen kết quả và sao chép thủ công."), true);
         }
     }
 
@@ -299,7 +316,7 @@
             return;
         }
         try {
-            await navigator.share({title: 'Grammar Check', text: summary});
+            await navigator.share({title: uiText("Grammar Check", "Kiểm tra ngữ pháp"), text: summary});
         } catch (error) {
             if (error.name !== 'AbortError') await copy();
         }
@@ -311,7 +328,7 @@
         file.value = '';
         if (!selected) return;
         if (!/\.txt$/i.test(selected.name) || selected.size > 1024 * 1024) {
-            message('Choose a TXT file smaller than 1 MB.', true);
+            message(uiText("Choose a TXT file smaller than 1 MB.", "Chọn tệp TXT nhỏ hơn 1 MB."), true);
             return;
         }
         cancelVoice();
@@ -320,10 +337,10 @@
             const text = new TextDecoder('utf-8', {fatal: true}).decode(await selected.arrayBuffer());
             if (current !== revision) return;
             setInput(text);
-            if (text.length > input.maxLength) message('Only the first ' + input.maxLength + ' characters were loaded.');
+            if (text.length > input.maxLength) message(uiText("Only the first ", "Chỉ sử dụng ") + input.maxLength + ' characters were loaded.');
             input.focus();
         } catch {
-            if (current === revision) message('Could not read the file. Use UTF-8 text.', true);
+            if (current === revision) message(uiText("Could not read the file. Use UTF-8 text.", "Không đọc được tệp. Hãy dùng tệp văn bản UTF-8."), true);
         }
     });
 
@@ -333,7 +350,7 @@
             return;
         }
         if (!Recognition) {
-            message('This browser does not support voice input. Type or paste your text instead.', true);
+            message(uiText("This browser does not support voice input. Type or paste your text instead.", "Trình duyệt này không hỗ trợ nhập bằng giọng nói. Hãy nhập hoặc dán văn bản."), true);
             return;
         }
         invalidate();
@@ -348,21 +365,21 @@
         };
         recording.onerror = event => {
             if (recognition !== recording) return;
-            message(event.error === 'not-allowed' ? 'Allow microphone access and try again.'
-                : 'Voice input ended before text was recognized.', true);
+            message(event.error === 'not-allowed' ? uiText("Allow microphone access and try again.", "Cho phép truy cập micro rồi thử lại.")
+                : uiText("Voice input ended before text was recognized.", "Quá trình thu âm kết thúc trước khi nhận dạng được văn bản."), true);
         };
         recording.onend = () => {
             if (recognition !== recording) return;
             recognition = null;
-            if (status.textContent === 'Listening…') message();
+            if (status.textContent === uiText("Listening…", "Đang nghe…")) message();
             refresh();
         };
         try {
             recording.start();
-            message('Listening…');
+            message(uiText("Listening…", "Đang nghe…"));
         } catch {
             recognition = null;
-            message('Could not open the microphone.', true);
+            message(uiText("Could not open the microphone.", "Không thể mở micro."), true);
         }
         refresh();
     });

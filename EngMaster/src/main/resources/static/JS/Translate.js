@@ -58,13 +58,13 @@
         const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
         byId('clear-text').hidden = input.value.length === 0;
         byId('translate-button').disabled = !hasInput || Boolean(latestRequest) || Boolean(speechTurn);
-        byId('translate-button').textContent = latestRequest ? 'Đang dịch…' : 'Dịch';
+        byId('translate-button').textContent = latestRequest ? uiText("Translating…", "Đang dịch…") : uiText("Translate", "Dịch");
         byId('speak-source').disabled = !hasInput || !canSpeak || Boolean(speechTurn);
         byId('speak-result').disabled = !translation || !canSpeak || Boolean(speechTurn);
         byId('copy-result').disabled = !translation;
         byId('share-result').disabled = !translation;
         microphone.setAttribute('aria-pressed', String(Boolean(speechTurn)));
-        byId('voice-label').textContent = speechTurn ? 'Bấm để dừng' : 'Nói để dịch';
+        byId('voice-label').textContent = speechTurn ? uiText("Press to stop", "Bấm để dừng") : uiText("Speak to translate", "Nói để dịch");
         output.textContent = translation;
         output.hidden = !translation;
         byId('translated-placeholder').hidden = Boolean(translation);
@@ -103,7 +103,7 @@
         const timeout = setTimeout(() => request.abort('timeout'), 32000);
         latestRequest = request;
         stopSpeaking();
-        feedback('Đang dịch…');
+        feedback(uiText("Translating…", "Đang dịch…"));
         refresh();
         try {
             const response = await fetch(workspace.dataset.endpoint, {
@@ -113,7 +113,7 @@
             const body = await response.json();
             if (latestRequest !== request) return;
             if (!response.ok || typeof body.translation !== 'string' || !body.translation.trim()) {
-                feedback(body.message || 'Không nhận được bản dịch. Hãy thử lại.', true);
+                feedback(body.message || uiText("No translation was returned. Try again.", "Không nhận được bản dịch. Hãy thử lại."), true);
                 return;
             }
             translation = body.translation;
@@ -121,7 +121,7 @@
             if (saveHistory.checked && from !== to) remember(text, from, to);
             if (readResult) speak(translation, target);
         } catch {
-            if (latestRequest === request) feedback('Dịch vụ dịch không phản hồi. Hãy thử lại.', true);
+            if (latestRequest === request) feedback(uiText("The translation service did not respond. Try again.", "Dịch vụ dịch không phản hồi. Hãy thử lại."), true);
         } finally {
             clearTimeout(timeout);
             if (latestRequest === request) {
@@ -148,7 +148,7 @@
             speech.rate = Number(speechRate.value) || 1;
             speech.onend = () => readNext(index + 1);
             speech.onerror = () => {
-                if (token === speaking) feedback('Trình duyệt không đọc được nội dung này.', true);
+                if (token === speaking) feedback(uiText("The browser could not read this text aloud.", "Trình duyệt không đọc được nội dung này."), true);
             };
             speechSynthesis.speak(speech);
         }
@@ -168,7 +168,7 @@
             return;
         }
         if (!Recognition) {
-            feedback('Trình duyệt này chưa hỗ trợ nhập bằng giọng nói. Bạn vẫn có thể nhập văn bản.', true);
+            feedback(uiText("This browser does not support voice input. You can still type the text.", "Trình duyệt này chưa hỗ trợ nhập bằng giọng nói. Bạn vẫn có thể nhập văn bản."), true);
             return;
         }
         if (reverseDirection) reverse();
@@ -192,12 +192,12 @@
             if (speechTurn !== turn) return;
             failed = true;
             const errors = {
-                'not-allowed': 'Hãy cấp quyền micro cho trang này rồi thử lại.',
-                'audio-capture': 'Không tìm thấy micro.',
-                'no-speech': 'Không nhận được lời nói. Hãy thử lại.',
-                'network': 'Không kết nối được với dịch vụ nhận giọng nói.'
+                'not-allowed': uiText("Allow microphone access and try again.", "Hãy cấp quyền micro cho trang này rồi thử lại."),
+                'audio-capture': uiText("No microphone was found.", "Không tìm thấy micro."),
+                'no-speech': uiText("No speech was detected. Try again.", "Không nhận được lời nói. Hãy thử lại."),
+                'network': uiText("Could not connect to the speech recognition service.", "Không kết nối được với dịch vụ nhận giọng nói.")
             };
-            feedback(errors[error] || 'Không nhận dạng được giọng nói. Hãy thử lại.', true);
+            feedback(errors[error] || uiText("Could not recognize speech. Try again.", "Không nhận dạng được giọng nói. Hãy thử lại."), true);
         };
         turn.onend = () => {
             if (speechTurn !== turn) return;
@@ -207,14 +207,14 @@
             refresh();
             if (failed) return;
             if (finalText) translate(readResult);
-            else feedback('Không nhận được lời nói. Hãy thử lại.', true);
+            else feedback(uiText("No speech was detected. Try again.", "Không nhận được lời nói. Hãy thử lại."), true);
         };
         try {
             turn.start();
-            feedback('Đang nghe…');
+            feedback(uiText("Listening…", "Đang nghe…"));
         } catch {
             speechTurn = null;
-            feedback('Không mở được micro. Hãy kiểm tra quyền truy cập.', true);
+            feedback(uiText("Could not open the microphone. Check access permissions.", "Không mở được micro. Hãy kiểm tra quyền truy cập."), true);
         }
         refresh();
     }
@@ -226,9 +226,9 @@
     async function copy(text) {
         try {
             await navigator.clipboard.writeText(text);
-            feedback('Đã sao chép.');
+            feedback(uiText("Copied.", "Đã sao chép."));
         } catch {
-            feedback('Trình duyệt không cấp quyền sao chép. Bạn có thể bôi đen bản dịch để sao chép.', true);
+            feedback(uiText("The browser blocked copying. You can select and copy the translation manually.", "Trình duyệt không cấp quyền sao chép. Bạn có thể bôi đen bản dịch để sao chép."), true);
         }
     }
 
@@ -246,7 +246,7 @@
             if (!entries.length) {
                 const empty = document.createElement('p');
                 empty.className = 'history-empty';
-                empty.textContent = 'Chưa có bản dịch nào.';
+                empty.textContent = uiText("No translations yet.", "Chưa có bản dịch nào.");
                 container.append(empty);
             }
             for (const entry of entries) {
@@ -254,7 +254,7 @@
                 row.className = 'history-row';
                 const open = document.createElement('button');
                 open.className = 'history-entry';
-                open.setAttribute('aria-label', 'Mở lại bản dịch');
+                open.setAttribute('aria-label', uiText("Reopen translation", "Mở lại bản dịch"));
                 const original = document.createElement('span');
                 original.textContent = entry.text;
                 const translated = document.createElement('span');
@@ -273,12 +273,12 @@
                 });
                 const copyButton = document.createElement('button');
                 copyButton.className = 'icon-control';
-                copyButton.setAttribute('aria-label', 'Sao chép bản dịch');
+                copyButton.setAttribute('aria-label', uiText("Copy translation", "Sao chép bản dịch"));
                 addIcon(copyButton, 'fa-regular fa-copy');
                 copyButton.addEventListener('click', () => copy(entry.translation));
                 const remove = document.createElement('button');
                 remove.className = 'icon-control';
-                remove.setAttribute('aria-label', 'Xóa mục lịch sử');
+                remove.setAttribute('aria-label', uiText("Remove from history", "Xóa mục lịch sử"));
                 addIcon(remove, 'fa-solid fa-xmark');
                 remove.addEventListener('click', () => {
                     preferences.history = preferences.history.filter(item => item !== entry);
@@ -314,7 +314,7 @@
         event.target.value = '';
         if (!file || readingImage) return;
         if (file.size > 10 * 1024 * 1024) {
-            feedback('Hãy chọn ảnh nhỏ hơn 10 MB.', true);
+            feedback(uiText("Choose an image smaller than 10 MB.", "Hãy chọn ảnh nhỏ hơn 10 MB."), true);
             return;
         }
         cancelRecognition();
@@ -323,7 +323,7 @@
         const ocrLanguage = language(source).dataset.ocr;
         readingImage = true;
         byId('camera').disabled = true;
-        feedback('Đang đọc chữ trong ảnh…');
+        feedback(uiText("Reading text from the image…", "Đang đọc chữ trong ảnh…"));
         let worker;
         try {
             const engine = await loadOcr();
@@ -331,10 +331,10 @@
             const {data} = await worker.recognize(file);
             if (revision !== sourceRevision) return;
             const text = data.text.trim();
-            if (!text) feedback('Không đọc được chữ trong ảnh. Hãy thử ảnh rõ hơn.', true);
+            if (!text) feedback(uiText("Could not read text in the image. Try a clearer image.", "Không đọc được chữ trong ảnh. Hãy thử ảnh rõ hơn."), true);
             else fillImportedText(text);
         } catch {
-            if (revision === sourceRevision) feedback('Không thể đọc ảnh. Hãy kiểm tra kết nối và thử lại.', true);
+            if (revision === sourceRevision) feedback(uiText("Could not read the image. Check your connection and try again.", "Không thể đọc ảnh. Hãy kiểm tra kết nối và thử lại."), true);
         } finally {
             readingImage = false;
             byId('camera').disabled = false;
@@ -344,7 +344,7 @@
 
     function fillImportedText(text) {
         setInput(text);
-        if (text.length > maxLength) feedback('Văn bản đã được rút xuống ' + maxLength + ' ký tự.');
+        if (text.length > maxLength) feedback(uiText("Text was shortened to ", "Văn bản đã được rút xuống ") + maxLength + uiText(" characters.", " ký tự."));
         input.focus();
     }
 
@@ -389,7 +389,7 @@
         event.target.value = '';
         if (!file) return;
         if (!/\.(txt|csv|md|srt)$/i.test(file.name) || file.size > 1024 * 1024) {
-            feedback('Hãy chọn tệp TXT, CSV, MD hoặc SRT dưới 1 MB.', true);
+            feedback(uiText("Choose a TXT, CSV, MD, or SRT file under 1 MB.", "Hãy chọn tệp TXT, CSV, MD hoặc SRT dưới 1 MB."), true);
             return;
         }
         cancelRecognition();
@@ -398,9 +398,9 @@
             const text = new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer());
             if (revision !== sourceRevision) return;
             if (text.trim()) fillImportedText(text);
-            else feedback('Tệp không có nội dung văn bản.', true);
+            else feedback(uiText("The file contains no text.", "Tệp không có nội dung văn bản."), true);
         } catch {
-            feedback('Không thể đọc tệp. Hãy lưu tệp ở định dạng UTF-8.', true);
+            feedback(uiText("Could not read the file. Save it as UTF-8.", "Không thể đọc tệp. Hãy lưu tệp ở định dạng UTF-8."), true);
         }
     });
     for (const trigger of document.querySelectorAll('[data-open]')) {

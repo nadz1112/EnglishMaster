@@ -16,8 +16,8 @@
         const file = cv.files[0];
         cvName.textContent = file ? file.name : defaultUploadLabel;
         let error = '';
-        if (file && !(file.type === 'application/pdf' || /\.pdf$/i.test(file.name))) error = 'Choose a PDF file.';
-        else if (file && file.size > 10 * 1024 * 1024) error = 'The PDF must be 10 MB or smaller.';
+        if (file && !(file.type === 'application/pdf' || /\.pdf$/i.test(file.name))) error = uiText("Choose a PDF file.", "Hãy chọn tệp PDF.");
+        else if (file && file.size > 10 * 1024 * 1024) error = uiText("The PDF must be 10 MB or smaller.", "Tệp PDF phải có dung lượng tối đa 10 MB.");
         cv.setCustomValidity(error);
         if (error) cv.reportValidity();
     }
@@ -40,16 +40,16 @@
             const text = plainText ? await response.text() : '';
             if (!response.ok) {
                 showMessage(text || (response.status === 401
-                    ? 'Sign in again to submit your application.'
-                    : 'Unable to submit your application. Please try again.'), false);
+                    ? uiText("Sign in again to submit your application.", "Đăng nhập lại để gửi hồ sơ.")
+                    : uiText("Unable to submit your application. Please try again.", "Không thể gửi hồ sơ. Hãy thử lại.")), false);
                 return;
             }
             form.reset();
             updateUpload();
             updateCoverCount();
-            showMessage(text || 'Your application has been submitted.', true);
+            showMessage(text || uiText("Your application has been submitted.", "Đã gửi hồ sơ của bạn."), true);
         } catch {
-            showMessage('Unable to submit your application. Please try again.', false);
+            showMessage(uiText("Unable to submit your application. Please try again.", "Không thể gửi hồ sơ. Hãy thử lại."), false);
         } finally {
             submit.disabled = false;
         }
