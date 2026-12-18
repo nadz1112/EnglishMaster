@@ -784,7 +784,8 @@ class MongoPersistenceTests {
             mvc.perform(get(path).param("tab", "flashcards").param("lessonId", lessonId).sessionAttr("User", lecturer))
                     .andExpect(status().isOk()).andExpect(content().string(containsString("office")))
                     .andExpect(content().string(containsString("Thêm flashcard")))
-                    .andExpect(content().string(not(containsString("Mở bài"))));
+                    .andExpect(content().string(containsString("Mở bài")))
+                    .andExpect(content().string(containsString("id=\"lesson-select\" name=\"lessonId\"")));
             mvc.perform(get(path).param("tab", "flashcards").param("lessonId", lessonId)
                             .param("editId", Long.toString(vocabId)).sessionAttr("User", lecturer))
                     .andExpect(status().isOk()).andExpect(content().string(containsString("Mặt sau")));

@@ -165,22 +165,7 @@
                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
-            <div th:if="${tab == 'flashcards' and lesson != null}" class="studio-context studio-card">
-                <span id="flashcard-lesson-label">[[#{dashboard.teacher.lessons}]]</span>
-                <details class="studio-lesson-picker" aria-labelledby="flashcard-lesson-label">
-                    <summary th:text="|${lesson.ordinalNumbers} · ${lesson.sessionName}|"></summary>
-                    <ul>
-                        <li th:each="entry : ${lessons}">
-                            <a th:href="@{${coursePath}(tab='flashcards',lessonId=${entry.id})}"
-                               th:aria-current="${entry.id == lesson.id} ? 'page' : null"
-                               th:text="|${entry.ordinalNumbers} · ${entry.sessionName}|"></a>
-                        </li>
-                    </ul>
-                </details>
-                <a class="studio-button secondary"
-                   th:href="@{/MainUI/FlashCard(courseId=${course.id},lessonId=${lesson.id},preview=true)}">[[#{ui.view.deck}]]</a>
-            </div>
-            <form th:if="${section.forLesson() and lesson != null and tab != 'flashcards'}" class="studio-context studio-card"
+            <form th:if="${section.forLesson() and lesson != null}" class="studio-context studio-card"
                   method="get" th:action="@{${coursePath}}">
                 <input type="hidden" name="tab" th:value="${tab}">
                 <label for="lesson-select">[[#{dashboard.teacher.lessons}]]</label>
@@ -191,6 +176,8 @@
                 <button class="studio-button secondary" type="submit">[[#{ui.open.lesson}]]</button>
                 <a th:if="${tab == 'vocabulary'}" class="studio-button secondary"
                    th:href="@{${coursePath}(tab='flashcards',lessonId=${lessonId})}">[[#{ui.edit.flashcards}]]</a>
+                <a th:if="${tab == 'flashcards'}" class="studio-button secondary"
+                   th:href="@{/MainUI/FlashCard(courseId=${course.id},lessonId=${lessonId},preview=true)}">[[#{ui.view.deck}]]</a>
                 <a th:if="${tab == 'listening' or tab == 'reading'}" class="studio-button secondary"
                    th:href="@{${coursePath}(tab=${tab + '_questions'},lessonId=${lessonId})}">
                     <i class="fa-solid fa-list-check" aria-hidden="true"></i> [[#{ui.multiple.choice.questions}]]
